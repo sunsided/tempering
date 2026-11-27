@@ -165,6 +165,27 @@ fn a_tempering_run_with_a_broken_assignment_is_refused() {
     );
 }
 
+/// A parallel-tempering checkpoint with a negative or NaN rung temperature is refused.
+///
+/// The ladder is the first field and postcard writes an `f64` as its eight little-endian
+/// bytes, so the coldest rung's temperature is the first eight bytes of the checkpoint.
+#[test]
+fn a_tempering_run_with_an_invalid_temperature_is_refused() {
+    let ladder = Ladder::new(1);
+    let fresh = encode(&ladder.run);
+    assert_eq!(fresh.buffer[..8], 1.0_f64.to_le_bytes());
+
+    for temperature in [-1.0_f64, f64::NAN] {
+        let mut checkpoint = encode(&ladder.run);
+        checkpoint.buffer[..8].copy_from_slice(&temperature.to_le_bytes());
+
+        assert!(
+            postcard::from_bytes::<ParallelTempering<Slotting, REPLICAS>>(checkpoint.as_slice())
+                .is_err()
+        );
+    }
+}
+
 /// Returns the offset of the rung assignment `[0, 1, 2, 3]` in a fresh run's checkpoint.
 ///
 /// Postcard writes small integers as single bytes, so the assignment of a fresh run is the

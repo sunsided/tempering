@@ -5,7 +5,7 @@ use serde::Deserialize;
 use super::ParallelTempering;
 use super::lane::{ProposedFor, RungBook};
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
-use crate::{Error, SwapStats, TransactionalProblem};
+use crate::{Energy, Error, SwapStats, TransactionalProblem};
 
 /// The fields of a [`ParallelTempering`] run, not yet validated.
 ///
@@ -46,15 +46,35 @@ pub(super) struct ParallelTemperingParts<P: TransactionalProblem, const N: usize
 }
 
 impl<P: TransactionalProblem, const N: usize, B> ParallelTemperingParts<P, N, B> {
-    /// Returns `true` if the fields satisfy the invariants the run relies on.
+    /// Checks what [`ParallelTempering::with_trackers`] checks, plus the bookkeeping.
     ///
-    /// The sweep is not zero, no rung has done more than a sweep in the current round, and
-    /// `replica_at` is a permutation of `0..N`, so indexing the caller's states with it
-    /// cannot go out of bounds or visit a replica twice.
-    fn is_valid(&self) -> bool {
+    /// # Errors
+    ///
+    /// - [`Error::InvalidParameter`] if there are no rungs, the sweep is zero, a rung has
+    ///   done more than a sweep in the current round, or `replica_at` is not a permutation
+    ///   of `0..N`. The last check keeps indexing the caller's states in bounds and visits
+    ///   every replica once.
+    /// - The error of [`Energy::check_temperature`] for an invalid rung temperature.
+    /// - [`Error::NonFiniteEnergy`] if a rung's current or best energy is NaN.
+    fn validate(&self) -> Result<(), Error> {
         let rounds_ok = self.rungs.iter().all(|rung| rung.done <= self.sweep);
 
-        self.sweep != 0 && rounds_ok && is_permutation(&self.replica_at)
+        if N == 0 || self.sweep == 0 || !rounds_ok || !is_permutation(&self.replica_at) {
+            return Err(Error::InvalidParameter);
+        }
+
+        self.ladder
+            .iter()
+            .try_for_each(|&temperature| P::Energy::check_temperature(temperature))?;
+
+        let energy_is_nan =
+            |rung: &RungBook<P::Energy>| rung.energy.is_nan() || rung.best_energy.is_nan();
+
+        if self.rungs.iter().any(energy_is_nan) {
+            return Err(Error::NonFiniteEnergy);
+        }
+
+        Ok(())
     }
 }
 
@@ -64,9 +84,7 @@ impl<P: TransactionalProblem, const N: usize, B> TryFrom<ParallelTemperingParts<
     type Error = Error;
 
     fn try_from(parts: ParallelTemperingParts<P, N, B>) -> Result<Self, Error> {
-        if !parts.is_valid() {
-            return Err(Error::InvalidParameter);
-        }
+        parts.validate()?;
 
         Ok(Self {
             ladder: parts.ladder,
