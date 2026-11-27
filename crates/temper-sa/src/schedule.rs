@@ -139,10 +139,6 @@ mod tests {
 
     /// Powers of two are exact, so repeated squaring must reproduce them bit for bit.
     #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "the expected values are exact by construction"
-    )]
     fn integer_power_is_exact_for_powers_of_two() {
         assert_eq!(integer_power(0.5_f64, 0), 1.0);
         assert_eq!(integer_power(0.5_f64, 1), 0.5);
@@ -152,10 +148,6 @@ mod tests {
 
     /// The geometric schedule starts at `initial` and shrinks by `ratio` per step.
     #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "the expected values are exact by construction"
-    )]
     fn geometric_follows_its_formula() {
         let schedule = Geometric::new(8.0_f64, 0.5).unwrap();
 
@@ -192,10 +184,6 @@ mod tests {
 
     /// A closure wrapped in `FromFn` is called with the step index.
     #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "the expected values are exact by construction"
-    )]
     fn from_fn_forwards_the_step() {
         let schedule = FromFn(|step: u64| if step < 2 { 1.0_f32 } else { 0.0 });
 

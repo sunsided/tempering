@@ -162,10 +162,6 @@ mod tests {
 
     /// The Hastings correction adds reverse minus forward log-probability.
     #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "the expected values are exact by construction"
-    )]
     fn hastings_ratio_shifts_the_exponent() {
         let log_alpha = log_acceptance(4.0_f64, 2.0, -1.0, -0.25).unwrap();
 
@@ -188,10 +184,6 @@ mod tests {
 
     /// Forbidden states and irreversible moves are never accepted, even when improving.
     #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "the expected values are exact by construction"
-    )]
     fn forbidden_and_irreversible_moves_are_never_accepted() {
         let forbidden = log_acceptance(f32::INFINITY, 1.0, 0.0, 0.0).unwrap();
         let irreversible = log_acceptance(-5.0_f32, 0.0, 0.0, f32::NEG_INFINITY).unwrap();

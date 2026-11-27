@@ -151,8 +151,8 @@ mod tests {
         let mut buffer: [f64; 0] = [];
         let (taken, rest) = Scratch::new(&mut buffer).take(0).unwrap();
 
-        assert!(taken.is_empty());
-        assert!(rest.into_rest().is_empty());
+        assert_eq!(*taken, []);
+        assert_eq!(*rest.into_rest(), []);
     }
 
     /// The capacity check accepts an exact fit and rejects anything smaller.
