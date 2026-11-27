@@ -20,7 +20,7 @@ use crate::slotting::{
 /// never evaluated twice. `energy` ignores the total and recomputes, which makes the two
 /// comparable.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Counted {
+pub struct Counted {
     /// The wrapped slotting.
     inner: Slotting,
     /// Energy of `inner`, maintained from the deltas of applied moves.
@@ -29,7 +29,7 @@ struct Counted {
 
 impl Counted {
     /// Wraps a slotting and takes its energy as the starting total.
-    fn new(inner: Slotting) -> Self {
+    pub fn new(inner: Slotting) -> Self {
         let total = exact(inner.energy());
 
         Self { inner, total }

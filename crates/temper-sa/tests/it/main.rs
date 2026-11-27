@@ -13,6 +13,7 @@ mod integer_hastings;
 mod lexicographic;
 mod methods;
 mod observer;
+mod replay;
 mod resync;
 mod rng;
 mod slotting;
