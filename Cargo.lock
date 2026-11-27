@@ -680,6 +680,15 @@ name = "temper-core"
 version = "0.1.0"
 
 [[package]]
+name = "temper-factors"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "rand_core",
+ "temper-sa",
+]
+
+[[package]]
 name = "temper-sa"
 version = "0.1.0"
 dependencies = [
