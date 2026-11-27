@@ -1,0 +1,33 @@
+[package]
+name = "embedded-fixed"
+description = "Example: 24 tasks annealed onto four time slots on a Cortex-M0, in static buffers and without an allocator."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Firmware only: report the verdict to an attached debugger or to QEMU through semihosting
+# and exit, instead of idling forever. Has no effect on hosted targets.
+semihosting = ["dep:semihosting"]
+
+[dependencies]
+temper-sa = { path = "../../crates/temper-sa" }
+rand_core.workspace = true
+
+[target.'cfg(all(target_arch = "arm", target_os = "none"))'.dependencies]
+cortex-m-rt = "0.7.5"
+semihosting = { version = "0.1.25", optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
