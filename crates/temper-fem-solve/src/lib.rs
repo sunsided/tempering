@@ -1,0 +1,86 @@
+//! Allocation-free linear solves for the `temper` finite element stack.
+//!
+//! The crate turns the element kernels of `temper-fem-core` into global operators and
+//! solves them, in memory the caller provides:
+//!
+//! ```mermaid
+//! flowchart TD
+//!     M[MeshView] --> MF[matrix_free: Diffusion, Elasticity]
+//!     M --> P[csr::build_pattern]
+//!     P --> A[assembly: diffusion, elasticity]
+//!     A --> C[CsrView]
+//!     MF --> L[LinearOperator + Diagonal]
+//!     C --> L
+//!     L --> D[Constrained: Dirichlet mask]
+//!     D --> S[ConjugateGradient]
+//!     J[Jacobi or Identity] --> S
+//!     W[Workspace: caller buffer] --> S
+//!     B[Budget] --> S
+//! ```
+//!
+//! - [`csr`]: [`CsrView`], [`CsrMut`] and the sparsity pattern of a mesh.
+//! - [`assembly`]: element matrices scattered into a [`CsrMut`].
+//! - [`matrix_free`]: the same operators applied element by element, with no matrix.
+//! - [`Diagonal`]: what a Jacobi preconditioner needs from an operator.
+//! - [`preconditioner`]: [`Identity`](preconditioner::Identity) and
+//!   [`Jacobi`](preconditioner::Jacobi).
+//! - [`ConjugateGradient`]: a resumable, budgeted conjugate gradient solver.
+//!
+//! Assembled and matrix-free operators implement the same traits and are interchangeable in
+//! every solver. The crate is `#![no_std]`, never allocates and contains no `unsafe` code.
+//!
+//! # Budgets
+//!
+//! [`ConjugateGradient::advance`] takes a [`temper_core::Budget`]. One operator application
+//! is one work unit and one evaluation; one iteration is one step. A solve interrupted by
+//! its budget continues exactly where it stopped, and takes the same path however the work
+//! is sliced.
+//!
+//! # Examples
+//!
+//! Solving a small symmetric positive definite system stored in CSR form:
+//!
+//! ```
+//! use temper_core::{Budget, StopReason};
+//! use temper_fem_solve::preconditioner::Identity;
+//! use temper_fem_solve::{ConjugateGradient, Criteria, CsrView, Workspace};
+//!
+//! // [ 4 1 ]       [ 1 ]
+//! // [ 1 3 ] x  =  [ 2 ]
+//! let matrix = CsrView::new(&[0_u32, 2, 4], &[0, 1, 0, 1], &[4.0_f64, 1.0, 1.0, 3.0])?;
+//! let rhs = [1.0, 2.0];
+//! let mut x = [0.0; 2];
+//!
+//! let mut buffer = [0.0; 6];
+//! let mut workspace = Workspace::for_solve(&mut buffer, &matrix, &Identity)?;
+//! let mut solver = ConjugateGradient::new(Criteria::relative(1e-12))?;
+//! let mut budget = Budget::WorkUnits(10);
+//!
+//! let progress = solver.advance(&matrix, &Identity, &rhs, &mut x, &mut workspace, &mut budget)?;
+//!
+//! assert_eq!(progress.stop, StopReason::Converged);
+//! assert!((x[0] - 1.0 / 11.0).abs() < 1e-12);
+//! assert!((x[1] - 7.0 / 11.0).abs() < 1e-12);
+//! # Ok::<(), temper_fem_core::Error>(())
+//! ```
+
+#![no_std]
+#![forbid(unsafe_code)]
+
+pub mod assembly;
+mod cg;
+pub mod csr;
+pub mod matrix_free;
+mod operator;
+pub mod preconditioner;
+#[cfg(test)]
+mod testing;
+mod vector;
+mod workspace;
+
+pub use cg::{ConjugateGradient, Criteria, ResidualStats};
+pub use csr::{CsrMut, CsrView};
+pub use operator::Diagonal;
+pub use temper_fem_core::Error;
+pub use temper_fem_core::operator::LinearOperator;
+pub use workspace::Workspace;

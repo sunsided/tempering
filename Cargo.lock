@@ -690,6 +690,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "temper-fem-solve"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "temper-core",
+ "temper-fem-core",
+]
+
+[[package]]
 name = "temper-sa"
 version = "0.1.0"
 dependencies = [
