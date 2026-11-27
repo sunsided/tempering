@@ -1,0 +1,39 @@
+[package]
+name = "dungeon-incremental"
+description = "Example: annealing a dungeon layout in place with a spatial delta cache and a full-energy oracle."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Builds the command-line demo. The library itself never needs the standard library.
+std = []
+
+[dependencies]
+temper-sa = { path = "../../crates/temper-sa" }
+rand_core.workspace = true
+
+[dev-dependencies]
+allocation-counter = "0.8.1"
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+proptest.workspace = true
+
+[[bin]]
+name = "dungeon_incremental"
+path = "src/main.rs"
+required-features = ["std"]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[bench]]
+name = "evaluation"
+harness = false
+
+[lints]
+workspace = true

@@ -1,0 +1,257 @@
+//! Three ways to evaluate a proposal, and what they cost.
+//!
+//! 1. `copy_full`: copy the dungeon, apply the move to the copy, evaluate the copy from
+//!    scratch. This is what an annealer with a `neighbor() -> State` interface does.
+//! 2. `in_place_full`: apply the move in place, evaluate from scratch, undo.
+//! 3. `in_place_delta`: ask the caches for the energy difference; nothing is mutated.
+//!
+//! All three return the same number for the same move, which the benchmark asserts before
+//! it measures. The `evaluate` groups time a fixed batch of proposals against a fixed
+//! layout, once for the scattered initial layout and once for a packed one late in a run.
+//! The `anneal` group times complete annealing runs through the kernel.
+//!
+//! ```text
+//! cargo bench -p dungeon-incremental
+//! ```
+
+use std::hint::black_box;
+
+use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
+use dungeon_incremental::{Change, Dungeon, Move, RoomMoves, Settings, SplitMix64, anneal};
+use rand_core::Rng;
+use temper_sa::{Annealer, Budget, Geometric, Proposal, ReversibleProblem, Symmetric};
+
+/// Seed of every layout and move batch in the benchmark.
+const SEED: u64 = 7;
+
+/// Number of proposals evaluated per iteration of the `evaluate` groups.
+const BATCH: usize = 1024;
+
+/// Number of proposals per iteration of the `anneal` group.
+const ANNEAL_STEPS: u32 = 20_000;
+
+/// A dungeon evaluated the classic way: every proposal copies the state and evaluates the
+/// copy from scratch.
+///
+/// Implements the kernel's problem trait so that the same annealer can drive it. The energy
+/// of the current state is remembered, as any implementation of this strategy would.
+struct CopyFull {
+    /// The current layout.
+    dungeon: Dungeon,
+    /// Full energy of [`dungeon`](Self::dungeon).
+    energy: i32,
+}
+
+impl CopyFull {
+    /// Wraps `dungeon` and evaluates it once.
+    fn new(dungeon: &Dungeon) -> Self {
+        Self {
+            dungeon: *dungeon,
+            energy: dungeon.full_energy(),
+        }
+    }
+}
+
+impl ReversibleProblem for CopyFull {
+    type Move = Move;
+    type Undo = (Change, i32);
+    type Energy = f64;
+
+    fn energy(&self) -> f64 {
+        f64::from(self.energy)
+    }
+
+    fn delta_energy(&self, mv: &Move) -> f64 {
+        f64::from(copy_full(&self.dungeon, *mv) - self.energy)
+    }
+
+    fn apply(&mut self, mv: &Move) -> (Change, i32) {
+        let undo = (self.dungeon.apply(mv), self.energy);
+        self.energy = self.dungeon.full_energy();
+
+        undo
+    }
+
+    fn undo(&mut self, (change, energy): (Change, i32)) {
+        self.dungeon.undo(change);
+        self.energy = energy;
+    }
+}
+
+/// Draws moves for [`CopyFull`] exactly as [`RoomMoves`] draws them for the plain dungeon.
+struct SameMoves;
+
+impl Proposal<CopyFull> for SameMoves {
+    fn propose<R: Rng + ?Sized>(&mut self, problem: &CopyFull, rng: &mut R) -> Move {
+        RoomMoves.propose(&problem.dungeon, rng)
+    }
+}
+
+/// Strategy 1: returns the full energy of a copy of `dungeon` with `mv` applied.
+fn copy_full(dungeon: &Dungeon, mv: Move) -> i32 {
+    let mut candidate = *dungeon;
+    candidate.apply(&mv);
+
+    candidate.full_energy()
+}
+
+/// Strategy 2: applies `mv` in place, evaluates from scratch and undoes the move.
+fn in_place_full(dungeon: &mut Dungeon, mv: Move) -> i32 {
+    let undo = dungeon.apply(&mv);
+    let energy = dungeon.full_energy();
+    dungeon.undo(undo);
+
+    energy
+}
+
+/// Strategy 3: returns the full energy after `mv` as the known `current` energy plus the
+/// incremental delta.
+fn in_place_delta(dungeon: &Dungeon, current: f64, mv: Move) -> f64 {
+    current + dungeon.delta_energy(&mv)
+}
+
+/// Returns the scattered layout the golden seed generates.
+fn scattered() -> Dungeon {
+    Dungeon::generate(&mut SplitMix64::new(SEED))
+}
+
+/// Returns the packed, valid layout a default run from the golden seed ends in.
+fn packed() -> Dungeon {
+    let mut rng = SplitMix64::new(SEED);
+    let mut dungeon = Dungeon::generate(&mut rng);
+    anneal(&mut dungeon, &mut rng, &Settings::default()).expect("valid default settings");
+
+    dungeon
+}
+
+/// Draws a batch of proposals for `dungeon`.
+fn batch(dungeon: &Dungeon) -> Vec<Move> {
+    let mut rng = SplitMix64::new(SEED ^ 0xBA7C);
+
+    (0..BATCH)
+        .map(|_| RoomMoves.propose(dungeon, &mut rng))
+        .collect()
+}
+
+/// Checks that the three strategies agree on every move of the batch.
+fn assert_strategies_agree(dungeon: &Dungeon, moves: &[Move]) {
+    let current = dungeon.energy();
+    let mut scratch = *dungeon;
+
+    for &mv in moves {
+        let reference = copy_full(dungeon, mv);
+
+        assert_eq!(in_place_full(&mut scratch, mv), reference);
+        assert_eq!(
+            in_place_delta(dungeon, current, mv).to_bits(),
+            f64::from(reference).to_bits()
+        );
+    }
+}
+
+/// Times the three strategies on one batch of proposals against the layout `dungeon`.
+fn bench_evaluate(criterion: &mut Criterion, layout: &str, dungeon: &Dungeon) {
+    let moves = batch(dungeon);
+    assert_strategies_agree(dungeon, &moves);
+
+    let current = dungeon.energy();
+    let mut scratch = *dungeon;
+    let mut group = criterion.benchmark_group("evaluate");
+    group.throughput(Throughput::Elements(BATCH as u64));
+
+    group.bench_function(BenchmarkId::new("copy_full", layout), |bencher| {
+        bencher.iter(|| moves.iter().map(|&mv| copy_full(dungeon, mv)).sum::<i32>());
+    });
+    group.bench_function(BenchmarkId::new("in_place_full", layout), |bencher| {
+        bencher.iter(|| {
+            moves
+                .iter()
+                .map(|&mv| in_place_full(black_box(&mut scratch), mv))
+                .sum::<i32>()
+        });
+    });
+    group.bench_function(BenchmarkId::new("in_place_delta", layout), |bencher| {
+        bencher.iter(|| {
+            moves
+                .iter()
+                .map(|&mv| in_place_delta(black_box(dungeon), current, mv))
+                .sum::<f64>()
+        });
+    });
+
+    group.finish();
+}
+
+/// Times the evaluation strategies on the scattered and on the packed layout.
+fn evaluate(criterion: &mut Criterion) {
+    bench_evaluate(criterion, "scattered", &scattered());
+    bench_evaluate(criterion, "packed", &packed());
+}
+
+/// Returns the cooling schedule of the `anneal` group: the default one, shortened.
+fn schedule() -> Geometric<f64> {
+    let settings = Settings::default();
+
+    Geometric::new(settings.initial_temperature, settings.cooling).expect("valid settings")
+}
+
+/// Anneals a scattered dungeon for [`ANNEAL_STEPS`] proposals with delta evaluation.
+fn anneal_with_delta() -> f64 {
+    let mut rng = SplitMix64::new(SEED);
+    let mut dungeon = Dungeon::generate(&mut rng);
+    let mut annealer = Annealer::new(schedule(), &dungeon).expect("finite energy");
+    let mut budget = Budget::Steps(ANNEAL_STEPS);
+
+    annealer
+        .advance(
+            &mut dungeon,
+            &mut Symmetric(RoomMoves),
+            &mut rng,
+            &mut budget,
+        )
+        .expect("finite energies");
+
+    annealer.state().energy
+}
+
+/// Anneals a scattered dungeon for [`ANNEAL_STEPS`] proposals with copy-and-evaluate.
+fn anneal_with_copies() -> f64 {
+    let mut rng = SplitMix64::new(SEED);
+    let mut problem = CopyFull::new(&Dungeon::generate(&mut rng));
+    let mut annealer = Annealer::new(schedule(), &problem).expect("finite energy");
+    let mut budget = Budget::Steps(ANNEAL_STEPS);
+
+    annealer
+        .advance(
+            &mut problem,
+            &mut Symmetric(SameMoves),
+            &mut rng,
+            &mut budget,
+        )
+        .expect("finite energies");
+
+    annealer.state().energy
+}
+
+/// Times whole annealing runs through the kernel, proposal drawing and acceptance included.
+///
+/// Both runs draw the same moves and make the same decisions, which is asserted first, so
+/// the difference is purely the evaluation strategy.
+fn anneal_runs(criterion: &mut Criterion) {
+    assert_eq!(
+        anneal_with_delta().to_bits(),
+        anneal_with_copies().to_bits()
+    );
+
+    let mut group = criterion.benchmark_group("anneal");
+    group.throughput(Throughput::Elements(u64::from(ANNEAL_STEPS)));
+    group.sample_size(20);
+
+    group.bench_function("copy_full", |bencher| bencher.iter(anneal_with_copies));
+    group.bench_function("in_place_delta", |bencher| bencher.iter(anneal_with_delta));
+
+    group.finish();
+}
+
+criterion_group!(benches, evaluate, anneal_runs);
+criterion_main!(benches);
