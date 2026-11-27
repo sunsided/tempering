@@ -99,6 +99,8 @@ jobs:
           persist-credentials: false
       - run: rustup target add "$TARGET"
       - run: cargo build --workspace --target "$TARGET"
+      - name: Checkpoints (serde) without an allocator
+        run: cargo build --target "$TARGET" -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
   embedded:
     name: embedded (thumbv6m firmware)
