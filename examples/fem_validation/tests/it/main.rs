@@ -2,5 +2,6 @@
 
 mod agreement;
 mod cantilever;
+mod element_convergence;
 mod heat_convergence;
 mod patch;
