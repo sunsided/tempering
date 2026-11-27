@@ -4,7 +4,7 @@
 use planning_qubo::{Qubo, Sampler, Status, Unlimited};
 use temper_qubo::{Annealing, SampleError, Settings, Tempering};
 use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Budget, Cost};
+use temper_san::{Budget, Work};
 
 use crate::support::{REPLICAS, annealer, assignment_model, ground_energy, real_model, temperer};
 
@@ -18,7 +18,7 @@ fn sliced<S>(sampler: &mut S, qubo: &Qubo<i64>, slice: u32) -> (Vec<bool>, i64, 
 where
     S: for<'a> Sampler<
             Qubo<i64>,
-            Stats = Cost,
+            Stats = Work,
             Sample<'a> = planning_qubo::Sample<'a, i64>,
             Error = SampleError,
         >,
@@ -52,14 +52,14 @@ fn annealing_runs_exactly_the_limit() {
     let mut sampler = annealer(42);
 
     for limit in [0_u32, 1, 7, 11, 35] {
-        let mut closure = |spent: &Cost| spent.steps >= limit;
+        let mut closure = |spent: &Work| spent.steps >= limit;
         let run = sampler.sample(&qubo, &mut closure).expect("valid model");
         assert_eq!((run.stats.steps, run.status), (limit, Status::OutOfBudget));
 
         let run = sampler
             .sample(&qubo, Budget::Steps(limit))
             .expect("valid model");
-        assert_eq!(run.stats, Cost::new(limit, limit, u64::from(limit)));
+        assert_eq!(run.stats, Work::new(limit, limit, u64::from(limit)));
         assert_eq!(run.status, Status::OutOfBudget);
     }
 }
@@ -136,7 +136,7 @@ fn resuming_a_finished_run_does_no_work() {
     for _ in 0..2 {
         let again = sampler.resume(Budget::Steps(0)).expect("a run exists");
 
-        assert_eq!((again.status, again.stats), (Status::Finished, Cost::ZERO));
+        assert_eq!((again.status, again.stats), (Status::Finished, Work::ZERO));
         assert_eq!(
             (again.sample.bits, again.sample.energy),
             (&bits[..], energy)
@@ -167,12 +167,12 @@ fn an_empty_model_finishes_without_work() {
     let run = sampler
         .sample(&qubo, Budget::Steps(0))
         .expect("valid model");
-    assert_eq!((run.status, run.stats), (Status::Finished, Cost::ZERO));
+    assert_eq!((run.status, run.stats), (Status::Finished, Work::ZERO));
     assert_eq!((run.sample.bits.len(), run.sample.energy), (0, -4));
 
     let mut sampler = temperer(5);
     let run = sampler.sample(&qubo, Unlimited).expect("valid model");
-    assert_eq!((run.status, run.stats), (Status::Finished, Cost::ZERO));
+    assert_eq!((run.status, run.stats), (Status::Finished, Work::ZERO));
     assert_eq!((run.sample.bits.len(), run.sample.energy), (0, -4));
 }
 

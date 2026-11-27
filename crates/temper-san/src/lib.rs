@@ -227,7 +227,7 @@ pub use schedule::{
     Constant, Decision, FixedGeometric, FromFn, Geometric, LamSwartz, Logarithmic, Schedule,
 };
 pub use stats::Stats;
-pub use temper_core::{Budget, Cost, Error, Progress, StopReason};
+pub use temper_core::{Budget, Error, Progress, StopReason, Work};
 pub use tempering::{
     ParallelTempering, SwapStats, accept_swap_integer, fixed_geometric_ladder, geometric_ladder,
     log_swap_acceptance,

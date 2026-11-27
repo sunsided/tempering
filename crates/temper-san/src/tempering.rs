@@ -50,8 +50,8 @@ use rand_core::Rng;
 use self::lane::{Lane, ProposedFor, RungBook};
 use crate::proposal::TemperatureOf;
 use crate::{
-    BestTracker, Budget, Checkpoint, Cost, Energy, EnergyOnly, Error, HastingsProposal, Progress,
-    Snapshot, Stats, StopReason, TransactionalProblem,
+    BestTracker, Budget, Checkpoint, Energy, EnergyOnly, Error, HastingsProposal, Progress,
+    Snapshot, Stats, StopReason, TransactionalProblem, Work,
 };
 
 /// How often two neighboring rungs were offered an exchange, and how often they took it.
@@ -529,13 +529,13 @@ where
         swap_rng: &mut X,
         budget: &mut Budget,
         extent: Extent,
-    ) -> Result<(Cost, Halt), Error>
+    ) -> Result<(Work, Halt), Error>
     where
         Q: HastingsProposal<P>,
         R: Rng,
         X: Rng + ?Sized,
     {
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         let halt = loop {
             if self.is_complete() {
@@ -552,7 +552,7 @@ where
                 continue;
             };
 
-            if !budget.can_afford(Cost::new(1, 1, 1)) {
+            if !budget.can_afford(Work::new(1, 1, 1)) {
                 break Halt::BudgetExhausted;
             }
 
@@ -585,7 +585,7 @@ where
         states: &mut [P; N],
         (proposal, stream): (&mut Q, &mut R),
         budget: &mut Budget,
-    ) -> Result<Option<Cost>, Error>
+    ) -> Result<Option<Work>, Error>
     where
         Q: HastingsProposal<P>,
         R: Rng,
@@ -598,7 +598,7 @@ where
             None => proposal.propose_at(state, temperature, stream),
         };
         let (trial, evaluation) = state.begin(&proposed.mv);
-        let cost = Cost::new(1, 1, evaluation.work_units.max(1));
+        let cost = Work::new(1, 1, evaluation.work_units.max(1));
 
         if !budget.can_afford(cost) {
             state.rollback(trial);

@@ -1,6 +1,6 @@
 //! The report a budgeted solver call hands back to its caller.
 
-use crate::Cost;
+use crate::Work;
 
 /// Why a budgeted solver call returned.
 ///
@@ -29,7 +29,7 @@ impl StopReason {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Progress {
     /// Work performed during this call only, not since the solver was created.
-    pub spent: Cost,
+    pub spent: Work,
     /// Why the call returned.
     pub stop: StopReason,
 }
@@ -37,7 +37,7 @@ pub struct Progress {
 impl Progress {
     /// Creates a progress report.
     #[must_use]
-    pub const fn new(spent: Cost, stop: StopReason) -> Self {
+    pub const fn new(spent: Work, stop: StopReason) -> Self {
         Self { spent, stop }
     }
 
@@ -51,7 +51,7 @@ impl Progress {
 #[cfg(test)]
 mod tests {
     use super::{Progress, StopReason};
-    use crate::Cost;
+    use crate::Work;
 
     /// Only a budget stop leaves work for a later call.
     #[test]
@@ -64,8 +64,8 @@ mod tests {
     /// `is_finished` is the negation of resumability.
     #[test]
     fn finished_mirrors_stop_reason() {
-        let paused = Progress::new(Cost::ZERO, StopReason::BudgetExhausted);
-        let done = Progress::new(Cost::ZERO, StopReason::Completed);
+        let paused = Progress::new(Work::ZERO, StopReason::BudgetExhausted);
+        let done = Progress::new(Work::ZERO, StopReason::Completed);
 
         assert!(!paused.is_finished());
         assert!(done.is_finished());
