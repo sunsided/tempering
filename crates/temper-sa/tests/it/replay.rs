@@ -242,6 +242,13 @@ fn recorded_runs_exercise_the_acceptance_rule() {
         let last = trace.records.last().expect("a run has steps");
 
         assert!(accepted > 32 && accepted < trace.records.len() - 32);
+        let climbs = trace
+            .records
+            .windows(2)
+            .any(|pair| pair[1].energy > pair[0].energy);
+
+        // Energies of both runs are positive, so their bit patterns order like the values.
+        assert!(climbs, "no accepted uphill move in the run");
         assert_ne!(last.best, trace.initial);
     }
 }

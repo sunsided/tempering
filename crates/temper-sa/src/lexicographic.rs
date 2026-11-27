@@ -30,8 +30,8 @@ use crate::{Energy, Error};
 /// ```
 ///
 /// Lower levels have no say once a higher one changes, which is exactly what lexicographic
-/// order means. A move that changes no level is decided like a scalar move with an energy
-/// change of zero. Typical setups:
+/// order means. A move that changes no level is decided at the last level, as a scalar
+/// move with an energy change of zero at that level's temperature. Typical setups:
 ///
 /// - Hard levels at a temperature of zero and the last level annealed: violations can only
 ///   go down, the cost is annealed among states with equal violations.

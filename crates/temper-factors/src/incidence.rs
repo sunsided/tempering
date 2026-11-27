@@ -33,15 +33,16 @@ impl<'a> Incidence<'a> {
     ///
     /// - [`Error::WorkspaceTooSmall`] if `offsets` or `entries` is too short, with the
     ///   required and the provided length.
-    /// - [`Error::InvalidParameter`] if a factor names a variable that does not exist, or
-    ///   if the number of factors or of entries does not fit into 32 bits.
+    /// - [`Error::InvalidParameter`] if a factor names a variable that does not exist, if
+    ///   the number of factors or of entries does not fit into 32 bits, or if `variables`
+    ///   is `usize::MAX`.
     pub fn build<V, F: Factor<V>>(
         factors: &[F],
         variables: usize,
         offsets: &'a mut [u32],
         entries: &'a mut [u32],
     ) -> Result<Self, Error> {
-        let rows = variables + 1;
+        let rows = variables.checked_add(1).ok_or(Error::InvalidParameter)?;
         let offsets = prefix(offsets, rows)?;
 
         if u32::try_from(factors.len()).is_err() {
@@ -232,6 +233,17 @@ mod tests {
 
         assert_eq!(
             Incidence::build(&factors, 3, &mut [0; 4], &mut [0; 4]),
+            Err(Error::InvalidParameter)
+        );
+    }
+
+    /// A variable count whose row count would overflow is refused instead of panicking.
+    #[test]
+    fn overflowing_variable_count_is_refused() {
+        let factors: [Over; 0] = [];
+
+        assert_eq!(
+            Incidence::build(&factors, usize::MAX, &mut [0; 4], &mut []),
             Err(Error::InvalidParameter)
         );
     }

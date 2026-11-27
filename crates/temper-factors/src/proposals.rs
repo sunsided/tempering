@@ -72,8 +72,8 @@ impl<V: Copy, F: Factor<V>> Proposal<FactorGraph<'_, V, F>> for SwapTwo {
         let first = pick(rng, variables);
 
         // An offset of 1..variables from `first`, wrapped around, is any other variable.
-        let offset = 1 + pick(rng, variables - 1);
-        let second = (first + offset) % variables;
+        let offset = 1 + pick(rng, variables.saturating_sub(1));
+        let second = (first + offset) % variables.max(1);
 
         Change::Swap { first, second }
     }
