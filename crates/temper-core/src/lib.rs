@@ -15,6 +15,9 @@
 //! - `search-core`: the [`search`] module, which lets a [`Budget`] act as a budget of the
 //!   planning-and-search crates and runs a solver of this family under one of theirs. Pulls
 //!   in `search-core` without its default features, so the crate stays allocation-free.
+//! - `serde`: `Serialize` and `Deserialize` for [`Work`], [`Budget`], [`Progress`],
+//!   [`StopReason`] and [`Error`], so they can be part of a checkpoint. Pulls in `serde`
+//!   without its default features.
 //!
 //! # Budgets are counters, not clocks
 //!

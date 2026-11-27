@@ -26,6 +26,8 @@ planning-qubo = "0.2.0"
 libm = { version = "0.2.16", default-features = false }
 rand_core = { version = "0.10.1", default-features = false }
 proptest = "1.12.0"
+serde = { version = "1.0.229", default-features = false, features = ["derive"] }
+postcard = { version = "1.2.0", default-features = false }
 
 [workspace.lints.rust]
 missing_docs = "warn"

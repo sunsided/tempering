@@ -191,6 +191,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
+name = "cobs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -339,6 +348,7 @@ version = "0.1.0"
 dependencies = [
  "libm",
  "proptest",
+ "serde",
  "temper-core",
 ]
 
@@ -348,6 +358,8 @@ version = "0.1.0"
 dependencies = [
  "femto-core",
  "femto-solve",
+ "postcard",
+ "serde",
  "temper-core",
 ]
 
@@ -356,7 +368,9 @@ name = "femto-solve"
 version = "0.1.0"
 dependencies = [
  "femto-core",
+ "postcard",
  "proptest",
+ "serde",
  "temper-core",
 ]
 
@@ -490,6 +504,16 @@ dependencies = [
  "libm",
  "rand_core",
  "search-core",
+]
+
+[[package]]
+name = "postcard"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5431b3dcfdf6d1985c87d11f267a171c0dec0a8cd544c6727b747d36365f1fca"
+dependencies = [
+ "cobs",
+ "serde",
 ]
 
 [[package]]
@@ -750,7 +774,9 @@ dependencies = [
 name = "temper-core"
 version = "0.1.0"
 dependencies = [
+ "postcard",
  "search-core",
+ "serde",
 ]
 
 [[package]]
@@ -781,8 +807,10 @@ name = "temper-san"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "postcard",
  "proptest",
  "rand_core",
+ "serde",
  "temper-core",
 ]
 
@@ -797,6 +825,26 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys",
+]
+
+[[package]]
+name = "thiserror"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+dependencies = [
+ "thiserror-impl",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]

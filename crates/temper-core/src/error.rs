@@ -9,6 +9,7 @@ use core::fmt;
 ///
 /// The enum is `#[non_exhaustive]`: sibling crates will add variants as they are built.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum Error {
     /// A caller-provided buffer cannot hold what the operation needs.
