@@ -27,6 +27,13 @@ value in their `[package]` instead of `rust-version.workspace = true`. They say 
 README, and the `msrv` job leaves them out with `--exclude`. Such a crate never raises the MSRV of the core crates
 ([ADR 0011](adr/0011-engine-integration-outside-core.md)).
 
+## Examples
+
+An example that integrates a crate with a higher MSRV sets its own `rust-version` and is left
+out of the MSRV check (`--exclude` in the `msrv` job and task): `uncertain-loads`
+(polyzonotope, 1.89) and `width-vs-annealing` (width-search, 1.86). Examples are never
+released, so this does not touch the contract above.
+
 ## Raising the MSRV
 
 1. Change `rust-version` in the root `Cargo.toml`, and nothing else in the same commit.

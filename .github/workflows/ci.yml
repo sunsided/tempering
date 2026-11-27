@@ -135,8 +135,9 @@ jobs:
       - name: Read rust-version
         run: echo "MSRV=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)" >> "$GITHUB_ENV"
       - run: rustup toolchain install "$MSRV" --profile minimal
-      # Library targets only: dev-dependencies are free to need a newer compiler.
-      - run: cargo "+$MSRV" check --workspace --all-features
+      # Library targets only: dev-dependencies are free to need a newer compiler. Examples
+      # whose dependencies need a newer compiler set their own rust-version and are left out.
+      - run: cargo "+$MSRV" check --workspace --all-features --exclude uncertain-loads --exclude width-vs-annealing
 
   deny:
     name: deny

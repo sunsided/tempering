@@ -135,8 +135,9 @@ tasks:
       MSRV:
         sh: sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
     cmds:
-      # Library targets only: dev-dependencies are free to need a newer compiler.
-      - cargo +{{.MSRV}} check --workspace --all-features
+      # Library targets only: dev-dependencies are free to need a newer compiler. Examples
+      # whose dependencies need a newer compiler set their own rust-version and are left out.
+      - cargo +{{.MSRV}} check --workspace --all-features --exclude uncertain-loads --exclude width-vs-annealing
 
   ci:
     desc: Run the CI checks locally (mirrors .github/workflows/ci.yml)
