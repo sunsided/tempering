@@ -10,7 +10,7 @@
 //!   figures of the last frame.
 //! - [`AtlasDemo`]: the `wasm-bindgen` wrapper exported to JavaScript.
 //!
-//! Build the page with `demos/web-atlas/build.sh` and serve `demos/web-atlas/www/`.
+//! Build the page with `demos/build-web.sh web-atlas` and serve `demos/web-atlas/www/`.
 
 #![forbid(unsafe_code)]
 
