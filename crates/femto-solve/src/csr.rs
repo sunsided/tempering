@@ -136,6 +136,20 @@ impl<'a, S: Scalar, I: Index> CsrView<'a, S, I> {
         self.values.len()
     }
 
+    /// Returns the positions in the value array that row `row` occupies.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `row` is not smaller than [`rows`](Self::rows).
+    pub(crate) fn range(&self, row: usize) -> core::ops::Range<usize> {
+        row_range(self.row_offsets, row)
+    }
+
+    /// The column index of every stored entry, row after row.
+    pub(crate) const fn columns(&self) -> &'a [I] {
+        self.col_indices
+    }
+
     /// Returns the column indices and values of one row.
     ///
     /// # Panics

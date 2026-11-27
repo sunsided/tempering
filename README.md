@@ -49,8 +49,8 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; optional, nothing else depends on it |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
-| [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
-| [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational and Stable Neo-Hookean materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable |
+| [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
+| [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable |
 
 ## Examples
 
