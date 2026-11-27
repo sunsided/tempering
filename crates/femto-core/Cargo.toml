@@ -15,10 +15,13 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["temper-core/std"]
+# `Serialize` and `Deserialize` for the error type.
+serde = ["dep:serde", "temper-core/serde"]
 
 [dependencies]
 temper-core.workspace = true
 libm.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest.workspace = true

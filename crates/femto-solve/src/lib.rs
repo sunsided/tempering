@@ -63,6 +63,13 @@
 //! assert!((x[1] - 7.0 / 11.0).abs() < 1e-12);
 //! # Ok::<(), femto_core::Error>(())
 //! ```
+//!
+//! # Checkpoints
+//!
+//! With the `serde` feature, [`ConjugateGradient`] and [`Criteria`] implement `Serialize`
+//! and `Deserialize`. The vectors of a solve live in the caller's [`Workspace`], so a
+//! checkpoint is the solver plus the workspace buffer and `x`; restoring both continues the
+//! solve bit-identically.
 
 #![no_std]
 #![forbid(unsafe_code)]

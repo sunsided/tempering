@@ -15,12 +15,17 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["temper-core/std", "femto-core/std"]
+# `Serialize` and `Deserialize` for the state of a conjugate gradient solve, so it can be
+# checkpointed together with its workspace and resumed bit-identically.
+serde = ["dep:serde", "temper-core/serde", "femto-core/serde"]
 
 [dependencies]
 temper-core.workspace = true
 femto-core.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
+postcard.workspace = true
 proptest.workspace = true
 
 [lints]

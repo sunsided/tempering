@@ -173,6 +173,50 @@ fn slicing_the_budget_does_not_change_the_result() {
     assert!(calls > solver.stats().iterations);
 }
 
+/// A solve written to a checkpoint and read back after every work unit converges to the
+/// same iterate, bit for bit, as an uninterrupted one. The workspace is the caller's and is
+/// kept as it is.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_solve_continues_bit_identically() {
+    let matrix = scaled_laplacian(30, |i| 1.0 + f64::from(u32::try_from(i).unwrap()));
+    let rhs = rhs(30);
+    let mut storage = vec![0.0; 30];
+    let jacobi = Jacobi::new(&matrix, &mut storage).unwrap();
+    let (reference, reference_solver) = solve(&matrix, &jacobi, &rhs, 1e-12);
+
+    let mut buffer = vec![0.0; 120];
+    let mut workspace = Workspace::for_solve(&mut buffer, &matrix, &jacobi).unwrap();
+    let mut solver = ConjugateGradient::new(Criteria::relative(1e-12)).unwrap();
+    let mut x = vec![0.0; 30];
+
+    loop {
+        let progress = solver
+            .advance(
+                &matrix,
+                &jacobi,
+                &rhs,
+                &mut x,
+                &mut workspace,
+                &mut Budget::WorkUnits(1),
+            )
+            .unwrap();
+        let mut bytes = [0_u8; 128];
+        let checkpoint = postcard::to_slice(&solver, &mut bytes).expect("a solver fits");
+        solver = postcard::from_bytes(checkpoint).expect("a checkpoint reads back");
+
+        if progress.is_finished() {
+            break;
+        }
+    }
+
+    assert_eq!(
+        x.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+        reference.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+    );
+    assert_eq!(solver, reference_solver);
+}
+
 /// An exhausted budget does no work, and a finished solve stays finished.
 #[test]
 fn budget_and_finished_states_are_respected() {

@@ -15,6 +15,8 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["femto-core/std", "femto-solve/std", "femto-dynamics/std"]
+# Checkpoints of solver and integrator state, see the member crates.
+serde = ["femto-core/serde", "femto-solve/serde", "femto-dynamics/serde"]
 
 [dependencies]
 femto-core.workspace = true

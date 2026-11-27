@@ -25,6 +25,11 @@
 //! assert_eq!(matrix.get(0, 0), Some(0.5));
 //! # Ok::<(), femto::Error>(())
 //! ```
+//!
+//! # Features
+//!
+//! - `serde`: checkpoints of solver and integrator state, see `femto_solve` and
+//!   `femto_dynamics`.
 
 #![no_std]
 #![forbid(unsafe_code)]
