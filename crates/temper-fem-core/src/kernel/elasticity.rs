@@ -193,12 +193,21 @@ mod tests {
             .sum()
     }
 
+    /// Asserts that a block matrix equals its transpose: `[a][b][i][j] == [b][a][j][i]`.
+    fn assert_symmetric<const D: usize, const N: usize>(matrix: &[[[[f64; D]; D]; N]; N]) {
+        for (a, row) in matrix.iter().enumerate() {
+            for (b, block) in row.iter().enumerate() {
+                for (i, block_row) in block.iter().enumerate() {
+                    for (j, &entry) in block_row.iter().enumerate() {
+                        assert_close(entry, matrix[b][a][j][i], 1e-12);
+                    }
+                }
+            }
+        }
+    }
+
     /// Asserts the properties every elastic element stiffness must have, for one cell and
     /// one displacement field.
-    #[expect(
-        clippy::needless_range_loop,
-        reason = "the indices are the mathematical subject of the assertion"
-    )]
     fn assert_stiffness_properties<C, const D: usize, const N: usize>(
         cell: &C,
         displacements: &[[f64; D]; N],
@@ -214,15 +223,7 @@ mod tests {
         let scale = 1.0 + inner(displacements, displacements);
         let energy = strain_energy(cell, &material(), displacements);
 
-        for a in 0..N {
-            for b in 0..N {
-                for i in 0..D {
-                    for j in 0..D {
-                        assert_close(matrix[a][b][i][j], matrix[b][a][j][i], 1e-12);
-                    }
-                }
-            }
-        }
+        assert_symmetric(&matrix);
 
         for (force, expected) in forces.iter().flatten().zip(product.iter().flatten()) {
             assert_close(*force, *expected, 1e-10 * scale);
@@ -294,7 +295,7 @@ mod tests {
 
         for i in 0..3 {
             for j in 0..3 {
-                let expected = 0.5 * (gradient[i][j] + gradient[j][i]);
+                let expected = f64::midpoint(gradient[i][j], gradient[j][i]);
 
                 assert_close(strain[i][j], expected, 1e-15);
             }

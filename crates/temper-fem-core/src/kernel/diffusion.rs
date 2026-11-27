@@ -72,10 +72,6 @@ mod tests {
     /// The matrix is symmetric, its rows sum to zero, and it does not depend on the size of
     /// a triangle, only on its shape.
     #[test]
-    #[expect(
-        clippy::needless_range_loop,
-        reason = "the indices are the mathematical subject of the assertion"
-    )]
     fn triangle_stiffness_is_symmetric_and_scale_invariant() {
         let vertices = [[0.5, -1.0], [3.0, 0.25], [1.0, 2.0]];
         let scaled = vertices.map(|vertex| vertex.map(|coordinate: f64| 7.0 * coordinate));
@@ -85,12 +81,12 @@ mod tests {
         stiffness(&Tri3::new(vertices).unwrap(), 1.0, &mut matrix);
         stiffness(&Tri3::new(scaled).unwrap(), 1.0, &mut scaled_matrix);
 
-        for a in 0..3 {
-            assert_close(matrix[a].iter().sum(), 0.0, 1e-15);
-            assert_all_close(&matrix[a], &scaled_matrix[a], 1e-14);
+        for (a, row) in matrix.iter().enumerate() {
+            assert_close(row.iter().sum(), 0.0, 1e-15);
+            assert_all_close(row, &scaled_matrix[a], 1e-14);
 
-            for b in 0..3 {
-                assert_close(matrix[a][b], matrix[b][a], 1e-15);
+            for (b, &entry) in row.iter().enumerate() {
+                assert_close(entry, matrix[b][a], 1e-15);
             }
         }
     }

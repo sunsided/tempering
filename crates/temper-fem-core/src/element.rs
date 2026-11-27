@@ -125,6 +125,40 @@ pub trait LinearSimplex<S: Scalar, const D: usize, const N: usize>: AffineCell<S
     }
 }
 
+/// Vertex coordinates that determine a volume cell.
+///
+/// Implemented for `[[S; 2]; 3]` (a [`Tri3`]) and `[[S; 3]; 4]` (a [`Tet4`]). It lets code
+/// that is generic over the space dimension build the right cell from a vertex array
+/// without naming the cell type.
+pub trait SimplexVertices<S: Scalar, const D: usize, const N: usize> {
+    /// The cell these vertices span.
+    type Cell: LinearSimplex<S, D, N>;
+
+    /// Builds the cell.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::DegenerateElement`] if the vertices span no volume or a coordinate
+    /// is not finite.
+    fn into_cell(self) -> Result<Self::Cell, Error>;
+}
+
+impl<S: Scalar> SimplexVertices<S, 2, 3> for [[S; 2]; 3] {
+    type Cell = Tri3<S>;
+
+    fn into_cell(self) -> Result<Tri3<S>, Error> {
+        Tri3::new(self)
+    }
+}
+
+impl<S: Scalar> SimplexVertices<S, 3, 4> for [[S; 3]; 4] {
+    type Cell = Tet4<S>;
+
+    fn into_cell(self) -> Result<Tet4<S>, Error> {
+        Tet4::new(self)
+    }
+}
+
 /// Evaluates the `N` linear shape functions at the reference coordinates `xi`.
 ///
 /// The values sum to one. They are the barycentric coordinates of the point, so all of them

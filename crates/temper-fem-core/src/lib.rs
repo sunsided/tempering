@@ -21,6 +21,7 @@
 //! - [`element`]: the affine cells [`Tri3`](element::Tri3), [`Tet4`](element::Tet4),
 //!   [`Edge2`](element::Edge2) and [`Face3`](element::Face3).
 //! - [`material`]: linear isotropic elasticity.
+//! - [`mesh`]: [`MeshView`](mesh::MeshView), a borrowed view of caller-owned nodes and cells.
 //! - [`kernel`]: element matrices and vectors, written into caller-provided arrays.
 //! - [`boundary`]: the Dirichlet [`DofMask`](boundary::DofMask).
 //! - [`operator`]: the operator contracts solvers work against, and the
@@ -52,8 +53,10 @@
 pub mod boundary;
 pub mod element;
 mod error;
+mod index;
 pub mod kernel;
 pub mod material;
+pub mod mesh;
 pub mod operator;
 pub mod quadrature;
 mod scalar;
@@ -62,4 +65,5 @@ mod testing;
 mod vector;
 
 pub use error::{Error, ensure_len};
+pub use index::Index;
 pub use scalar::Scalar;
