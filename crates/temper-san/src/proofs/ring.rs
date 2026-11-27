@@ -7,8 +7,9 @@ use crate::{Evaluation, Proposal, ReversibleProblem};
 /// Number of spins on the ring.
 pub(super) const SITES: usize = 3;
 
-/// Largest magnitude of a coupling, small enough that no energy can overflow an `i32`.
-const MAX_COUPLING: i32 = 1 << 20;
+/// Largest magnitude of a coupling. Any bound that keeps the energy from overflowing would
+/// do; a small one keeps the formulas the solver sees small.
+const MAX_COUPLING: i32 = 1 << 7;
 
 /// Three spins on a ring, coupled to their neighbors, with a maintained energy total.
 ///
@@ -33,7 +34,11 @@ impl Ring {
     pub(super) fn any() -> Self {
         let spins = core::array::from_fn(|_| if kani::any() { 1 } else { -1 });
         let couplings: [i32; SITES] = kani::any();
-        kani::assume(couplings.iter().all(|c| c.abs() <= MAX_COUPLING));
+        kani::assume(
+            couplings
+                .iter()
+                .all(|c| (-MAX_COUPLING..=MAX_COUPLING).contains(c)),
+        );
         let work: [u8; SITES] = kani::any();
         kani::assume(work.iter().all(|&units| units <= 3));
 

@@ -82,7 +82,7 @@ fn gather_stays_in_bounds() {
 
 /// Scattering into a global vector of any length writes inside it or reports the mismatch.
 #[kani::proof]
-#[kani::unwind(8)]
+#[kani::unwind(9)]
 fn scatter_stays_in_bounds() {
     let nodes = [[0.0_f32; 2]; NODES];
     let cells = any_cells();

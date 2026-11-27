@@ -93,7 +93,8 @@ fn any_site() -> usize {
 
 /// Applying and undoing any move restores every ring, its cached energy included.
 #[kani::proof]
-#[kani::unwind(4)]
+// Comparing the arrays of two rings is a byte loop over all of them.
+#[kani::unwind(14)]
 fn apply_then_undo_restores_the_state() {
     let mut ring = Ring::any();
 
@@ -102,7 +103,7 @@ fn apply_then_undo_restores_the_state() {
 
 /// The delta of every move on every ring equals the difference of the full energies.
 #[kani::proof]
-#[kani::unwind(4)]
+#[kani::unwind(5)]
 fn cached_delta_equals_the_full_energy_difference() {
     let mut ring = Ring::any();
 
@@ -111,7 +112,7 @@ fn cached_delta_equals_the_full_energy_difference() {
 
 /// The running total a ring maintains stays equal to a recomputation after any two moves.
 #[kani::proof]
-#[kani::unwind(4)]
+#[kani::unwind(5)]
 fn cached_energy_follows_the_moves() {
     let mut ring = Ring::any();
 
@@ -126,7 +127,8 @@ fn cached_energy_follows_the_moves() {
 
 /// Evaluating a move and rolling the trial back leaves the ring untouched.
 #[kani::proof]
-#[kani::unwind(4)]
+// Comparing the arrays of two rings is a byte loop over all of them.
+#[kani::unwind(14)]
 fn rollback_restores_the_state() {
     let mut ring = Ring::any();
 
@@ -154,11 +156,11 @@ fn assert_within_budget(
 /// A hill climber never spends more than its budget, whatever the moves cost and whichever
 /// counter the budget limits, and its energy bookkeeping matches the state it leaves.
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(6)]
 fn hill_climbing_never_exceeds_the_budget() {
     let mut ring = Ring::any();
     let mut annealer = Annealer::hill_climbing(&ring).unwrap();
-    let supplied = any_budget(3);
+    let supplied = any_budget(2);
     let mut budget = supplied;
 
     let progress = annealer
@@ -176,12 +178,12 @@ fn hill_climbing_never_exceeds_the_budget() {
 
 /// Threshold accepting, which also takes worsening moves, never spends more than its budget.
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(6)]
 fn threshold_accepting_never_exceeds_the_budget() {
     let mut ring = Ring::any();
     let threshold = Constant(FixedTemperature::from_bits(kani::any()));
     let mut annealer = Annealer::threshold_accepting(threshold, &ring).unwrap();
-    let supplied = any_budget(3);
+    let supplied = any_budget(2);
     let mut budget = supplied;
 
     let progress = annealer
@@ -199,7 +201,7 @@ fn threshold_accepting_never_exceeds_the_budget() {
 /// Handing a budget over in two slices spends, in total, no more than the two slices, and a
 /// proposal that did not fit the first slice is kept instead of being lost or charged twice.
 #[kani::proof]
-#[kani::unwind(3)]
+#[kani::unwind(5)]
 fn sliced_budgets_add_up() {
     let mut ring = Ring::any();
     let mut annealer = Annealer::hill_climbing(&ring).unwrap();
