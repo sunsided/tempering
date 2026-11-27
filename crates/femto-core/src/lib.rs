@@ -58,6 +58,8 @@ pub mod kernel;
 pub mod material;
 pub mod mesh;
 pub mod operator;
+#[cfg(kani)]
+mod proofs;
 pub mod quadrature;
 mod scalar;
 #[cfg(test)]

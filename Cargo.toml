@@ -28,6 +28,8 @@ proptest = "1.12.0"
 [workspace.lints.rust]
 missing_docs = "warn"
 unsafe_code = "forbid"
+# `cargo kani` sets this for the proof harnesses in each crate's `proofs` module.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
