@@ -272,7 +272,7 @@ dependencies = [
  "criterion",
  "proptest",
  "rand_core",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -289,7 +289,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "semihosting",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -569,11 +569,10 @@ dependencies = [
 name = "rectangle-packing"
 version = "0.1.0"
 dependencies = [
- "libm",
  "proptest",
  "rand_core",
  "stats_alloc",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -735,7 +734,16 @@ name = "temper-core"
 version = "0.1.0"
 
 [[package]]
-name = "temper-sa"
+name = "temper-factors"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "rand_core",
+ "temper-san",
+]
+
+[[package]]
+name = "temper-san"
 version = "0.1.0"
 dependencies = [
  "libm",

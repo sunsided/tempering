@@ -43,6 +43,19 @@ tasks:
       # A nested `task` process inherits env; `task: test` would not.
       - task test
 
+  test:statistical:
+    desc: Run the multi-seed success-rate tests (100 seeds each; the nightly workflow runs them)
+    cmds:
+      - cargo test --release -p temper-san --test statistical -- --ignored {{.CLI_ARGS}}
+
+  test:replay:
+    desc: Replay the recorded traces bit for bit (TEMPER_BLESS=1 regenerates the fixtures)
+    env:
+      TEMPER_REPLAY_STRICT: "1"
+    cmds:
+      - cargo test -p temper-san --test it replay
+      - cargo test --release -p temper-san --test it replay
+
   fmt:
     desc: Format all Rust sources
     cmds:

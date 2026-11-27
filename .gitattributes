@@ -1,0 +1,2 @@
+# Replay fixtures are compared line by line; keep them identical on every platform.
+*.trace text eol=lf

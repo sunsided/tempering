@@ -23,9 +23,20 @@ scratch. Here the caller owns one state and the problem describes small reversib
   FPU, and bit-identical runs on every target by construction.
 - **Resumable and reproducible.** A run takes the same path no matter how it is sliced into
   budgets. All randomness comes from the `rand_core` generator the caller passes in.
-- **Correct for asymmetric proposals.** With floating-point energies, acceptance uses the
-  Metropolis-Hastings ratio, evaluated in the log domain. Integer energies support symmetric
-  proposals only.
+- **Correct for asymmetric proposals.** Acceptance uses the Metropolis-Hastings ratio: in
+  the log domain for floating-point energies, and in fixed point for integer energies.
+- **Hard constraints without weights.** `Lexicographic<S, N>` energies compare level by
+  level and are decided by the first level a move changes, each level at its own temperature.
+- **More than annealing.** The acceptance rule is pluggable: threshold accepting and hill
+  climbing run on the same state machine, with the same budgets and reproducibility. An
+  adaptive schedule (Lam-Swartz) tunes the temperature from the observed acceptance rate.
+- **Parallel tempering.** A fixed number of replicas on a temperature ladder, over a
+  caller-provided array. The sequential run is the reference; an optional threaded executor
+  (`std` feature) reproduces it bit for bit.
+- **Observable without allocation.** A callback or a recorder over a caller-provided slice
+  sees every decided proposal.
+- **Portable generators included.** `temper_san::rng` ships xoshiro256++, xoshiro128++ and
+  SplitMix64 with documented output streams, so a seed means the same run everywhere.
 - **Small.** `#![no_std]`, no allocator, no `unsafe`. Dependencies: `rand_core` and `libm`.
 
 ## Crates
@@ -33,7 +44,8 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | Crate | Contents |
 |---|---|
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Cost`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
-| [`temper-sa`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-sa) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
+| [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
+| [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
@@ -63,7 +75,7 @@ if progress.stop == StopReason::Completed {
 }
 ```
 
-The crate documentation of `temper-sa` has a complete, compiling example.
+The crate documentation of `temper-san` has a complete, compiling example.
 
 ## Determinism
 

@@ -1,7 +1,7 @@
 //! The move generator: one task, one slot, one random word.
 
 use rand_core::Rng;
-use temper_sa::Proposal;
+use temper_san::Proposal;
 
 use crate::tasks::TASKS;
 use crate::timetable::{Reassign, Timetable};

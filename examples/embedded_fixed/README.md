@@ -40,7 +40,7 @@ matches the golden outcome
 | The target computes what the host computes | `./check-firmware.sh qemu` runs the firmware on an emulated Cortex-M0; it exits with 0 only if its outcome equals `GOLDEN_1024` |
 | The constant-time delta is right | property tests against the full-energy oracle `Timetable::full_energy` |
 
-The release image is about 5.2 KB of code and 48 bytes of RAM for the two buffers, plus stack.
+The release image is about 5.4 KB of code and 48 bytes of RAM for the two buffers, plus stack.
 
 The golden outcome contains a checksum over the annealer's counters, its `i32` energies and
 the whole assignment after every tick of 32 proposals. One different decision
@@ -61,7 +61,7 @@ that is checked for symbols is built without it.
 
 ## Findings for the kernel
 
-**The image has no panic path, but only because the example avoids indexing.** `temper-sa`
+**The image has no panic path, but only because the example avoids indexing.** `temper-san`
 contributes no panic in a release build. The first version of the timetable used plain array
 indexing; its bounds checks pulled `core::fmt` into the image through
 `panic_bounds_check` (about 3 KB). The timetable now funnels every index through
