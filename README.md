@@ -23,9 +23,10 @@ scratch. Here the caller owns one state and the problem describes small reversib
   FPU, and bit-identical runs on every target by construction.
 - **Resumable and reproducible.** A run takes the same path no matter how it is sliced into
   budgets. All randomness comes from the `rand_core` generator the caller passes in.
-- **Correct for asymmetric proposals.** With floating-point energies, acceptance uses the
-  Metropolis-Hastings ratio, evaluated in the log domain. Integer energies support symmetric
-  proposals only.
+- **Correct for asymmetric proposals.** Acceptance uses the Metropolis-Hastings ratio: in
+  the log domain for floating-point energies, and in fixed point for integer energies.
+- **Portable generators included.** `temper_sa::rng` ships xoshiro256++, xoshiro128++ and
+  SplitMix64 with documented output streams, so a seed means the same run everywhere.
 - **Small.** `#![no_std]`, no allocator, no `unsafe`. Dependencies: `rand_core` and `libm`.
 
 ## Crates

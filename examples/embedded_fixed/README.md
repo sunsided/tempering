@@ -40,7 +40,7 @@ matches the golden outcome
 | The target computes what the host computes | `./check-firmware.sh qemu` runs the firmware on an emulated Cortex-M0; it exits with 0 only if its outcome equals `GOLDEN_1024` |
 | The constant-time delta is right | property tests against the full-energy oracle `Timetable::full_energy` |
 
-The release image is about 5.2 KB of code and 48 bytes of RAM for the two buffers, plus stack.
+The release image is about 5.4 KB of code and 48 bytes of RAM for the two buffers, plus stack.
 
 The golden outcome contains a checksum over the annealer's counters, its `i32` energies and
 the whole assignment after every tick of 32 proposals. One different decision

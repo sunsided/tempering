@@ -16,9 +16,13 @@
 //!   floating-point operation, driven by a [`FixedTemperature`].
 //! - [`Proposal`] and [`HastingsProposal`]: symmetric and asymmetric move generators. The
 //!   asymmetric path carries the log-probabilities needed for the Metropolis-Hastings
-//!   correction; [`Symmetric`] adapts the simple case.
+//!   correction; [`Symmetric`] adapts the simple case. Either kind can read the current
+//!   temperature through `propose_at`, for example to shrink its step size as the run cools.
 //! - [`Schedule`]: [`Geometric`], [`Logarithmic`], [`FixedGeometric`], or any function of the
-//!   step index through [`FromFn`].
+//!   step index through [`FromFn`]. Both geometric schedules can be built from a start
+//!   temperature, an end temperature and a step count with `between`.
+//! - [`rng`]: named generators with a portable output stream, for runs that must replay on
+//!   another machine.
 //! - [`Annealer`]: a state machine with [`step`](Annealer::step) for exactly one proposal and
 //!   [`advance`](Annealer::advance) for as many proposals as a [`Budget`] allows.
 //! - [`EnergyOnly`] and [`Checkpoint`]: remember the best energy only, or also copy the best
@@ -32,8 +36,9 @@
 //! so that the same software routine decides acceptance on a desktop and on a
 //! microcontroller. With `i32` or `i64` energies the whole acceptance test is integer
 //! arithmetic, see [`accept_integer`]: nothing is left to the platform, and a core without a
-//! floating-point unit links no software floating point. Integer energies support symmetric
-//! proposals only.
+//! floating-point unit links no software floating point. Asymmetric proposals report their
+//! probabilities as [`FixedLogProbability`] and are corrected by
+//! [`accept_integer_hastings`], again without floating point.
 //!
 //! # Determinism
 //!
@@ -45,7 +50,7 @@
 //! next call, see [`Annealer::advance`].
 //!
 //! Bit-identical results across targets additionally need a random number generator with a
-//! portable output stream, and either integer energies or floating-point energies whose
+//! portable output stream, such as the ones in [`rng`], and either integer energies or floating-point energies whose
 //! arithmetic is exact (for example integer-valued floats) or behaves identically on both
 //! targets.
 //!
@@ -156,9 +161,11 @@ mod energy;
 mod evaluation;
 mod fixed;
 mod integer;
+mod log_probability;
 mod problem;
 mod proposal;
 mod real;
+pub mod rng;
 mod schedule;
 mod stats;
 mod transactional;
@@ -166,12 +173,15 @@ mod transactional;
 pub use accept::{decide, log_acceptance};
 pub use annealer::{AnnealState, Annealer, StepReport};
 pub use best::{BestTracker, Checkpoint, EnergyOnly};
-pub use energy::{Energy, LogProbability, Uncorrected};
+pub use energy::{Energy, LogProbability};
 pub use evaluation::Evaluation;
 pub use fixed::FixedTemperature;
-pub use integer::accept_integer;
+pub use integer::{accept_integer, accept_integer_hastings};
+pub use log_probability::FixedLogProbability;
 pub use problem::{ReversibleProblem, Snapshot};
-pub use proposal::{HastingsProposal, LogProbabilityOf, Proposal, Proposed, Symmetric};
+pub use proposal::{
+    HastingsProposal, LogProbabilityOf, Proposal, Proposed, Symmetric, TemperatureOf,
+};
 pub use real::Real;
 pub use schedule::{FixedGeometric, FromFn, Geometric, Logarithmic, Schedule};
 pub use stats::Stats;

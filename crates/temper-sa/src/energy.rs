@@ -4,12 +4,14 @@ use core::ops::Sub;
 
 use rand_core::Rng;
 
-use crate::{Error, FixedTemperature, accept_integer, decide, log_acceptance};
+use crate::{
+    Error, FixedLogProbability, FixedTemperature, accept_integer_hastings, decide, log_acceptance,
+};
 
 /// The logarithm of a proposal probability, in the representation an energy type uses.
 ///
-/// Implemented by `f32` and `f64` for the floating-point path and by [`Uncorrected`] for the
-/// integer path.
+/// Implemented by `f32` and `f64` for the floating-point path and by
+/// [`FixedLogProbability`] for the integer path.
 pub trait LogProbability: Copy {
     /// What both directions of a symmetric kernel report: the two values cancel.
     const SYMMETRIC: Self;
@@ -23,18 +25,8 @@ impl LogProbability for f64 {
     const SYMMETRIC: Self = 0.0;
 }
 
-/// The log-probability type of the integer path: there is no Hastings correction.
-///
-/// Integer energies are annealed with the plain Metropolis rule, which is only correct for
-/// symmetric proposal kernels. Making the log-probabilities of a
-/// [`Proposed`](crate::Proposed) move a type without a value turns that restriction into a
-/// compile-time fact: an asymmetric kernel has nowhere to put its probabilities and must use
-/// a floating-point energy instead.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Uncorrected;
-
-impl LogProbability for Uncorrected {
-    const SYMMETRIC: Self = Self;
+impl LogProbability for FixedLogProbability {
+    const SYMMETRIC: Self = Self::ZERO;
 }
 
 /// A scalar the annealer can minimize. Lower is better.
@@ -44,7 +36,7 @@ impl LogProbability for Uncorrected {
 /// | Energy | Temperature | Log-probabilities | Acceptance |
 /// |---|---|---|---|
 /// | `f32`, `f64` | the same type | the same type | [`log_acceptance`] and [`decide`], with `libm` logarithms |
-/// | `i32`, `i64` | [`FixedTemperature`] | [`Uncorrected`] | [`accept_integer`], integer operations only |
+/// | `i32`, `i64` | [`FixedTemperature`] | [`FixedLogProbability`] | [`accept_integer_hastings`], integer operations only |
 ///
 /// Pick an integer energy when the objective is integer-valued or fixed point. The run is
 /// then bit-identical on every target by construction, the tracked energy cannot drift, and
@@ -52,8 +44,10 @@ impl LogProbability for Uncorrected {
 /// fixed-point energy is an integer energy in scaled units, annealed with a temperature in
 /// the same units.
 ///
-/// Pick a floating-point energy for real-valued objectives and whenever the proposal kernel
-/// is asymmetric.
+/// Pick a floating-point energy for real-valued objectives.
+///
+/// Both families support asymmetric proposal kernels through the Metropolis-Hastings
+/// correction.
 pub trait Energy: Copy + PartialOrd + Sub<Output = Self> {
     /// The temperature type a [`Schedule`](crate::Schedule) must produce for this energy.
     type Temperature: Copy;
@@ -86,12 +80,13 @@ pub trait Energy: Copy + PartialOrd + Sub<Output = Self> {
     /// Decides whether a move with energy change `delta` is accepted at `temperature`.
     ///
     /// Draws from `rng` only if the outcome is open; the exact consumption is documented at
-    /// [`decide`] for floating-point and at [`accept_integer`] for integer energies.
+    /// [`decide`] for floating-point and at [`accept_integer_hastings`] for integer energies.
     ///
     /// # Errors
     ///
     /// Floating-point energies report what [`log_acceptance`] reports. Integer energies
-    /// never fail.
+    /// report what [`accept_integer_hastings`] reports, which is nothing for a symmetric
+    /// kernel.
     fn accept<R: Rng + ?Sized>(
         delta: Self,
         temperature: Self::Temperature,
@@ -141,12 +136,12 @@ macro_rules! impl_float_energy {
     };
 }
 
-/// Implements [`Energy`] for a signed integer type through the integer Metropolis rule.
+/// Implements [`Energy`] for a signed integer type through the integer acceptance rule.
 macro_rules! impl_integer_energy {
     ($integer:ty) => {
         impl Energy for $integer {
             type Temperature = FixedTemperature;
-            type LogProbability = Uncorrected;
+            type LogProbability = FixedLogProbability;
 
             const ZERO: Self = 0;
 
@@ -165,11 +160,13 @@ macro_rules! impl_integer_energy {
             fn accept<R: Rng + ?Sized>(
                 delta: Self,
                 temperature: FixedTemperature,
-                _log_q_forward: Uncorrected,
-                _log_q_reverse: Uncorrected,
+                log_q_forward: FixedLogProbability,
+                log_q_reverse: FixedLogProbability,
                 rng: &mut R,
             ) -> Result<bool, Error> {
-                Ok(accept_integer(i64::from(delta), temperature, rng))
+                let delta = i64::from(delta);
+
+                accept_integer_hastings(delta, temperature, log_q_forward, log_q_reverse, rng)
             }
         }
     };

@@ -17,6 +17,13 @@
 //! The right-hand form needs a product instead of a quotient. `-ln u` comes from a table of
 //! binary logarithms: `u = n / 2^31` for a random integer `n`, so
 //! `-ln u = ln 2 · (31 - log2 n)`.
+//!
+//! [`accept_integer`] is the rule for symmetric proposal kernels.
+//! [`accept_integer_hastings`] adds the correction for asymmetric ones.
+
+mod hastings;
+
+pub use hastings::accept_integer_hastings;
 
 use rand_core::Rng;
 
@@ -116,10 +123,8 @@ const fn below_threshold(delta: u64, temperature: FixedTemperature, sample: u32)
 fn neg_ln_unit_sample<R: Rng + ?Sized>(rng: &mut R) -> u32 {
     let numerator = (rng.next_u32() >> (u32::BITS - SAMPLE_BITS)) + 1;
     let deficit = (SAMPLE_BITS << 16) - log2_q16(numerator);
-    let scaled = (u64::from(deficit) * LN_2_Q32) >> 32;
 
-    // The deficit is below 2^21 and ln 2 below one, so the product fits with room to spare.
-    u32::try_from(scaled).unwrap_or(u32::MAX)
+    times_ln_2(deficit)
 }
 
 /// Returns `log2(value) · 2^16` for `value` in `1..=2^31`, by table lookup.
@@ -142,6 +147,39 @@ const fn log2_q16(value: u32) -> u32 {
     let rise = LOG2_TABLE[segment + 1] - lower;
 
     (exponent << 16) + lower + ((rise * position) >> 16)
+}
+
+/// Returns `ln(numerator / denominator) · 2^16` for non-zero arguments, rounded toward zero.
+///
+/// The difference of two table logarithms, scaled by `ln 2`. Each logarithm is at most
+/// `6 · 10^-5` below its exact value, so the result is within `10^-4` of the exact one.
+/// Swapping the arguments negates the result exactly.
+pub(crate) const fn ln_ratio_q16(numerator: u32, denominator: u32) -> i32 {
+    let upper = log2_q16(numerator);
+    let lower = log2_q16(denominator);
+
+    if upper >= lower {
+        signed(times_ln_2(upper - lower))
+    } else {
+        -signed(times_ln_2(lower - upper))
+    }
+}
+
+/// Reinterprets a value below `2^31` as a signed integer.
+#[expect(
+    clippy::cast_possible_wrap,
+    reason = "callers pass logarithms of 32-bit ratios, which are below 2^22"
+)]
+const fn signed(value: u32) -> i32 {
+    value as i32
+}
+
+/// Returns `value · ln 2`, rounded down, for a `value` below `2^22`.
+///
+/// Larger values would still be handled correctly; the bound is what callers pass and what
+/// keeps the result far away from the sign bit.
+const fn times_ln_2(value: u32) -> u32 {
+    ((value as u64 * LN_2_Q32) >> 32) as u32
 }
 
 /// Computes [`LOG2_TABLE`] at compile time.
@@ -190,7 +228,7 @@ const fn log2_of_segment_start(index: u128) -> u32 {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use core::convert::Infallible;
 
     use rand_core::TryRng;
@@ -202,16 +240,16 @@ mod tests {
     use crate::FixedTemperature;
 
     /// A generator that returns one fixed 32-bit word and counts how often it was asked.
-    struct Fixed {
+    pub(crate) struct Fixed {
         /// The value returned by every draw.
         word: u32,
         /// Number of draws so far.
-        draws: u32,
+        pub(crate) draws: u32,
     }
 
     impl Fixed {
         /// Creates a generator that always returns `word`.
-        fn new(word: u32) -> Self {
+        pub(crate) fn new(word: u32) -> Self {
             Self { word, draws: 0 }
         }
     }
