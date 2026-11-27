@@ -60,9 +60,11 @@ pub struct Outcome {
 /// Anneals `dungeon` in place for [`Settings::steps`] proposals and leaves it in the best
 /// layout found.
 ///
-/// The run is cut into slices of [`CHECK_INTERVAL`] proposals. In debug builds every slice
-/// ends with [`assert_bookkeeping`]; release builds skip the check. The slicing itself does
-/// not influence the result, see [`Annealer::advance`].
+/// The run is cut into slices of at most [`CHECK_INTERVAL`] proposals. In debug builds
+/// every slice, including a shorter last one, ends with [`assert_bookkeeping`]; release
+/// builds do not contain the check. The bookkeeping is exact after every single proposal,
+/// so the check may run at any step count. The slicing itself does not influence the
+/// result, see [`Annealer::advance`].
 ///
 /// # Errors
 ///
@@ -89,9 +91,9 @@ pub fn anneal<R: Rng + ?Sized>(
         let progress = annealer.advance(dungeon, &mut proposal, rng, &mut slice)?;
         terms_visited += progress.spent.work_units;
 
-        if cfg!(debug_assertions) {
-            assert_bookkeeping(&annealer, dungeon);
-        }
+        // Compiled out of release builds: the oracle is what the delta code exists to avoid.
+        #[cfg(debug_assertions)]
+        assert_bookkeeping(&annealer, dungeon);
 
         if is_done(&progress) {
             break;
@@ -131,7 +133,8 @@ pub fn new_annealer(dungeon: &Dungeon, settings: &Settings) -> Result<DungeonAnn
 ///
 /// # Panics
 ///
-/// Panics if either check fails.
+/// Panics if either check fails, in release builds too: this function uses `assert!`. It
+/// is [`anneal`] that calls it in debug builds only.
 pub fn assert_bookkeeping(annealer: &DungeonAnnealer, dungeon: &Dungeon) {
     let tracked = annealer.state().energy;
     let recomputed = f64::from(dungeon.full_energy());

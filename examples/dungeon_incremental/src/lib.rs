@@ -58,7 +58,7 @@
 //! an integer, incremental and full evaluation must agree *exactly*:
 //!
 //! - In debug builds, [`anneal`] compares the annealer's running energy and every cache
-//!   with the oracle after each 1024 proposals ([`assert_bookkeeping`]).
+//!   with the oracle after every slice of at most 1024 proposals ([`assert_bookkeeping`]).
 //! - Property tests walk random dungeons through random moves, including ones that throw
 //!   rooms far out of the grid, and compare every delta, every cache and every undo.
 //!
