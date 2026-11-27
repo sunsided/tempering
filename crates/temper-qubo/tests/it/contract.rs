@@ -4,8 +4,8 @@
 use planning_qubo::Qubo;
 use proptest::prelude::*;
 use temper_qubo::{Model, QuboState};
-use temper_sa::contract::{delta_residual, rollback_restores, undo_restores};
-use temper_sa::{ReversibleProblem, Snapshot};
+use temper_san::contract::{delta_residual, rollback_restores, undo_restores};
+use temper_san::{ReversibleProblem, Snapshot};
 
 /// The largest number of variables of a generated model.
 const MAX_VARIABLES: usize = 8;

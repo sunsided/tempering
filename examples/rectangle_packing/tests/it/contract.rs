@@ -2,8 +2,8 @@
 
 use proptest::prelude::{any, prop_assert, prop_assert_eq, proptest};
 use rectangle_packing::{Atlas, SplitMix64};
-use temper_sa::ReversibleProblem;
-use temper_sa::contract::{delta_residual, undo_restores};
+use temper_san::ReversibleProblem;
+use temper_san::contract::{delta_residual, undo_restores};
 
 use crate::strategies::{atlases, kernel_moves, moves};
 
@@ -88,7 +88,7 @@ proptest! {
         mut atlas in atlases(),
         moves in proptest::collection::vec(moves(), 1..16),
     ) {
-        use temper_sa::Snapshot;
+        use temper_san::Snapshot;
 
         let original = atlas.clone();
         let mut saved = *atlas.placements();

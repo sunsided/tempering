@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use rectangle_packing::{ATLAS, Atlas, Mover, Placement, RECTS, SplitMix64, Terms, cooling};
-use temper_sa::{
+use temper_san::{
     Annealer, Budget, Checkpoint, Error, Geometric, ReversibleProblem, StopReason, Symmetric,
 };
 

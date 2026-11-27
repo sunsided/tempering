@@ -28,8 +28,8 @@ use temper_factors::{FactorGraph, Incidence};
 use temper_qubo::Tempered as _;
 use temper_qubo::factors::{incidence_entries, terms};
 use temper_qubo::{Annealing, Flips, Model, Settings, Tempering};
-use temper_sa::rng::{SplitMix64, Xoshiro256PlusPlus};
-use temper_sa::{Annealer, Budget, Symmetric};
+use temper_san::rng::{SplitMix64, Xoshiro256PlusPlus};
+use temper_san::{Annealer, Budget, Symmetric};
 
 /// Seed of every model and sampler in the benchmark.
 const SEED: u64 = 7;

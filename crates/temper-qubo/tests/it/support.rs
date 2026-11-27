@@ -2,7 +2,7 @@
 
 use planning_qubo::{Exhaustive, Qubo, Sampler, Unlimited, assignment};
 use temper_qubo::{Annealing, Settings, Tempering};
-use temper_sa::rng::Xoshiro256PlusPlus;
+use temper_san::rng::Xoshiro256PlusPlus;
 
 /// The number of replicas of the tempering samplers in the tests.
 pub const REPLICAS: usize = 4;

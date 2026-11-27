@@ -3,8 +3,8 @@
 
 use planning_qubo::{Qubo, Sampler, Status, Unlimited};
 use temper_qubo::{Annealing, SampleError, Settings, Tempering};
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{Budget, Cost};
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{Budget, Cost};
 
 use crate::support::{REPLICAS, annealer, assignment_model, ground_energy, real_model, temperer};
 

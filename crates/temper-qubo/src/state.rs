@@ -6,15 +6,15 @@ use core::marker::PhantomData;
 
 use planning_qubo::Coefficient;
 use rand_core::Rng;
-use temper_sa::{Energy, Evaluation, ReversibleProblem, Snapshot};
+use temper_san::{Energy, Evaluation, ReversibleProblem, Snapshot};
 
 use crate::Model;
 
 /// One assignment of the variables of a [`Model`], with a cached local field per variable.
 ///
 /// The state is a [`ReversibleProblem`] whose move is the index of the bit to flip, so the
-/// [`Annealer`](temper_sa::Annealer) and
-/// [`ParallelTempering`](temper_sa::ParallelTempering) run on it as they are.
+/// [`Annealer`](temper_san::Annealer) and
+/// [`ParallelTempering`](temper_san::ParallelTempering) run on it as they are.
 ///
 /// # Why the fields are cached
 ///
@@ -36,8 +36,8 @@ use crate::Model;
 /// ```
 /// use planning_qubo::Qubo;
 /// use temper_qubo::{Flips, Model, QuboState};
-/// use temper_sa::rng::Xoshiro256PlusPlus;
-/// use temper_sa::{Annealer, Budget, FixedGeometric, Symmetric};
+/// use temper_san::rng::Xoshiro256PlusPlus;
+/// use temper_san::{Annealer, Budget, FixedGeometric, Symmetric};
 ///
 /// // Two variables that must not both be set, each with a reward for being set.
 /// let mut qubo = Qubo::<i64>::new(2);
@@ -57,7 +57,7 @@ use crate::Model;
 /// // The best assignment sets the second variable only.
 /// assert_eq!(annealer.state().best_energy, -3);
 /// assert_eq!(state.bits().len(), 2);
-/// # Ok::<(), temper_sa::Error>(())
+/// # Ok::<(), temper_san::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct QuboState<T, M = Model<T>> {

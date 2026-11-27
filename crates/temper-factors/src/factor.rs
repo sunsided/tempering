@@ -2,7 +2,7 @@
 
 use core::ops::Mul;
 
-use temper_sa::Energy;
+use temper_san::Energy;
 
 use crate::View;
 
@@ -16,7 +16,7 @@ use crate::View;
 /// - [`energy`](Self::energy) reads only the variables listed in [`scope`](Self::scope).
 ///   The graph relies on this: it re-evaluates a factor only when a variable in its scope
 ///   changes. A factor that peeks at other variables makes the delta wrong, which the
-///   contract checks of `temper_sa::contract` will catch.
+///   contract checks of `temper_san::contract` will catch.
 /// - `energy` is a pure function of the values it reads.
 /// - `scope` never changes after the [`Incidence`](crate::Incidence) was built.
 pub trait Factor<V> {

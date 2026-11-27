@@ -1,7 +1,7 @@
 //! The outcome the crate documentation promises for the benchmark instance.
 
 use rectangle_packing::{Atlas, Mover, Placement, RECTS, SplitMix64, cooling};
-use temper_sa::{Annealer, Budget, ReversibleProblem, StopReason, Symmetric};
+use temper_san::{Annealer, Budget, ReversibleProblem, StopReason, Symmetric};
 
 /// Number of proposals of the short run the documentation gives figures for.
 const STEPS: u64 = 300_000;

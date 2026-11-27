@@ -3,8 +3,8 @@
 use proptest::collection::vec;
 use proptest::prelude::{Strategy, any, prop_assert, prop_assert_eq, prop_oneof, proptest};
 use temper_factors::{Change, Factor, FactorGraph, Incidence};
-use temper_sa::ReversibleProblem;
-use temper_sa::contract::delta_residual;
+use temper_san::ReversibleProblem;
+use temper_san::contract::delta_residual;
 
 use crate::terms::Term;
 

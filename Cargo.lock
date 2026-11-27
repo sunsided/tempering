@@ -272,7 +272,7 @@ dependencies = [
  "criterion",
  "proptest",
  "rand_core",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -289,7 +289,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "semihosting",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -313,6 +313,52 @@ name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+
+[[package]]
+name = "fem-validation"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-solve",
+ "libm",
+ "temper-core",
+]
+
+[[package]]
+name = "femto"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-solve",
+]
+
+[[package]]
+name = "femto-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "temper-core",
+]
+
+[[package]]
+name = "femto-dynamics"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-solve",
+ "temper-core",
+]
+
+[[package]]
+name = "femto-solve"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "proptest",
+ "temper-core",
+]
 
 [[package]]
 name = "find-msvc-tools"
@@ -537,7 +583,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "stats_alloc",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -665,6 +711,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "soft-body-tet"
+version = "0.1.0"
+dependencies = [
+ "femto",
+ "temper-core",
+]
+
+[[package]]
 name = "stats_alloc"
 version = "0.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -705,7 +759,7 @@ version = "0.1.0"
 dependencies = [
  "proptest",
  "rand_core",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -719,11 +773,11 @@ dependencies = [
  "rand_core",
  "temper-core",
  "temper-factors",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
-name = "temper-sa"
+name = "temper-san"
 version = "0.1.0"
 dependencies = [
  "libm",

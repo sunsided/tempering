@@ -1,6 +1,6 @@
 //! Variables, factors and their incidence as one annealing problem.
 
-use temper_sa::{Energy, Error, Evaluation, ReversibleProblem, Snapshot};
+use temper_san::{Energy, Error, Evaluation, ReversibleProblem, Snapshot};
 
 use crate::{Change, Factor, Incidence, View};
 

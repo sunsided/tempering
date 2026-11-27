@@ -11,7 +11,7 @@ use alloc::vec::Vec;
 use planning_qubo::{Coefficient, Qubo};
 use rand_core::Rng;
 use temper_factors::{Change, Factor, FactorGraph, View};
-use temper_sa::{Energy, Proposal};
+use temper_san::{Energy, Proposal};
 
 use crate::Flips;
 
@@ -71,7 +71,7 @@ impl<T: Coefficient + Energy> Factor<bool> for Term<T> {
 /// use planning_qubo::Qubo;
 /// use temper_factors::{FactorGraph, Incidence};
 /// use temper_qubo::factors::terms;
-/// use temper_sa::ReversibleProblem;
+/// use temper_san::ReversibleProblem;
 ///
 /// let mut qubo = Qubo::<i64>::new(2);
 /// qubo.add_offset(1);
@@ -86,7 +86,7 @@ impl<T: Coefficient + Energy> Factor<bool> for Term<T> {
 /// let graph = FactorGraph::new(&mut values, &terms, incidence)?;
 ///
 /// assert_eq!(graph.energy(), qubo.energy(&[true, true]));
-/// # Ok::<(), temper_sa::Error>(())
+/// # Ok::<(), temper_san::Error>(())
 /// ```
 #[must_use]
 pub fn terms<T: Coefficient + Energy>(qubo: &Qubo<T>) -> Vec<Term<T>> {

@@ -1,7 +1,7 @@
 //! Ready-made symmetric move generators for factor graphs.
 
 use rand_core::Rng;
-use temper_sa::{Error, Proposal};
+use temper_san::{Error, Proposal};
 
 use crate::{Change, Factor, FactorGraph};
 
@@ -9,7 +9,7 @@ use crate::{Change, Factor, FactorGraph};
 ///
 /// The domain is the same for all variables. The current value may be drawn again, which
 /// makes the move a no-op; that keeps the kernel symmetric without a rejection loop. Wrap
-/// it in [`Symmetric`](temper_sa::Symmetric) to hand it to an annealer.
+/// it in [`Symmetric`](temper_san::Symmetric) to hand it to an annealer.
 ///
 /// Draws two words from the generator per proposal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,7 +56,7 @@ impl<V: Copy, F: Factor<V>> Proposal<FactorGraph<'_, V, F>> for AssignFrom<'_, V
 ///
 /// The move for permutation problems: it never changes which values are in use, only where
 /// they are. On a graph with a single variable it proposes the no-op swap of that variable
-/// with itself. Wrap it in [`Symmetric`](temper_sa::Symmetric) to hand it to an annealer.
+/// with itself. Wrap it in [`Symmetric`](temper_san::Symmetric) to hand it to an annealer.
 ///
 /// Draws two words from the generator per proposal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -92,7 +92,7 @@ fn pick<R: Rng + ?Sized>(rng: &mut R, bound: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use rand_core::Rng;
-    use temper_sa::rng::SplitMix64;
+    use temper_san::rng::SplitMix64;
 
     use super::pick;
 

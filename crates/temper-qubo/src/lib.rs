@@ -1,15 +1,15 @@
-//! Runs [`temper_sa`] as a classical sampler for [`planning_qubo`] models.
+//! Runs [`temper_san`] as a classical sampler for [`planning_qubo`] models.
 //!
 //! `planning-qubo` encodes planning, scheduling and assignment problems as QUBO models and
 //! decodes samples back into plans. It defines a [`Sampler`](planning_qubo::Sampler)
 //! interface for whatever produces the samples. This crate implements that interface on
-//! the annealing engine of `temper-sa`:
+//! the annealing engine of `temper-san`:
 //!
 //! - [`Annealing`]: simulated annealing with a geometric schedule.
 //! - [`Tempering`]: parallel tempering over `N` replicas on a temperature ladder.
 //! - [`QuboState`]: an assignment of a [`Model`] as a
-//!   [`ReversibleProblem`](temper_sa::ReversibleProblem), for callers who drive an
-//!   [`Annealer`](temper_sa::Annealer) themselves, for example with threshold accepting,
+//!   [`ReversibleProblem`](temper_san::ReversibleProblem), for callers who drive an
+//!   [`Annealer`](temper_san::Annealer) themselves, for example with threshold accepting,
 //!   an adaptive schedule or an observer.
 //! - [`Flips`]: the single-bit flip proposal, in sweep order or uniformly random.
 //! - `factors` (feature `factors`): QUBO terms as factors of a `temper-factors` graph, to
@@ -19,7 +19,7 @@
 //! graph LR
 //!     problem[planning problem] -->|planning-qubo: encode| qubo[Qubo]
 //!     qubo -->|"Sampler::sample(model, budget)"| sampler["Annealing / Tempering"]
-//!     sampler -->|"Model + QuboState"| engine["temper-sa: Annealer / ParallelTempering"]
+//!     sampler -->|"Model + QuboState"| engine["temper-san: Annealer / ParallelTempering"]
 //!     engine -->|best assignment| sample[Sample]
 //!     sample -->|planning-qubo: decode| plan[plan + violations]
 //! ```
@@ -49,7 +49,7 @@
 //! ```
 //! use planning_qubo::{Sampler, Unlimited, assignment};
 //! use temper_qubo::{Annealing, Settings};
-//! use temper_sa::rng::Xoshiro256PlusPlus;
+//! use temper_san::rng::Xoshiro256PlusPlus;
 //!
 //! // Two tasks, two agents, one task per agent.
 //! let costs = [[4, 1], [2, 3]];

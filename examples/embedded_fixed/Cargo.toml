@@ -15,7 +15,7 @@ default = []
 semihosting = ["dep:semihosting"]
 
 [dependencies]
-temper-sa = { path = "../../crates/temper-sa" }
+temper-san = { path = "../../crates/temper-san" }
 rand_core.workspace = true
 
 [target.'cfg(all(target_arch = "arm", target_os = "none"))'.dependencies]

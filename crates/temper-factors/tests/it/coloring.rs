@@ -3,8 +3,8 @@
 use core::num::NonZeroU32;
 
 use temper_factors::{AssignFrom, Change, FactorGraph, Incidence};
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{
     Annealer, Budget, FixedGeometric, FixedTemperature, ParallelTempering, ReversibleProblem,
     StopReason, Symmetric, fixed_geometric_ladder,
 };

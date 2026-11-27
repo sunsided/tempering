@@ -1,6 +1,6 @@
 [package]
 name = "rectangle-packing"
-description = "Example: packing 64 rectangles into a fixed 1024 x 1024 texture atlas with temper-sa."
+description = "Example: packing 64 rectangles into a fixed 1024 x 1024 texture atlas with temper-san."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,7 +14,7 @@ default = []
 std = []
 
 [dependencies]
-temper-sa = { path = "../../crates/temper-sa" }
+temper-san = { path = "../../crates/temper-san" }
 rand_core.workspace = true
 
 [dev-dependencies]

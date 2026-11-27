@@ -1,6 +1,6 @@
 //! What a sampler run looks like: its length, its temperatures and its flip order.
 
-use temper_sa::Error;
+use temper_san::Error;
 
 use crate::Order;
 use crate::tempered::is_valid_temperature;
@@ -21,7 +21,7 @@ use crate::tempered::is_valid_temperature;
 ///
 /// assert_eq!(settings.sweeps(), 200);
 /// assert!(Settings::between(200, 0.0, 0.2).is_err());
-/// # Ok::<(), temper_sa::Error>(())
+/// # Ok::<(), temper_san::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Settings {

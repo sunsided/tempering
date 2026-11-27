@@ -1,6 +1,6 @@
 [package]
 name = "temper-qubo"
-description = "Runs temper-sa as a classical sampler for planning-qubo models: budgeted, resumable annealing and parallel tempering over QUBO energies."
+description = "Runs temper-san as a classical sampler for planning-qubo models: budgeted, resumable annealing and parallel tempering over QUBO energies."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,7 +17,7 @@ factors = ["dep:temper-factors"]
 
 [dependencies]
 temper-core = { workspace = true, features = ["search-core"] }
-temper-sa.workspace = true
+temper-san.workspace = true
 temper-factors = { workspace = true, optional = true }
 planning-qubo.workspace = true
 rand_core.workspace = true

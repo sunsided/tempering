@@ -18,8 +18,8 @@ use planning_qubo::assignment::{self, Encoding};
 use planning_qubo::{Qubo, Sample, Sampler, Schedule, SimulatedAnnealing, Status, Unlimited};
 use rand_core::Rng;
 use temper_qubo::{Annealing, Settings, Tempering};
-use temper_sa::Budget;
-use temper_sa::rng::{SplitMix64, Xoshiro256PlusPlus};
+use temper_san::Budget;
+use temper_san::rng::{SplitMix64, Xoshiro256PlusPlus};
 
 /// The number of tasks and of agents.
 const SIZE: usize = 8;

@@ -1,4 +1,4 @@
-//! Factor-graph energies for [`temper_sa`]: an objective written as a sum of local terms.
+//! Factor-graph energies for [`temper_san`]: an objective written as a sum of local terms.
 //!
 //! Many optimization problems have an energy of the form
 //!
@@ -18,15 +18,15 @@
 //! - [`Incidence`]: the index from each variable to the factors that mention it, built once
 //!   into caller-provided buffers.
 //! - [`FactorGraph`]: variables, factors and incidence together. It implements
-//!   [`ReversibleProblem`](temper_sa::ReversibleProblem) with [`Change`] as its move, so the
-//!   [`Annealer`](temper_sa::Annealer) and
-//!   [`ParallelTempering`](temper_sa::ParallelTempering) run on it as they are. Evaluating a
+//!   [`ReversibleProblem`](temper_san::ReversibleProblem) with [`Change`] as its move, so the
+//!   [`Annealer`](temper_san::Annealer) and
+//!   [`ParallelTempering`](temper_san::ParallelTempering) run on it as they are. Evaluating a
 //!   move visits the affected factors and nothing else, and reports their number as work.
 //! - [`AssignFrom`] and [`SwapTwo`]: ready-made symmetric proposals.
 //! - [`Weighted`]: scales a factor, for the `w_f` of a weighted sum.
 //!
 //! The energy type is whatever the factors return: `f32`, `f64`, `i32`, `i64` or a
-//! [`Lexicographic`](temper_sa::Lexicographic) energy with hard levels above soft ones.
+//! [`Lexicographic`](temper_san::Lexicographic) energy with hard levels above soft ones.
 //!
 //! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. Variables,
 //! factors and the incidence index all live in memory the caller provides.
@@ -38,8 +38,8 @@
 //!
 //! ```
 //! use temper_factors::{AssignFrom, Factor, FactorGraph, Incidence, View};
-//! use temper_sa::rng::Xoshiro256PlusPlus;
-//! use temper_sa::{Annealer, Budget, FixedGeometric, Symmetric};
+//! use temper_san::rng::Xoshiro256PlusPlus;
+//! use temper_san::{Annealer, Budget, FixedGeometric, Symmetric};
 //!
 //! /// An edge between two nodes; costs 1 if they have the same color.
 //! struct Edge([usize; 2]);
@@ -74,7 +74,7 @@
 //! annealer.advance(&mut graph, &mut proposal, &mut rng, &mut Budget::Steps(2_000))?;
 //!
 //! assert_eq!(annealer.state().best_energy, 0);
-//! # Ok::<(), temper_sa::Error>(())
+//! # Ok::<(), temper_san::Error>(())
 //! ```
 
 #![no_std]

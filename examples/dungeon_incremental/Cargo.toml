@@ -14,7 +14,7 @@ default = []
 std = []
 
 [dependencies]
-temper-sa = { path = "../../crates/temper-sa" }
+temper-san = { path = "../../crates/temper-san" }
 rand_core.workspace = true
 
 [dev-dependencies]

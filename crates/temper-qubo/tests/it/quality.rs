@@ -2,7 +2,7 @@
 
 use planning_qubo::{Sampler, Unlimited, assignment};
 use temper_qubo::{Annealing, Order, Settings, Tempering};
-use temper_sa::rng::Xoshiro256PlusPlus;
+use temper_san::rng::Xoshiro256PlusPlus;
 
 use crate::support::{
     IntegerAnnealing, IntegerTempering, annealer, assignment_model, ground_energy, temperer,

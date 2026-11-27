@@ -4,9 +4,9 @@ use planning_qubo::Qubo;
 use temper_factors::{FactorGraph, Incidence};
 use temper_qubo::Flips;
 use temper_qubo::factors::{Term, incidence_entries, terms};
-use temper_sa::contract::delta_residual;
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{Annealer, Budget, FixedGeometric, Proposal, ReversibleProblem, Symmetric};
+use temper_san::contract::delta_residual;
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{Annealer, Budget, FixedGeometric, Proposal, ReversibleProblem, Symmetric};
 
 use crate::support::{assignment_model, chain_model, ground_energy};
 
@@ -72,7 +72,7 @@ fn the_graph_energy_is_the_qubo_energy() {
 
 /// Annealing the factor graph reaches the ground state of the QUBO.
 #[test]
-fn annealing_the_graph_finds_the_ground_state() -> Result<(), temper_sa::Error> {
+fn annealing_the_graph_finds_the_ground_state() -> Result<(), temper_san::Error> {
     let qubo = assignment_model();
     let mut buffers = Buffers::of(&qubo);
     let mut graph = buffers.graph();

@@ -3,7 +3,7 @@
 use planning_qubo::{Budget, Qubo, Run, Sample, Sampler};
 use rand_core::Rng;
 use temper_core::search::advance_under;
-use temper_sa::{Annealer, Cost, Symmetric};
+use temper_san::{Annealer, Cost, Symmetric};
 
 use crate::best::Best;
 use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
@@ -11,7 +11,7 @@ use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
 /// The annealer of a run over an owned model.
 type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
 
-/// Simulated annealing on the `temper-sa` engine, as a [`Sampler`] for [`Qubo`] models.
+/// Simulated annealing on the `temper-san` engine, as a [`Sampler`] for [`Qubo`] models.
 ///
 /// Each [`Sampler::sample`] call starts from a uniform random assignment and runs the
 /// sweeps of its [`Settings`], cooling geometrically from the hot to the cold temperature
@@ -19,12 +19,12 @@ type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
 ///
 /// The unit of work is one flip proposal. The work counters are a [`Cost`]: every proposal
 /// is one step, one evaluation and one work unit. Any `search-core` budget over a `Cost`
-/// stops the run, including a plain [`temper_sa::Budget`] such as `Budget::Steps(500)`,
+/// stops the run, including a plain [`temper_san::Budget`] such as `Budget::Steps(500)`,
 /// and a stopped run resumes at the same variable, temperature and random state. A run in
 /// slices therefore gives the same result as one run without a budget.
 ///
 /// With [`i64`] coefficients the whole run is integer arithmetic: energies are exact, and
-/// with a portable generator such as those of [`temper_sa::rng`] the sample is the same
+/// with a portable generator such as those of [`temper_san::rng`] the sample is the same
 /// on every target.
 ///
 /// The sampler keeps its workspace between calls: a call on a model with as many
@@ -35,8 +35,8 @@ type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
 /// ```
 /// use planning_qubo::{Sampler, Status, Unlimited, assignment};
 /// use temper_qubo::{Annealing, Settings};
-/// use temper_sa::Budget;
-/// use temper_sa::rng::Xoshiro256PlusPlus;
+/// use temper_san::Budget;
+/// use temper_san::rng::Xoshiro256PlusPlus;
 ///
 /// // Three tasks for three agents, one task each. The penalty exceeds the sum of all costs.
 /// let costs = [[4, 1, 3], [2, 0, 5], [3, 2, 2]];
@@ -99,7 +99,7 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
     /// The counters are those of the engine: accepted, rejected and uphill proposals and
     /// new bests since the run started, over all calls.
     #[must_use]
-    pub fn outcomes(&self) -> Option<&temper_sa::Stats> {
+    pub fn outcomes(&self) -> Option<&temper_san::Stats> {
         self.engine.as_ref().map(|engine| &engine.state().stats)
     }
 
@@ -150,7 +150,7 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
         } = self;
         let engine = engine.as_mut().ok_or(SampleError::NothingToResume)?;
 
-        let progress = advance_under(budget, temper_sa::Budget::Steps(1), |unit| {
+        let progress = advance_under(budget, temper_san::Budget::Steps(1), |unit| {
             let progress = engine.advance(state, flips, rng, unit)?;
             best.improve(state.bits(), engine.state().energy);
 

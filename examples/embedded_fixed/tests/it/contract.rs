@@ -5,8 +5,8 @@ use embedded_fixed::{
     XorShift32,
 };
 use proptest::prelude::{Strategy, any, prop_assert, prop_assert_eq, proptest};
-use temper_sa::contract::delta_residual;
-use temper_sa::{Annealer, FixedGeometric, Proposal, ReversibleProblem};
+use temper_san::contract::delta_residual;
+use temper_san::{Annealer, FixedGeometric, Proposal, ReversibleProblem};
 
 /// Returns a proptest strategy for arbitrary valid assignments.
 fn assignments() -> impl Strategy<Value = [u8; TASKS]> {

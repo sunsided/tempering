@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Success rates on the 20-city reference tour
-        run: cargo test --release -p temper-sa --test statistical -- --ignored
+        run: cargo test --release -p temper-san --test statistical -- --ignored
 
   replay:
     name: replay (${{ matrix.os }})
@@ -48,9 +48,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Replay fixtures, unoptimized
-        run: cargo test -p temper-sa --test it replay
+        run: cargo test -p temper-san --test it replay
       - name: Replay fixtures, optimized
-        run: cargo test --release -p temper-sa --test it replay
+        run: cargo test --release -p temper-san --test it replay
 
   proptest:
     name: property tests (10000 cases)

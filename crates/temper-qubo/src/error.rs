@@ -11,10 +11,10 @@ pub enum SampleError {
     /// The annealing engine refused the run or a step of it.
     ///
     /// With integer coefficients this is a temperature of the model's range that has no
-    /// fixed-point representation ([`temper_sa::Error::InvalidTemperature`]), which needs
+    /// fixed-point representation ([`temper_san::Error::InvalidTemperature`]), which needs
     /// coefficients of about 10¹⁴ and more. With floating-point coefficients it is also a
-    /// NaN energy ([`temper_sa::Error::NonFiniteEnergy`]).
-    Engine(temper_sa::Error),
+    /// NaN energy ([`temper_san::Error::NonFiniteEnergy`]).
+    Engine(temper_san::Error),
 }
 
 impl fmt::Display for SampleError {
@@ -35,8 +35,8 @@ impl core::error::Error for SampleError {
     }
 }
 
-impl From<temper_sa::Error> for SampleError {
-    fn from(error: temper_sa::Error) -> Self {
+impl From<temper_san::Error> for SampleError {
+    fn from(error: temper_san::Error) -> Self {
         Self::Engine(error)
     }
 }

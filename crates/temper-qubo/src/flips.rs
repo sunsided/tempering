@@ -4,7 +4,7 @@ use core::borrow::Borrow;
 
 use planning_qubo::Coefficient;
 use rand_core::Rng;
-use temper_sa::{Energy, Proposal};
+use temper_san::{Energy, Proposal};
 
 use crate::{Model, QuboState};
 
@@ -24,7 +24,7 @@ pub enum Order {
 /// Either order leaves the Boltzmann distribution invariant under the Metropolis rule:
 /// a uniform pick is a symmetric kernel, and a fixed sweep is a composition of single-site
 /// updates that each preserve it. Wrap the proposal in
-/// [`Symmetric`](temper_sa::Symmetric) to hand it to the annealer.
+/// [`Symmetric`](temper_san::Symmetric) to hand it to the annealer.
 ///
 /// The proposal keeps the position of an in-order sweep, so a run that is stopped and
 /// resumed continues at the same variable.
@@ -111,7 +111,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use temper_sa::rng::Xoshiro256PlusPlus;
+    use temper_san::rng::Xoshiro256PlusPlus;
 
     use super::Flips;
 

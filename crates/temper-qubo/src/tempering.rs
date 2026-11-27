@@ -6,8 +6,8 @@ use core::num::NonZeroU32;
 use planning_qubo::{Budget, Qubo, Run, Sample, Sampler};
 use rand_core::Rng;
 use temper_core::search::advance_under;
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{Cost, ParallelTempering, SwapStats, Symmetric};
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{Cost, ParallelTempering, SwapStats, Symmetric};
 
 use crate::best::Best;
 use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
@@ -18,7 +18,7 @@ type Replica<T> = QuboState<T, Arc<Model<T>>>;
 /// The parallel-tempering run over `N` replicas.
 type Engine<T, const N: usize> = ParallelTempering<Replica<T>, N>;
 
-/// Parallel tempering on the `temper-sa` engine, as a [`Sampler`] for [`Qubo`] models.
+/// Parallel tempering on the `temper-san` engine, as a [`Sampler`] for [`Qubo`] models.
 ///
 /// `N` replicas of the assignment sit on a geometric ladder of fixed temperatures between
 /// the cold and the hot temperature of the [`Settings`]. In every round each replica does
@@ -213,7 +213,7 @@ impl<R: Rng, T: Tempered, const N: usize> Tempering<R, T, N> {
         } = self;
         let engine = engine.as_mut().ok_or(SampleError::NothingToResume)?;
 
-        let progress = advance_under(budget, temper_sa::Budget::Steps(1), |unit| {
+        let progress = advance_under(budget, temper_san::Budget::Steps(1), |unit| {
             let progress = engine.advance(replicas, flips, rngs, swap_rng, unit)?;
             note_best(engine, replicas, best);
 

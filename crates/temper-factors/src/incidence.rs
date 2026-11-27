@@ -1,6 +1,6 @@
 //! The index from variables to the factors that mention them.
 
-use temper_sa::Error;
+use temper_san::Error;
 
 use crate::Factor;
 
@@ -165,7 +165,7 @@ fn fill_entries<V, F: Factor<V>>(factors: &[F], offsets: &mut [u32], entries: &m
 
 #[cfg(test)]
 mod tests {
-    use temper_sa::Error;
+    use temper_san::Error;
 
     use super::Incidence;
     use crate::{Factor, View};

@@ -1,6 +1,6 @@
 //! Scheduling 24 tasks into four time slots on a microcontroller, without an allocator.
 //!
-//! This example shows `temper-sa` where a heap is not available: on a Cortex-M0, with the
+//! This example shows `temper-san` where a heap is not available: on a Cortex-M0, with the
 //! state and the best-state snapshot in two statically allocated 24-byte buffers.
 //!
 //! - [`Timetable`] is the problem. It borrows its assignment buffer, maintains per-slot

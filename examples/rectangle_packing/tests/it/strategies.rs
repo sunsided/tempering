@@ -3,7 +3,7 @@
 use proptest::prelude::{Just, Strategy, any, prop_oneof};
 use rand_core::Rng;
 use rectangle_packing::{Atlas, Move, Mover, RECTS, SplitMix64};
-use temper_sa::{Proposal, ReversibleProblem};
+use temper_san::{Proposal, ReversibleProblem};
 
 /// Bound of the coordinates generated translations use: twice the atlas edge, to exercise
 /// overflow.

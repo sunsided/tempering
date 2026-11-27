@@ -4,7 +4,7 @@
 //! run in parallel do not disturb the count.
 
 use planning_qubo::{Sampler, Unlimited};
-use temper_sa::Budget;
+use temper_san::Budget;
 
 use crate::support::{annealer, chain_model, temperer};
 

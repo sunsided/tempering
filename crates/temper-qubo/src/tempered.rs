@@ -1,7 +1,7 @@
 //! The coefficient types a QUBO can be annealed over, and their temperatures.
 
 use planning_qubo::Coefficient;
-use temper_sa::{
+use temper_san::{
     Energy, Error, FixedGeometric, FixedTemperature, Geometric, Schedule, fixed_geometric_ladder,
     geometric_ladder,
 };
@@ -9,7 +9,7 @@ use temper_sa::{
 /// A QUBO coefficient type that is also an annealing energy.
 ///
 /// The two coefficient types of `planning-qubo` take the two acceptance paths of
-/// `temper-sa`:
+/// `temper-san`:
 ///
 /// - [`i64`] is annealed with integer arithmetic only, at a [`FixedTemperature`]. Runs are
 ///   bit-identical on every target, and energies are exact.
@@ -111,7 +111,7 @@ pub(crate) fn is_valid_temperature(value: f64) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use temper_sa::{Error, FixedTemperature, Schedule};
+    use temper_san::{Error, FixedTemperature, Schedule};
 
     use super::Tempered;
 
