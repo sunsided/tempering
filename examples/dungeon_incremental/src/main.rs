@@ -91,10 +91,12 @@ fn print_breakdown(label: &str, breakdown: &Breakdown) {
 }
 
 /// Divides two counters as floating-point numbers, for display only.
+///
+/// A zero denominator counts as one, so a run of zero proposals prints zeros, not `NaN`.
 #[expect(
     clippy::cast_precision_loss,
     reason = "display of counters far below 2^53"
 )]
 fn ratio(numerator: u64, denominator: u64) -> f64 {
-    numerator as f64 / denominator as f64
+    numerator as f64 / denominator.max(1) as f64
 }
