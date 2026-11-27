@@ -34,7 +34,7 @@
 //! |---|---|---|
 //! | [`ConjugateGradient`] | symmetric positive definite | 3, or 4 preconditioned |
 //! | [`Minres`] | symmetric | 6 |
-//! | [`Gmres`] | any | restart length + 2 |
+//! | [`Gmres`] | any | `m + 2` for restart length `m` |
 //!
 //! Assembled and matrix-free operators implement the same traits and are interchangeable in
 //! every solver. The crate is `#![no_std]`, never allocates and contains no `unsafe` code.

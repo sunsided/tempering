@@ -36,9 +36,10 @@
 //! - [`operator`]: the operator contracts solvers work against, and the
 //!   [`Constrained`](operator::Constrained) operator that applies a mask to any of them.
 //!
-//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. Its only
-//! dependencies are `temper-core` and `libm`. The `alloc` feature adds
-//! [`mesh::owned`], which wraps the mesh routines in versions that return `Vec`s.
+//! The crate is `#![no_std]` and contains no `unsafe` code. Its only dependencies are
+//! `temper-core` and `libm`. Without the `alloc` feature it never allocates; with it,
+//! [`mesh::owned`] adds versions of the mesh routines that return `Vec`s, and everything
+//! else still works in caller memory.
 //!
 //! # Examples
 //!
