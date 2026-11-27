@@ -33,6 +33,11 @@ use crate::{Error, FixedTemperature, Schedule};
 /// assert_eq!(COOLING.temperature(200), FixedTemperature::ZERO);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(try_from = "super::persist::FixedGeometricParts")
+)]
 pub struct FixedGeometric {
     /// Temperature at step zero. Never zero.
     initial: FixedTemperature,

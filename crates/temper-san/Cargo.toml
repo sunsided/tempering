@@ -15,14 +15,19 @@ categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development", 
 default = []
 # Enables the threaded executor of parallel tempering, `ParallelTempering::advance_parallel`.
 std = ["temper-core/std"]
+# `Serialize` and `Deserialize` for annealers, schedules, parallel-tempering runs, statistics
+# and the shipped generators, so a run can be checkpointed and resumed bit-identically.
+serde = ["dep:serde", "temper-core/serde"]
 
 [dependencies]
 temper-core.workspace = true
 libm.workspace = true
 rand_core.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest.workspace = true
+postcard.workspace = true
 
 [[test]]
 name = "it"

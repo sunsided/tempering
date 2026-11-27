@@ -40,6 +40,8 @@
 //! assert_ne!(rng.next_u64(), other.next_u64());
 //! ```
 
+#[cfg(feature = "serde")]
+mod persist;
 mod splitmix;
 mod xoshiro128;
 mod xoshiro256;
