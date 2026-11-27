@@ -23,6 +23,12 @@ tasks:
       - for: { var: CROSS_TARGETS }
         cmd: cargo build --workspace --target {{.ITEM}}
 
+  check:embedded:
+    desc: Check the thumbv6m firmware for allocator/fmt/panic symbols, then run it in QEMU
+    cmds:
+      - examples/embedded_fixed/check-firmware.sh elf
+      - examples/embedded_fixed/check-firmware.sh qemu
+
   test:
     desc: Run tests, then doctests
     cmds:
@@ -117,6 +123,7 @@ tasks:
       - task: doc
       - task: test
       - task: build:cross
+      - task: check:embedded
       - task: msrv
       - task: deny
 

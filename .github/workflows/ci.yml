@@ -98,6 +98,24 @@ jobs:
       - run: rustup target add "$TARGET"
       - run: cargo build --workspace --target "$TARGET"
 
+  embedded:
+    name: embedded (thumbv6m firmware)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: rustup target add thumbv6m-none-eabi
+      - run: rustup component add llvm-tools
+      - name: No allocator, formatting or panic code in the ELF
+        run: examples/embedded_fixed/check-firmware.sh elf
+      - name: Install QEMU
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends qemu-system-arm
+      - name: Golden run on an emulated Cortex-M0
+        run: examples/embedded_fixed/check-firmware.sh qemu
+
   msrv:
     name: msrv
     runs-on: ubuntu-latest
