@@ -117,6 +117,11 @@ cargo build --workspace --target wasm32-unknown-unknown
 
 With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs.
 
+Slower checks run nightly, and each has a task:
+[docs/verification.md](https://github.com/sunsided/temper-spike/blob/main/docs/verification.md)
+lists what the Kani proofs, fuzz targets, mutation tests, Miri and the benchmark comparison
+cover.
+
 The minimum supported Rust version is 1.85.
 
 ## License
