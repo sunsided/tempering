@@ -13,12 +13,19 @@ scratch. Here the caller owns one state and the problem describes small reversib
 - **Incremental.** The engine asks for the energy change of a move on the untouched state.
   A rejected proposal costs one delta evaluation and no mutation. The problem type is never
   cloned.
+- **Transactional where it has to be.** A problem that can only score a move after making it
+  implements `begin`, `commit` and `rollback` instead, and runs through the same annealer.
 - **Budgeted.** `advance` runs as many proposals as a budget of steps, evaluations or
-  problem-defined work units allows. A budget is never overdrawn.
+  problem-defined work units allows. A budget is never overdrawn. The work of a proposal is
+  whatever its evaluation reports, so nothing is computed twice to name a price.
+- **Integer or floating point.** With `i32` or `i64` energies the acceptance test is integer
+  arithmetic with a fixed-point temperature: no floating-point code on a core without an
+  FPU, and bit-identical runs on every target by construction.
 - **Resumable and reproducible.** A run takes the same path no matter how it is sliced into
   budgets. All randomness comes from the `rand_core` generator the caller passes in.
-- **Correct for asymmetric proposals.** Acceptance uses the Metropolis-Hastings ratio,
-  evaluated in the log domain.
+- **Correct for asymmetric proposals.** With floating-point energies, acceptance uses the
+  Metropolis-Hastings ratio, evaluated in the log domain. Integer energies support symmetric
+  proposals only.
 - **Small.** `#![no_std]`, no allocator, no `unsafe`. Dependencies: `rand_core` and `libm`.
 
 ## Crates
@@ -26,7 +33,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | Crate | Contents |
 |---|---|
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Cost`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
-| [`temper-sa`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-sa) | `ReversibleProblem`, `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
+| [`temper-sa`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-sa) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 
 ## A frame-budgeted run
 
@@ -47,9 +54,15 @@ The crate documentation of `temper-sa` has a complete, compiling example.
 ## Determinism
 
 Decisions are a function of the initial state, the schedule, the proposal and the random
-number generator. Logarithms come from the pure-Rust `libm` on every target. Bit-identical
-runs across targets additionally need a generator with a portable output stream and energies
-whose arithmetic is exact, such as integer-valued floats.
+number generator. Bit-identical runs across targets additionally need a generator with a
+portable output stream, and one of two things: integer energies, for which every operation
+of the annealer is integer arithmetic, or floating-point energies whose arithmetic is exact,
+such as integer-valued floats. In the floating-point path, logarithms come from the pure-Rust
+`libm` on every target.
+
+Floating-point energies that are not integer-valued accumulate rounding error in the tracked
+energy. `Annealer::resync` replaces it with a fresh evaluation, and
+`Annealer::with_resync_interval` does that every N proposals. It is off unless asked for.
 
 ## Development
 

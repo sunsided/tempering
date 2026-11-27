@@ -424,7 +424,7 @@ where
     fn resync_if_due(&mut self, problem: &P) -> Result<(), Error> {
         let due = self
             .periodic_resync
-            .is_some_and(|resync| self.state.step % resync.interval.get() == 0);
+            .is_some_and(|resync| self.state.step % resync.interval == 0);
 
         if due {
             self.resync(problem)?;

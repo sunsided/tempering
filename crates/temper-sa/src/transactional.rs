@@ -10,8 +10,8 @@ use crate::{Energy, Evaluation, ReversibleProblem};
 /// ```mermaid
 /// stateDiagram-v2
 ///     [*] --> Trying: begin(mv)
-///     Trying --> [*]: commit(mv, trial, delta), accepted
-///     Trying --> [*]: rollback(trial), rejected
+///     Trying --> [*]: commit(mv, trial, delta) if accepted
+///     Trying --> [*]: rollback(trial) if rejected
 /// ```
 ///
 /// There are two ways to implement it:
