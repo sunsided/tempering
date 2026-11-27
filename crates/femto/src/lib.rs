@@ -30,6 +30,8 @@
 //!
 //! - `serde`: checkpoints of solver and integrator state, see `femto_solve` and
 //!   `femto_dynamics`.
+//! - `simd`: lane-parallel reductions in the solvers. Deterministic on every target, but
+//!   rounded differently from the default sequential sums; see `femto_solve::vector`.
 
 #![no_std]
 #![forbid(unsafe_code)]

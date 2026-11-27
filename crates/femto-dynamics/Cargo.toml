@@ -18,6 +18,8 @@ std = ["temper-core/std", "femto-core/std", "femto-solve/std"]
 # `Serialize` and `Deserialize` for Newton solves and integrators, so a simulation can be
 # checkpointed together with its workspace and resumed bit-identically.
 serde = ["dep:serde", "temper-core/serde", "femto-core/serde", "femto-solve/serde"]
+# Lane-parallel reductions in the Newton solver and its inner solves, see `femto-solve`.
+simd = ["femto-solve/simd"]
 
 [dependencies]
 temper-core.workspace = true

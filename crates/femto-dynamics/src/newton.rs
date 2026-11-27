@@ -4,6 +4,7 @@ use femto_core::boundary::DofMask;
 use femto_core::operator::{Constrained, split_scratch};
 use femto_core::{Error, Scalar, ensure_len};
 use femto_solve::preconditioner::{Identity, Preconditioner};
+use femto_solve::vector::dot;
 use femto_solve::{ConjugateGradient, Criteria, LinearOperator, Workspace};
 use temper_core::{Budget, Progress, StopReason, Work};
 
@@ -680,13 +681,6 @@ fn charge(budget: &mut Budget, spent: &mut Work, cost: Work) -> bool {
     *spent = spent.saturating_add(cost);
 
     true
-}
-
-/// Returns `a . b`.
-fn dot<S: Scalar>(a: &[S], b: &[S]) -> S {
-    a.iter()
-        .zip(b)
-        .fold(S::ZERO, |sum, (&left, &right)| sum + left * right)
 }
 
 /// Returns the slope of the objective along the step, replacing the step by the steepest

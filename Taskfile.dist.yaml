@@ -36,6 +36,8 @@ tasks:
     cmds:
       - cargo test --workspace --all-targets --all-features {{.CLI_ARGS}}
       - cargo test --workspace --all-features --doc
+      # --all-features turns on `simd`; the sequential reference sums need their own run.
+      - cargo test -p femto-solve -p femto-dynamics --all-targets
 
   test:prop:
     desc: Run property tests with a high case count (PROPTEST_CASES, default 10000)

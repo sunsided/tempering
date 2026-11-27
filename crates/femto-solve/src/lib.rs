@@ -70,6 +70,12 @@
 //! and `Deserialize`. The vectors of a solve live in the caller's [`Workspace`], so a
 //! checkpoint is the solver plus the workspace buffer and `x`; restoring both continues the
 //! solve bit-identically.
+//!
+//! # Features
+//!
+//! - `serde`: the checkpoints above.
+//! - `simd`: lane-parallel reductions, see [`vector`]. The default sequential sums stay the
+//!   reference.
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -82,7 +88,7 @@ mod operator;
 pub mod preconditioner;
 #[cfg(test)]
 mod testing;
-mod vector;
+pub mod vector;
 mod workspace;
 
 pub use cg::{ConjugateGradient, Criteria, ResidualStats};

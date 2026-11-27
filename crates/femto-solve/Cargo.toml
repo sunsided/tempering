@@ -18,6 +18,9 @@ std = ["temper-core/std", "femto-core/std"]
 # `Serialize` and `Deserialize` for the state of a conjugate gradient solve, so it can be
 # checkpointed together with its workspace and resumed bit-identically.
 serde = ["dep:serde", "temper-core/serde", "femto-core/serde"]
+# Lane-parallel reductions in `vector::dot` and `vector::norm`, which the compiler maps onto
+# vector registers. Deterministic, but rounded differently from the sequential reference.
+simd = []
 
 [dependencies]
 temper-core.workspace = true
@@ -27,6 +30,12 @@ serde = { workspace = true, optional = true }
 [dev-dependencies]
 postcard.workspace = true
 proptest.workspace = true
+
+# Sequential against lane-parallel inner products; plain timing, no harness.
+[[bench]]
+name = "reductions"
+harness = false
+required-features = ["simd"]
 
 [lints]
 workspace = true
