@@ -1,7 +1,7 @@
 //! The three moves of the example and how the dungeon answers the annealer.
 
 use rand_core::Rng;
-use temper_sa::{Proposal, ReversibleProblem, Snapshot};
+use temper_sa::{Evaluation, Proposal, ReversibleProblem, Snapshot};
 
 use crate::ROOMS;
 use crate::dungeon::Dungeon;
@@ -97,31 +97,12 @@ impl Dungeon {
             },
         }
     }
-}
 
-impl ReversibleProblem for Dungeon {
-    type Move = Move;
-    type Undo = Change;
-    type Energy = f64;
-
-    /// Recomputes the energy with the full oracle.
+    /// Makes the move `mv` and returns the change that reverts it.
     ///
-    /// The annealer calls this at construction and on resync only. It tracks the running
-    /// energy itself, by adding up accepted deltas.
-    fn energy(&self) -> f64 {
-        f64::from(self.full_energy())
-    }
-
-    fn delta_energy(&self, mv: &Move) -> f64 {
-        let delta = match self.change(*mv) {
-            Change::Reshape { room, rect } => self.reshape_delta(room, rect),
-            Change::Swap { a, b } => self.swap_delta(a, b),
-        };
-
-        f64::from(delta)
-    }
-
-    fn apply(&mut self, mv: &Move) -> Change {
+    /// This is [`ReversibleProblem::apply`] without the energy bookkeeping of the annealer:
+    /// the dungeon keeps no running total, so it has no use for the delta.
+    pub fn perform(&mut self, mv: &Move) -> Change {
         match self.change(*mv) {
             Change::Reshape { room, rect } => {
                 let before = self.rooms()[room].rect;
@@ -137,21 +118,44 @@ impl ReversibleProblem for Dungeon {
         }
     }
 
-    fn undo(&mut self, undo: Change) {
-        match undo {
+    /// Reverts the most recent [`perform`](Self::perform) that returned `change`.
+    pub fn revert(&mut self, change: Change) {
+        match change {
             Change::Reshape { room, rect } => self.set_rect(room, rect),
             Change::Swap { a, b } => self.swap_roles(a, b),
         }
     }
+}
 
-    /// Charges the number of energy terms the delta evaluation will visit.
-    fn work_units(&self, mv: &Move) -> u64 {
-        let terms = match self.change(*mv) {
-            Change::Reshape { room, rect } => self.reshape_terms(room, &rect),
-            Change::Swap { a, b } => self.swap_terms(a, b),
+impl ReversibleProblem for Dungeon {
+    type Move = Move;
+    type Undo = Change;
+    type Energy = f64;
+
+    /// Recomputes the energy with the full oracle.
+    ///
+    /// The annealer calls this at construction and on resync only. It tracks the running
+    /// energy itself, by adding up accepted deltas.
+    fn energy(&self) -> f64 {
+        f64::from(self.full_energy())
+    }
+
+    /// Returns the energy change of `mv` and the number of energy terms it visited.
+    fn evaluate(&self, mv: &Move) -> Evaluation<f64> {
+        let scored = match self.change(*mv) {
+            Change::Reshape { room, rect } => self.reshape_delta(room, rect),
+            Change::Swap { a, b } => self.swap_delta(a, b),
         };
 
-        u64::from(terms)
+        Evaluation::with_work(f64::from(scored.delta), u64::from(scored.terms))
+    }
+
+    fn apply(&mut self, mv: &Move, _delta: f64) -> Change {
+        self.perform(mv)
+    }
+
+    fn undo(&mut self, undo: Change) {
+        self.revert(undo);
     }
 }
 

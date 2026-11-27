@@ -51,7 +51,7 @@ pub struct Outcome {
     /// Proposals processed.
     pub steps: u64,
     /// Energy terms visited over the whole run, as charged by
-    /// [`work_units`](temper_sa::ReversibleProblem::work_units).
+    /// [`Evaluation::work_units`](temper_sa::Evaluation::work_units).
     pub terms_visited: u64,
     /// Acceptance counters.
     pub stats: Stats,

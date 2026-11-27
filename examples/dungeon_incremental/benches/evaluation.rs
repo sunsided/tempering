@@ -8,7 +8,9 @@
 //! All three return the same number for the same move, which the benchmark asserts before
 //! it measures. The `evaluate` groups time a fixed batch of proposals against a fixed
 //! layout, once for the scattered initial layout and once for a packed one late in a run.
-//! The `anneal` group times complete annealing runs through the kernel.
+//! The `anneal` group times complete annealing runs of all three strategies through the
+//! kernel: [`CopyFull`] and the plain dungeon as evaluate-first problems, [`ApplyFull`] as an
+//! apply-first problem.
 //!
 //! ```text
 //! cargo bench -p dungeon-incremental
@@ -19,7 +21,10 @@ use std::hint::black_box;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use dungeon_incremental::{Change, Dungeon, Move, RoomMoves, Settings, SplitMix64, anneal};
 use rand_core::Rng;
-use temper_sa::{Annealer, Budget, Geometric, Proposal, ReversibleProblem, Symmetric};
+use temper_sa::{
+    Annealer, Budget, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric,
+    TransactionalProblem,
+};
 
 /// Seed of every layout and move batch in the benchmark.
 const SEED: u64 = 7;
@@ -34,12 +39,13 @@ const ANNEAL_STEPS: u32 = 20_000;
 /// copy from scratch.
 ///
 /// Implements the kernel's problem trait so that the same annealer can drive it. The energy
-/// of the current state is remembered, as any implementation of this strategy would.
+/// of the current state is remembered, as any implementation of this strategy would, and
+/// kept current from the delta the annealer passes to `apply`.
 struct CopyFull {
     /// The current layout.
     dungeon: Dungeon,
     /// Full energy of [`dungeon`](Self::dungeon).
-    energy: i32,
+    energy: f64,
 }
 
 impl CopyFull {
@@ -47,38 +53,85 @@ impl CopyFull {
     fn new(dungeon: &Dungeon) -> Self {
         Self {
             dungeon: *dungeon,
-            energy: dungeon.full_energy(),
+            energy: f64::from(dungeon.full_energy()),
         }
     }
 }
 
 impl ReversibleProblem for CopyFull {
     type Move = Move;
-    type Undo = (Change, i32);
+    type Undo = (Change, f64);
     type Energy = f64;
 
     fn energy(&self) -> f64 {
-        f64::from(self.energy)
+        self.energy
     }
 
-    fn delta_energy(&self, mv: &Move) -> f64 {
-        f64::from(copy_full(&self.dungeon, *mv) - self.energy)
+    fn evaluate(&self, mv: &Move) -> Evaluation<f64> {
+        Evaluation::new(f64::from(copy_full(&self.dungeon, *mv)) - self.energy)
     }
 
-    fn apply(&mut self, mv: &Move) -> (Change, i32) {
-        let undo = (self.dungeon.apply(mv), self.energy);
-        self.energy = self.dungeon.full_energy();
+    fn apply(&mut self, mv: &Move, delta: f64) -> (Change, f64) {
+        let undo = (self.dungeon.perform(mv), self.energy);
+        self.energy += delta;
 
         undo
     }
 
-    fn undo(&mut self, (change, energy): (Change, i32)) {
-        self.dungeon.undo(change);
+    fn undo(&mut self, (change, energy): (Change, f64)) {
+        self.dungeon.revert(change);
         self.energy = energy;
     }
 }
 
-/// Draws moves for [`CopyFull`] exactly as [`RoomMoves`] draws them for the plain dungeon.
+/// A dungeon that makes every move in place, evaluates the result from scratch and reverts
+/// it if the annealer rejects it.
+///
+/// This is the apply-first way through the kernel: there is no delta before the move.
+struct ApplyFull {
+    /// The current layout; holds the tried move while a trial is open.
+    dungeon: Dungeon,
+    /// Full energy of the layout as of the last committed move.
+    energy: f64,
+}
+
+impl ApplyFull {
+    /// Wraps `dungeon` and evaluates it once.
+    fn new(dungeon: &Dungeon) -> Self {
+        Self {
+            dungeon: *dungeon,
+            energy: f64::from(dungeon.full_energy()),
+        }
+    }
+}
+
+impl TransactionalProblem for ApplyFull {
+    type Move = Move;
+    type Trial = Change;
+    type Energy = f64;
+
+    fn energy(&self) -> f64 {
+        self.energy
+    }
+
+    fn begin(&mut self, mv: &Move) -> (Change, Evaluation<f64>) {
+        let change = self.dungeon.perform(mv);
+        let delta = f64::from(self.dungeon.full_energy()) - self.energy;
+
+        (change, Evaluation::new(delta))
+    }
+
+    fn commit(&mut self, _mv: &Move, _trial: Change, delta: f64) {
+        self.energy += delta;
+    }
+
+    fn rollback(&mut self, trial: Change) {
+        self.dungeon.revert(trial);
+    }
+}
+
+/// Draws moves for the wrapped dungeons exactly as [`RoomMoves`] draws them for the plain
+/// one.
 struct SameMoves;
 
 impl Proposal<CopyFull> for SameMoves {
@@ -87,19 +140,25 @@ impl Proposal<CopyFull> for SameMoves {
     }
 }
 
+impl Proposal<ApplyFull> for SameMoves {
+    fn propose<R: Rng + ?Sized>(&mut self, problem: &ApplyFull, rng: &mut R) -> Move {
+        RoomMoves.propose(&problem.dungeon, rng)
+    }
+}
+
 /// Strategy 1: returns the full energy of a copy of `dungeon` with `mv` applied.
 fn copy_full(dungeon: &Dungeon, mv: Move) -> i32 {
     let mut candidate = *dungeon;
-    candidate.apply(&mv);
+    candidate.perform(&mv);
 
     candidate.full_energy()
 }
 
 /// Strategy 2: applies `mv` in place, evaluates from scratch and undoes the move.
 fn in_place_full(dungeon: &mut Dungeon, mv: Move) -> i32 {
-    let undo = dungeon.apply(&mv);
+    let undo = dungeon.perform(&mv);
     let energy = dungeon.full_energy();
-    dungeon.undo(undo);
+    dungeon.revert(undo);
 
     energy
 }
@@ -107,7 +166,7 @@ fn in_place_full(dungeon: &mut Dungeon, mv: Move) -> i32 {
 /// Strategy 3: returns the full energy after `mv` as the known `current` energy plus the
 /// incremental delta.
 fn in_place_delta(dungeon: &Dungeon, current: f64, mv: Move) -> f64 {
-    current + dungeon.delta_energy(&mv)
+    current + dungeon.evaluate(&mv).delta
 }
 
 /// Returns the scattered layout the golden seed generates.
@@ -135,7 +194,7 @@ fn batch(dungeon: &Dungeon) -> Vec<Move> {
 
 /// Checks that the three strategies agree on every move of the batch.
 fn assert_strategies_agree(dungeon: &Dungeon, moves: &[Move]) {
-    let current = dungeon.energy();
+    let current = ReversibleProblem::energy(dungeon);
     let mut scratch = *dungeon;
 
     for &mv in moves {
@@ -154,7 +213,7 @@ fn bench_evaluate(criterion: &mut Criterion, layout: &str, dungeon: &Dungeon) {
     let moves = batch(dungeon);
     assert_strategies_agree(dungeon, &moves);
 
-    let current = dungeon.energy();
+    let current = ReversibleProblem::energy(dungeon);
     let mut scratch = *dungeon;
     let mut group = criterion.benchmark_group("evaluate");
     group.throughput(Throughput::Elements(BATCH as u64));
@@ -195,59 +254,62 @@ fn schedule() -> Geometric<f64> {
     Geometric::new(settings.initial_temperature, settings.cooling).expect("valid settings")
 }
 
+/// Runs [`ANNEAL_STEPS`] proposals on `problem` and returns the energy the annealer tracks.
+fn run<P, Q>(problem: &mut P, proposal: Q, rng: &mut SplitMix64) -> f64
+where
+    P: TransactionalProblem<Energy = f64>,
+    Q: Proposal<P>,
+{
+    let mut annealer = Annealer::new(schedule(), problem).expect("finite energy");
+    let mut budget = Budget::Steps(ANNEAL_STEPS);
+
+    annealer
+        .advance(problem, &mut Symmetric(proposal), rng, &mut budget)
+        .expect("finite energies");
+
+    annealer.state().energy
+}
+
 /// Anneals a scattered dungeon for [`ANNEAL_STEPS`] proposals with delta evaluation.
 fn anneal_with_delta() -> f64 {
     let mut rng = SplitMix64::new(SEED);
     let mut dungeon = Dungeon::generate(&mut rng);
-    let mut annealer = Annealer::new(schedule(), &dungeon).expect("finite energy");
-    let mut budget = Budget::Steps(ANNEAL_STEPS);
 
-    annealer
-        .advance(
-            &mut dungeon,
-            &mut Symmetric(RoomMoves),
-            &mut rng,
-            &mut budget,
-        )
-        .expect("finite energies");
-
-    annealer.state().energy
+    run(&mut dungeon, RoomMoves, &mut rng)
 }
 
 /// Anneals a scattered dungeon for [`ANNEAL_STEPS`] proposals with copy-and-evaluate.
 fn anneal_with_copies() -> f64 {
     let mut rng = SplitMix64::new(SEED);
     let mut problem = CopyFull::new(&Dungeon::generate(&mut rng));
-    let mut annealer = Annealer::new(schedule(), &problem).expect("finite energy");
-    let mut budget = Budget::Steps(ANNEAL_STEPS);
 
-    annealer
-        .advance(
-            &mut problem,
-            &mut Symmetric(SameMoves),
-            &mut rng,
-            &mut budget,
-        )
-        .expect("finite energies");
+    run(&mut problem, SameMoves, &mut rng)
+}
 
-    annealer.state().energy
+/// Anneals a scattered dungeon for [`ANNEAL_STEPS`] proposals with apply, evaluate, undo.
+fn anneal_in_place() -> f64 {
+    let mut rng = SplitMix64::new(SEED);
+    let mut problem = ApplyFull::new(&Dungeon::generate(&mut rng));
+
+    run(&mut problem, SameMoves, &mut rng)
 }
 
 /// Times whole annealing runs through the kernel, proposal drawing and acceptance included.
 ///
-/// Both runs draw the same moves and make the same decisions, which is asserted first, so
+/// All runs draw the same moves and make the same decisions, which is asserted first, so
 /// the difference is purely the evaluation strategy.
 fn anneal_runs(criterion: &mut Criterion) {
-    assert_eq!(
-        anneal_with_delta().to_bits(),
-        anneal_with_copies().to_bits()
-    );
+    let reference = anneal_with_delta().to_bits();
+
+    assert_eq!(anneal_with_copies().to_bits(), reference);
+    assert_eq!(anneal_in_place().to_bits(), reference);
 
     let mut group = criterion.benchmark_group("anneal");
     group.throughput(Throughput::Elements(u64::from(ANNEAL_STEPS)));
     group.sample_size(20);
 
     group.bench_function("copy_full", |bencher| bencher.iter(anneal_with_copies));
+    group.bench_function("in_place_full", |bencher| bencher.iter(anneal_in_place));
     group.bench_function("in_place_delta", |bencher| bencher.iter(anneal_with_delta));
 
     group.finish();

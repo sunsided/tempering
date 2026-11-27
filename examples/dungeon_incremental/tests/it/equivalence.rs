@@ -54,7 +54,7 @@ fn dungeons() -> impl Strategy<Value = Dungeon> {
 fn walked_dungeons() -> impl Strategy<Value = Dungeon> {
     (dungeons(), walks()).prop_flat_map(|(mut dungeon, walk)| {
         for mv in &walk {
-            dungeon.apply(mv);
+            dungeon.perform(mv);
         }
 
         Just(dungeon)
@@ -67,8 +67,8 @@ proptest! {
     fn delta_equals_the_oracle_difference(mut dungeon in dungeons(), walk in walks()) {
         for mv in &walk {
             let before = dungeon.full_energy();
-            let predicted = dungeon.delta_energy(mv);
-            dungeon.apply(mv);
+            let predicted = dungeon.evaluate(mv).delta;
+            dungeon.perform(mv);
             let actual = f64::from(dungeon.full_energy() - before);
 
             prop_assert_eq!(predicted.to_bits(), actual.to_bits(), "{:?}: {}", mv, predicted);
@@ -87,7 +87,7 @@ proptest! {
     #[test]
     fn caches_survive_any_walk(mut dungeon in dungeons(), walk in walks()) {
         for mv in &walk {
-            dungeon.apply(mv);
+            dungeon.perform(mv);
 
             prop_assert!(dungeon.caches_are_consistent(), "after {:?}", mv);
         }
@@ -102,7 +102,7 @@ proptest! {
         let mut tokens = Vec::with_capacity(walk.len());
 
         for mv in &walk {
-            tokens.push(dungeon.apply(mv));
+            tokens.push(dungeon.perform(mv));
         }
 
         while let Some(token) = tokens.pop() {
@@ -112,12 +112,11 @@ proptest! {
         prop_assert_eq!(dungeon, original);
     }
 
-    /// Evaluating a delta or pricing a move does not change the dungeon.
+    /// Evaluating a move does not change the dungeon.
     #[test]
     fn evaluation_is_pure(dungeon in walked_dungeons(), mv in moves()) {
         let untouched = dungeon;
-        let _ = dungeon.delta_energy(&mv);
-        let _ = dungeon.work_units(&mv);
+        let _ = dungeon.evaluate(&mv);
 
         prop_assert_eq!(dungeon, untouched);
     }
