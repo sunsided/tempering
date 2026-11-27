@@ -10,8 +10,8 @@
 //! with an assembled [`CsrView`](crate::CsrView) in every solver. The agreement of the two
 //! paths is part of the test suite.
 
-use femto_core::element::{AffineCell, LinearSimplex, SimplexVertices};
-use femto_core::kernel;
+use femto_core::element::ElementNodes;
+use femto_core::kernel::integrated as kernel;
 use femto_core::material::LinearIsotropic;
 use femto_core::mesh::MeshView;
 use femto_core::operator::LinearOperator;
@@ -59,13 +59,14 @@ impl<S, I, const D: usize, const N: usize> LinearOperator<S> for Diffusion<'_, S
 where
     S: Scalar,
     I: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     fn dim(&self) -> usize {
         self.mesh.node_count()
     }
 
-    /// Fails with [`Error::DegenerateElement`] if the mesh contains a degenerate cell.
+    /// Fails with [`Error::DegenerateElement`] if the mesh contains a degenerate cell, and with
+    /// [`Error::InvertedElement`] if a cell folds over at a quadrature point.
     fn apply(&self, x: &[S], out: &mut [S], _scratch: &mut [S]) -> Result<(), Error> {
         ensure_len(self.dim(), x.len())?;
         ensure_len(self.dim(), out.len())?;
@@ -76,11 +77,11 @@ where
         for cell in 0..self.mesh.cell_count() {
             let values = self.mesh.gather::<1>(cell, x)?.map(|[value]| value);
             kernel::diffusion::apply(
-                &self.mesh.cell(cell)?,
+                &self.mesh.element(cell)?,
                 self.conductivity,
                 &values,
                 &mut local,
-            );
+            )?;
             self.mesh
                 .scatter_add(cell, &local.map(|value| [value]), out)?;
         }
@@ -93,20 +94,18 @@ impl<S, I, const D: usize, const N: usize> Diagonal<S> for Diffusion<'_, S, I, D
 where
     S: Scalar,
     I: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     fn diagonal(&self, out: &mut [S]) -> Result<(), Error> {
         ensure_len(self.dim(), out.len())?;
         out.fill(S::ZERO);
 
-        for cell in 0..self.mesh.cell_count() {
-            let geometry = self.mesh.cell(cell)?;
-            let factor = self.conductivity * geometry.measure();
-            let local = geometry
-                .gradients()
-                .map(|gradient| [factor * squared_norm(&gradient)]);
+        let mut local = [S::ZERO; N];
 
-            self.mesh.scatter_add(cell, &local, out)?;
+        for cell in 0..self.mesh.cell_count() {
+            kernel::diffusion::diagonal(&self.mesh.element(cell)?, self.conductivity, &mut local)?;
+            self.mesh
+                .scatter_add(cell, &local.map(|value| [value]), out)?;
         }
 
         Ok(())
@@ -135,13 +134,14 @@ impl<S, I, const D: usize, const N: usize> LinearOperator<S> for Elasticity<'_, 
 where
     S: Scalar,
     I: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     fn dim(&self) -> usize {
         self.mesh.node_count() * D
     }
 
-    /// Fails with [`Error::DegenerateElement`] if the mesh contains a degenerate cell.
+    /// Fails with [`Error::DegenerateElement`] if the mesh contains a degenerate cell, and with
+    /// [`Error::InvertedElement`] if a cell folds over at a quadrature point.
     fn apply(&self, x: &[S], out: &mut [S], _scratch: &mut [S]) -> Result<(), Error> {
         ensure_len(self.dim(), x.len())?;
         ensure_len(self.dim(), out.len())?;
@@ -152,11 +152,11 @@ where
         for cell in 0..self.mesh.cell_count() {
             let displacements = self.mesh.gather::<D>(cell, x)?;
             kernel::elasticity::internal_force(
-                &self.mesh.cell(cell)?,
+                &self.mesh.element(cell)?,
                 &self.material,
                 &displacements,
                 &mut forces,
-            );
+            )?;
             self.mesh.scatter_add(cell, &forces, out)?;
         }
 
@@ -168,35 +168,21 @@ impl<S, I, const D: usize, const N: usize> Diagonal<S> for Elasticity<'_, S, I, 
 where
     S: Scalar,
     I: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     fn diagonal(&self, out: &mut [S]) -> Result<(), Error> {
         ensure_len(self.dim(), out.len())?;
         out.fill(S::ZERO);
 
-        let (lambda, mu) = (self.material.lambda(), self.material.mu());
+        let mut local = [[S::ZERO; D]; N];
 
         for cell in 0..self.mesh.cell_count() {
-            let geometry = self.mesh.cell(cell)?;
-            let volume = geometry.measure();
-            let local = geometry.gradients().map(|gradient| {
-                let shear = mu * squared_norm(&gradient);
-
-                gradient.map(|slope| volume * ((lambda + mu) * slope * slope + shear))
-            });
-
+            kernel::elasticity::diagonal(&self.mesh.element(cell)?, &self.material, &mut local)?;
             self.mesh.scatter_add(cell, &local, out)?;
         }
 
         Ok(())
     }
-}
-
-/// Returns the squared Euclidean length of a small vector.
-fn squared_norm<S: Scalar, const D: usize>(vector: &[S; D]) -> S {
-    vector
-        .iter()
-        .fold(S::ZERO, |sum, &component| sum + component * component)
 }
 
 #[cfg(test)]
