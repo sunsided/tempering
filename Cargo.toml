@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
+temper-fem-core = { path = "crates/temper-fem-core", version = "0.1.0" }
 libm = { version = "0.2.16", default-features = false }
 rand_core = { version = "0.10.1", default-features = false }
 proptest = "1.12.0"

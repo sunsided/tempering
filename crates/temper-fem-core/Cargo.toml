@@ -1,0 +1,26 @@
+[package]
+name = "temper-fem-core"
+description = "Allocation-free finite element kernels: scalars, quadrature, linear simplices, materials, boundary masks and operator contracts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["fem", "finite-element", "no-std", "embedded", "gamedev"]
+categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-development"]
+
+[features]
+default = []
+# Reserved for future standard-library integration; enables nothing yet.
+std = ["temper-core/std"]
+
+[dependencies]
+temper-core.workspace = true
+libm.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

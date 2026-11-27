@@ -681,6 +681,15 @@ name = "temper-core"
 version = "0.1.0"
 
 [[package]]
+name = "temper-fem-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "temper-core",
+]
+
+[[package]]
 name = "temper-sa"
 version = "0.1.0"
 dependencies = [
