@@ -1,0 +1,126 @@
+# https://taskfile.dev
+# Keep `ci` in sync with .github/workflows/ci.yml: same checks, same flags.
+version: '3'
+
+vars:
+  # Targets without an operating system or allocator that every crate must build for.
+  CROSS_TARGETS: thumbv6m-none-eabi thumbv7em-none-eabihf wasm32-unknown-unknown
+
+tasks:
+  default:
+    cmds:
+      - task --list --sort=none
+    silent: true
+
+  build:
+    desc: Build all targets in the workspace
+    cmds:
+      - cargo build --workspace --all-targets --all-features {{.CLI_ARGS}}
+
+  build:cross:
+    desc: Build the libraries for the bare-metal and WebAssembly targets
+    cmds:
+      - for: { var: CROSS_TARGETS }
+        cmd: cargo build --workspace --target {{.ITEM}}
+
+  test:
+    desc: Run tests, then doctests
+    cmds:
+      - cargo test --workspace --all-targets --all-features {{.CLI_ARGS}}
+      - cargo test --workspace --all-features --doc
+
+  test:prop:
+    desc: Run property tests with a high case count (PROPTEST_CASES, default 10000)
+    env:
+      PROPTEST_CASES: '{{.PROPTEST_CASES | default "10000"}}'
+    cmds:
+      # A nested `task` process inherits env; `task: test` would not.
+      - task test
+
+  fmt:
+    desc: Format all Rust sources
+    cmds:
+      - cargo fmt --all
+
+  fmt:check:
+    desc: Check formatting without modifying files
+    cmds:
+      - cargo fmt --all --check
+
+  lint:
+    desc: Run all linters
+    cmds:
+      - task: lint:clippy
+      - task: lint:separators
+      - task: lint:typos
+      - task: lint:actions
+
+  lint:clippy:
+    desc: Clippy (pedantic, warnings as errors)
+    cmds:
+      - cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  lint:separators:
+    desc: Fail on `// ----` style separator comments (split the file into modules instead)
+    cmds:
+      - "! grep -rnE --include='*.rs' --exclude-dir=target --exclude-dir=.git '^[[:space:]]*//+[[:space:]]*[-=*#~_/]{4,}' ."
+
+  lint:typos:
+    desc: Spell-check code and docs
+    preconditions:
+      - sh: command -v typos
+        msg: "typos not found - cargo install --locked typos-cli"
+    cmds:
+      - typos
+
+  lint:actions:
+    desc: Lint GitHub Actions workflows (actionlint + zizmor)
+    preconditions:
+      - sh: command -v actionlint
+        msg: "actionlint not found - https://github.com/rhysd/actionlint/blob/main/docs/install.md"
+      - sh: command -v zizmor
+        msg: "zizmor not found - https://docs.zizmor.sh/installation/"
+    cmds:
+      - actionlint
+      - zizmor .github/
+
+  doc:
+    desc: Build docs including private items, warnings as errors
+    aliases: [docs]
+    env:
+      RUSTDOCFLAGS: -D warnings
+    cmds:
+      - cargo doc --workspace --all-features --no-deps --document-private-items
+
+  deny:
+    desc: Check advisories, licenses, bans and sources
+    preconditions:
+      - sh: cargo deny --version
+        msg: "cargo-deny not found - cargo install --locked cargo-deny"
+    cmds:
+      - cargo deny --all-features check
+
+  msrv:
+    desc: Check the libraries on the declared rust-version
+    vars:
+      MSRV:
+        sh: sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+    cmds:
+      # Library targets only: dev-dependencies are free to need a newer compiler.
+      - cargo +{{.MSRV}} check --workspace --all-features
+
+  ci:
+    desc: Run the CI checks locally (mirrors .github/workflows/ci.yml)
+    cmds:
+      - task: fmt:check
+      - task: lint
+      - task: doc
+      - task: test
+      - task: build:cross
+      - task: msrv
+      - task: deny
+
+  clean:
+    desc: Remove build output
+    cmds:
+      - cargo clean
