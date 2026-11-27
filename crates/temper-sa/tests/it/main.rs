@@ -1,0 +1,12 @@
+//! Integration tests for `temper-sa`, compiled as a single test binary.
+//!
+//! All tests share one fixture, [`slotting::Slotting`], whose energies are integer-valued so
+//! that incremental and full evaluation can be compared exactly.
+
+mod best;
+mod budget;
+mod contract;
+mod hastings;
+mod rng;
+mod slotting;
+mod trace;

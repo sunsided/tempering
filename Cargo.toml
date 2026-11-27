@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/temper-core", "crates/temper-sa"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Markus Mayer"]
+repository = "https://github.com/sunsided/temper-spike"
+# Not published until the license and the final crate names are settled.
+publish = false
+
+[workspace.dependencies]
+temper-core = { path = "crates/temper-core", version = "0.1.0" }
+libm = { version = "0.2.16", default-features = false }
+rand_core = { version = "0.10.1", default-features = false }
+proptest = "1.12.0"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+mod_module_files = "deny"
+missing_docs_in_private_items = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+cognitive_complexity = "warn"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "allow"
