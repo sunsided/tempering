@@ -1,0 +1,43 @@
+[package]
+name = "temper-qubo"
+description = "Runs temper-san as a classical sampler for planning-qubo models: budgeted, resumable annealing and parallel tempering over QUBO energies."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["qubo", "simulated-annealing", "parallel-tempering", "planning", "no-std"]
+categories = ["no-std", "algorithms", "science"]
+
+[features]
+default = []
+# QUBO terms as factors of a `temper-factors` graph, to mix them with other factors.
+factors = ["dep:temper-factors"]
+
+[dependencies]
+temper-core = { workspace = true, features = ["search-core"] }
+temper-san.workspace = true
+temper-factors = { workspace = true, optional = true }
+planning-qubo.workspace = true
+rand_core.workspace = true
+
+[dev-dependencies]
+allocation-counter = "0.8.1"
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[example]]
+name = "assignment"
+
+[[bench]]
+name = "samplers"
+harness = false
+required-features = ["factors"]
+
+[lints]
+workspace = true

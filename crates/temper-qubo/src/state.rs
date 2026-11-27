@@ -1,0 +1,246 @@
+//! An assignment of a QUBO model as a problem the annealer can drive.
+
+use alloc::vec::Vec;
+use core::borrow::Borrow;
+use core::marker::PhantomData;
+
+use planning_qubo::Coefficient;
+use rand_core::Rng;
+use temper_san::{Energy, Evaluation, ReversibleProblem, Snapshot};
+
+use crate::Model;
+
+/// One assignment of the variables of a [`Model`], with a cached local field per variable.
+///
+/// The state is a [`ReversibleProblem`] whose move is the index of the bit to flip, so the
+/// [`Annealer`](temper_san::Annealer) and
+/// [`ParallelTempering`](temper_san::ParallelTempering) run on it as they are.
+///
+/// # Why the fields are cached
+///
+/// The energy change of flipping `xᵢ` is plus or minus the local field `aᵢ + Σⱼ bᵢⱼ·xⱼ`. The
+/// state keeps that field for every variable. Evaluating a flip is then one lookup, and
+/// only an *accepted* flip walks the row of its variable to update the neighbors' fields.
+/// Late in an annealing run most proposals are rejected, and a rejected proposal costs the
+/// same whether the variable has two neighbors or two thousand. Every evaluation therefore
+/// reports one work unit.
+///
+/// # Sharing the model
+///
+/// `M` is how the state refers to its model: anything that borrows a [`Model`]. The default
+/// owns its own copy, which suits a single annealing run. The replicas of a
+/// parallel-tempering run share one model through `&Model<T>` or `Arc<Model<T>>`.
+///
+/// # Examples
+///
+/// ```
+/// use planning_qubo::Qubo;
+/// use temper_qubo::{Flips, Model, QuboState};
+/// use temper_san::rng::Xoshiro256PlusPlus;
+/// use temper_san::{Annealer, Budget, FixedGeometric, Symmetric};
+///
+/// // Two variables that must not both be set, each with a reward for being set.
+/// let mut qubo = Qubo::<i64>::new(2);
+/// qubo.add_linear(0, -2);
+/// qubo.add_linear(1, -3);
+/// qubo.add_quadratic(0, 1, 10);
+///
+/// let model = Model::from(&qubo);
+/// let mut state = QuboState::new(&model);
+/// let mut flips = Symmetric(Flips::in_order());
+/// let mut rng = Xoshiro256PlusPlus::seed_from_u64(1);
+///
+/// let cooling = FixedGeometric::from_f64(8.0, 0.95)?;
+/// let mut annealer = Annealer::new(cooling, &state)?;
+/// annealer.advance(&mut state, &mut flips, &mut rng, &mut Budget::Steps(200))?;
+///
+/// // The best assignment sets the second variable only.
+/// assert_eq!(annealer.state().best_energy, -3);
+/// assert_eq!(state.bits().len(), 2);
+/// # Ok::<(), temper_san::Error>(())
+/// ```
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuboState<T, M = Model<T>> {
+    /// The model this state belongs to.
+    model: M,
+    /// The value of each variable. As long as the model.
+    bits: Vec<bool>,
+    /// The local field `aᵢ + Σⱼ bᵢⱼ·xⱼ` of each variable under `bits`. As long as the model.
+    fields: Vec<T>,
+    /// Marks `T` as the coefficient type of the model.
+    coefficient: PhantomData<T>,
+}
+
+impl<T: Coefficient, M: Borrow<Model<T>>> QuboState<T, M> {
+    /// Creates the state with every variable cleared.
+    #[must_use]
+    pub fn new(model: M) -> Self {
+        let mut state = Self {
+            model,
+            bits: Vec::new(),
+            fields: Vec::new(),
+            coefficient: PhantomData,
+        };
+        state.clear();
+
+        state
+    }
+
+    /// Returns the model of this state.
+    #[must_use]
+    pub fn model(&self) -> &Model<T> {
+        self.model.borrow()
+    }
+
+    /// Returns the value of each variable, by index.
+    #[must_use]
+    pub fn bits(&self) -> &[bool] {
+        &self.bits
+    }
+
+    /// Clears every variable, and adapts the buffers to the size of the model.
+    pub fn clear(&mut self) {
+        self.bits.clear();
+        self.bits.resize(self.model.borrow().len(), false);
+        self.refresh_fields();
+    }
+
+    /// Replaces the assignment with `bits`.
+    ///
+    /// An annealer that tracks this state must be told with its `resync`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `bits` does not have one value per variable.
+    pub fn set_bits(&mut self, bits: &[bool]) {
+        assert_eq!(
+            bits.len(),
+            self.model.borrow().len(),
+            "the assignment length must equal the number of variables"
+        );
+
+        self.bits.copy_from_slice(bits);
+        self.refresh_fields();
+    }
+
+    /// Replaces the assignment with uniform random bits, 64 variables per draw.
+    ///
+    /// An annealer that tracks this state must be told with its `resync`.
+    pub fn randomize<R: Rng + ?Sized>(&mut self, rng: &mut R) {
+        let mut word = 0_u64;
+
+        for (index, bit) in self.bits.iter_mut().enumerate() {
+            if index % 64 == 0 {
+                word = rng.next_u64();
+            }
+
+            *bit = word >> (index % 64) & 1 == 1;
+        }
+
+        self.refresh_fields();
+    }
+
+    /// Replaces the model, and clears every variable.
+    ///
+    /// Returns the previous model handle.
+    pub fn rebind(&mut self, model: M) -> M {
+        let previous = core::mem::replace(&mut self.model, model);
+        self.clear();
+
+        previous
+    }
+
+    /// Recomputes every local field from the assignment.
+    fn refresh_fields(&mut self) {
+        let model = self.model.borrow();
+
+        self.fields.clear();
+        self.fields
+            .extend((0..model.len()).map(|i| model.field(i, &self.bits)));
+    }
+}
+
+impl<T: Coefficient> QuboState<T> {
+    /// Gives access to the owned model, to load another one into it.
+    ///
+    /// The state is cleared when the access ends, because its fields describe the old
+    /// model.
+    pub fn with_model<O>(&mut self, edit: impl FnOnce(&mut Model<T>) -> O) -> O {
+        let output = edit(&mut self.model);
+        self.clear();
+
+        output
+    }
+}
+
+impl<T: Coefficient + Energy, M: Borrow<Model<T>>> ReversibleProblem for QuboState<T, M> {
+    /// The index of the variable to flip.
+    type Move = usize;
+    /// The index of the variable that was flipped; flipping it again restores the state.
+    type Undo = usize;
+    type Energy = T;
+
+    /// Evaluates the model for the current assignment from scratch.
+    fn energy(&self) -> T {
+        self.model.borrow().energy(&self.bits)
+    }
+
+    /// Reads the energy change of flipping variable `variable` from its cached field.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `variable` is not a variable of the model.
+    fn evaluate(&self, &variable: &usize) -> Evaluation<T> {
+        let field = self.fields[variable];
+
+        Evaluation::new(if self.bits[variable] {
+            <T as Coefficient>::ZERO.minus(field)
+        } else {
+            field
+        })
+    }
+
+    /// Flips variable `variable` and updates the fields of its neighbors.
+    fn apply(&mut self, &variable: &usize, _delta: T) -> usize {
+        let set = !self.bits[variable];
+        self.bits[variable] = set;
+
+        for &(neighbor, weight) in self.model.borrow().row(variable) {
+            let field = self.fields[neighbor];
+
+            self.fields[neighbor] = if set {
+                field.plus(weight)
+            } else {
+                field.minus(weight)
+            };
+        }
+
+        variable
+    }
+
+    fn undo(&mut self, variable: usize) {
+        let _redo = self.apply(&variable, <T as Coefficient>::ZERO);
+    }
+}
+
+impl<T: Coefficient, M: Borrow<Model<T>>> Snapshot for QuboState<T, M> {
+    type Snapshot = [bool];
+
+    /// Copies the assignment into `out`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `out` does not have one value per variable.
+    fn snapshot_into(&self, out: &mut [bool]) {
+        out.copy_from_slice(&self.bits);
+    }
+
+    /// Replaces the assignment with `snapshot` and recomputes the fields.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `snapshot` does not have one value per variable.
+    fn restore_from(&mut self, snapshot: &[bool]) {
+        self.set_bits(snapshot);
+    }
+}

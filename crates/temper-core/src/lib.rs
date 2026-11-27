@@ -8,7 +8,13 @@
 //! - [`Workspace`] and [`Scratch`]: contracts for caller-provided scratch memory.
 //!
 //! The crate is `#![no_std]`, never allocates, contains no `unsafe` code and has no
-//! dependencies. It deliberately contains no optimizer and no discretization code.
+//! dependencies by default. It deliberately contains no optimizer and no discretization code.
+//!
+//! # Features
+//!
+//! - `search-core`: the [`search`] module, which lets a [`Budget`] act as a budget of the
+//!   planning-and-search crates and runs a solver of this family under one of theirs. Pulls
+//!   in `search-core` without its default features, so the crate stays allocation-free.
 //!
 //! # Budgets are counters, not clocks
 //!
@@ -38,6 +44,8 @@ mod budget;
 mod error;
 mod progress;
 mod scratch;
+#[cfg(feature = "search-core")]
+pub mod search;
 
 pub use budget::{Budget, Cost};
 pub use error::Error;
