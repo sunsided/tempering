@@ -1,6 +1,6 @@
 //! Texture atlas packing: 64 rectangles on a fixed 1024 x 1024 atlas, annealed in place.
 //!
-//! This example shows what `temper-sa` is built around: a move touches one or two
+//! This example shows what `temper-san` is built around: a move touches one or two
 //! rectangles, so its effect on the energy is computed from their neighbors alone, the state
 //! is changed in place only when the move is accepted, and nothing is ever cloned or
 //! allocated.
@@ -79,7 +79,7 @@
 //!
 //! ```
 //! use rectangle_packing::{Atlas, Mover, Placement, RECTS, SplitMix64, cooling};
-//! use temper_sa::{Annealer, Budget, Error, StopReason, Symmetric};
+//! use temper_san::{Annealer, Budget, Error, StopReason, Symmetric};
 //!
 //! let mut rng = SplitMix64::new(2026);
 //! let mut atlas = Atlas::scattered(&mut rng);

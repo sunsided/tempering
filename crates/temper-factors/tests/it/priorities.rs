@@ -1,8 +1,8 @@
 //! Lexicographic factor energies and weighted factors.
 
 use temper_factors::{AssignFrom, Factor, FactorGraph, Incidence, View, Weighted};
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{
     Annealer, Budget, FixedGeometric, Lexicographic, ReversibleProblem, Snapshot, Symmetric,
 };
 

@@ -21,7 +21,7 @@ use std::hint::black_box;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use dungeon_incremental::{Change, Dungeon, Move, RoomMoves, Settings, SplitMix64, anneal};
 use rand_core::Rng;
-use temper_sa::{
+use temper_san::{
     Annealer, Budget, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric,
     TransactionalProblem,
 };

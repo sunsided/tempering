@@ -1,8 +1,8 @@
 //! Tests for how a graph is put together and what it refuses.
 
 use temper_factors::{AssignFrom, Change, FactorGraph, Incidence, SwapTwo};
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{Error, Proposal, ReversibleProblem, Snapshot};
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{Error, Proposal, ReversibleProblem, Snapshot};
 
 use crate::terms::{Edge, PETERSEN, PETERSEN_NODES};
 

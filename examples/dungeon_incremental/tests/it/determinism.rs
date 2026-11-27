@@ -4,7 +4,7 @@ use dungeon_incremental::{
     Dungeon, DungeonAnnealer, RoomMoves, Settings, SplitMix64, anneal, assert_bookkeeping,
     new_annealer,
 };
-use temper_sa::{Budget, StopReason, Symmetric};
+use temper_san::{Budget, StopReason, Symmetric};
 
 /// Seed of the golden run.
 const GOLDEN_SEED: u64 = 7;

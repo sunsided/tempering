@@ -272,7 +272,7 @@ dependencies = [
  "criterion",
  "proptest",
  "rand_core",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -289,7 +289,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "semihosting",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -572,7 +572,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "stats_alloc",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
@@ -739,11 +739,11 @@ version = "0.1.0"
 dependencies = [
  "proptest",
  "rand_core",
- "temper-sa",
+ "temper-san",
 ]
 
 [[package]]
-name = "temper-sa"
+name = "temper-san"
 version = "0.1.0"
 dependencies = [
  "libm",

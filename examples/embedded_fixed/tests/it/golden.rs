@@ -3,7 +3,7 @@
 use embedded_fixed::{
     GOLDEN_512, GOLDEN_1024, SEED, TASKS, Timetable, UniformReassign, XorShift32, anneal,
 };
-use temper_sa::{Annealer, FixedGeometric, Symmetric};
+use temper_san::{Annealer, FixedGeometric, Symmetric};
 
 /// Energy of a conflict-free timetable with a load of 28 in every slot; nothing can be lower.
 const OPTIMUM: i32 = 4 * 28 * 28;

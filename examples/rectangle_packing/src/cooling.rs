@@ -1,6 +1,6 @@
 //! The cooling schedule the example, its tests and its benchmark share.
 
-use temper_sa::{Error, Geometric};
+use temper_san::{Error, Geometric};
 
 /// Temperature at the first proposal, in energy units (weighted square pixels).
 ///

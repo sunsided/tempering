@@ -1,7 +1,7 @@
 //! The driver: anneal a dungeon within a step budget, checking the bookkeeping on the way.
 
 use rand_core::Rng;
-use temper_sa::{Annealer, Budget, Checkpoint, Error, Geometric, Progress, Stats, Symmetric};
+use temper_san::{Annealer, Budget, Checkpoint, Error, Geometric, Progress, Stats, Symmetric};
 
 use crate::ROOMS;
 use crate::dungeon::Dungeon;
@@ -51,7 +51,7 @@ pub struct Outcome {
     /// Proposals processed.
     pub steps: u64,
     /// Energy terms visited over the whole run, as charged by
-    /// [`Evaluation::work_units`](temper_sa::Evaluation::work_units).
+    /// [`Evaluation::work_units`](temper_san::Evaluation::work_units).
     pub terms_visited: u64,
     /// Acceptance counters.
     pub stats: Stats,

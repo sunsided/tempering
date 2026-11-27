@@ -1,6 +1,6 @@
 //! The schedule being optimized: which task runs in which slot, with incremental caches.
 
-use temper_sa::{Evaluation, ReversibleProblem, Snapshot};
+use temper_san::{Evaluation, ReversibleProblem, Snapshot};
 
 use crate::tasks::{CONFLICT_MASK, CONFLICT_PAIRS, CONFLICT_PENALTY, LOAD, SLOTS, TASKS};
 

@@ -1,8 +1,8 @@
 //! A permutation problem: laying out a chain so that linked items sit next to each other.
 
 use temper_factors::{Change, Factor, FactorGraph, Incidence, SwapTwo, View};
-use temper_sa::rng::Xoshiro256PlusPlus;
-use temper_sa::{Annealer, Budget, FixedGeometric, ReversibleProblem, Symmetric};
+use temper_san::rng::Xoshiro256PlusPlus;
+use temper_san::{Annealer, Budget, FixedGeometric, ReversibleProblem, Symmetric};
 
 /// Number of items, and of slots to put them in.
 const ITEMS: usize = 12;
