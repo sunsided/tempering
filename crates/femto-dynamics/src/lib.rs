@@ -2,7 +2,7 @@
 //!
 //! ```mermaid
 //! flowchart TD
-//!     M[material: Corotational, StableNeoHookean] --> B[ElasticBody on a Tet4 MeshView]
+//!     M[material: Corotational, StableNeoHookean, SaintVenantKirchhoff] --> B[ElasticBody on a Tet4 MeshView]
 //!     B --> O[Objective: energy, gradient, Hessian action]
 //!     O --> T[TimeStep: implicit Euler or Newmark incremental potential]
 //!     O --> N[Newton with CG and backtracking line search]
@@ -12,8 +12,9 @@
 //!
 //! - [`tensor`]: 3 x 3 tensor algebra and the polar decomposition.
 //! - [`material`]: the [`Hyperelastic`](material::Hyperelastic) trait with the
-//!   [`Corotational`](material::Corotational) and
-//!   [`StableNeoHookean`](material::StableNeoHookean) models.
+//!   [`Corotational`](material::Corotational),
+//!   [`StableNeoHookean`](material::StableNeoHookean) and
+//!   [`SaintVenantKirchhoff`](material::SaintVenantKirchhoff) models.
 //! - [`ElasticBody`]: the elastic energy of a tetrahedral mesh, its gradient (the internal
 //!   forces) and its Hessian action, element by element.
 //! - [`Objective`]: a scalar function with gradient and Hessian action, the interface
