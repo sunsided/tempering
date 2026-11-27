@@ -177,3 +177,48 @@ fn limits_and_invalid_inputs() {
 
     assert_eq!(progress.stop, StopReason::BudgetExhausted);
 }
+
+/// A solve saved and restored between every single work unit converges to the same
+/// iterate, bit for bit, as an uninterrupted one; a checkpoint with a negative tolerance is
+/// refused.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_solve_continues_bit_identically() {
+    let matrix = shifted_laplacian(20, 0.3);
+    let rhs = rhs(20);
+    let (reference, reference_solver) = solve(&matrix, &Identity, &rhs, Criteria::relative(1e-12));
+    let mut x = vec![0.0; 20];
+    let mut buffer = vec![0.0; MinresWorkspace::<f64>::required_len(20, 0)];
+    let mut workspace = MinresWorkspace::for_operator(&mut buffer, &matrix).unwrap();
+    let mut solver = Minres::new(Criteria::relative(1e-12)).unwrap();
+
+    loop {
+        let progress = solver
+            .advance(
+                &matrix,
+                &Identity,
+                &rhs,
+                &mut x,
+                &mut workspace,
+                &mut Budget::WorkUnits(1),
+            )
+            .unwrap();
+        let mut bytes = [0_u8; 256];
+        let checkpoint = postcard::to_slice(&solver, &mut bytes).expect("a solver fits");
+        solver = postcard::from_bytes(checkpoint).expect("a checkpoint reads back");
+
+        if progress.is_finished() {
+            break;
+        }
+    }
+
+    assert_eq!(x, reference);
+    assert_eq!(solver, reference_solver);
+
+    let mut invalid = solver;
+    invalid.criteria.relative = -1.0;
+    let mut bytes = [0_u8; 256];
+    let checkpoint = postcard::to_slice(&invalid, &mut bytes).unwrap();
+
+    assert!(postcard::from_bytes::<Minres<f64>>(checkpoint).is_err());
+}

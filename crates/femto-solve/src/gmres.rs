@@ -104,6 +104,7 @@ impl<'a, S: Scalar> GmresWorkspace<'a, S> {
 
 /// Where a solve stands between two calls of [`Gmres::advance`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 enum Phase {
     /// The next call starts a cycle: it forms the true residual.
     CycleStart,
@@ -151,6 +152,14 @@ enum Phase {
 /// # Ok::<(), femto_solve::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::GmresParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct Gmres<S> {
     /// When to stop.
     criteria: Criteria<S>,
@@ -245,6 +254,10 @@ impl<S: Scalar> Gmres<S> {
         M: Preconditioner<S>,
     {
         check_shapes(operator, rhs, x, workspace)?;
+
+        if let Phase::Inner(column) = self.phase {
+            ensure_inside_cycle(column, workspace.restart)?;
+        }
 
         let mut spent = Work::ZERO;
 
@@ -551,5 +564,26 @@ fn check_shapes<S: Scalar, A: LinearOperator<S>>(
     Ok(())
 }
 
+/// Checks that a solve restored inside a cycle fits the restart length of the workspace
+/// it continues with.
+///
+/// # Errors
+///
+/// Returns [`Error::DimensionMismatch`] if the cycle has already built `column + 1` basis
+/// vectors and the workspace holds fewer than `column + 2`.
+const fn ensure_inside_cycle(column: usize, restart: usize) -> Result<(), Error> {
+    if column >= restart {
+        return Err(Error::DimensionMismatch {
+            expected: column + 1,
+            provided: restart,
+        });
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

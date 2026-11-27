@@ -112,6 +112,48 @@ impl<'a, S: Scalar, I: Index> IncompleteCholesky<'a, S, I> {
         })
     }
 
+    /// Reuses a factor computed earlier into `factor`, for example one read back from a
+    /// checkpoint, without factoring again.
+    ///
+    /// `factor` must have been written by [`new`](Self::new) or
+    /// [`with_options`](Self::with_options) for a matrix with the pattern of `pattern`;
+    /// only its diagonal is checked. The values of `pattern` are not read.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::DimensionMismatch`] if `factor` does not have one entry per stored entry
+    ///   of `pattern`.
+    /// - [`Error::InvalidStructure`] if a row has no diagonal entry.
+    /// - [`Error::NotPositiveDefinite`] if a diagonal entry of the factor is not positive
+    ///   and finite.
+    pub fn from_factor(pattern: &CsrView<'a, S, I>, factor: &'a [S]) -> Result<Self, Error> {
+        ensure_len(pattern.nnz(), factor.len())?;
+
+        let columns = pattern.columns();
+
+        for row in 0..pattern.rows() {
+            let position = diagonal_position(columns, pattern.range(row), row)
+                .ok_or(Error::InvalidStructure)?;
+            let pivot = factor[position];
+
+            if !(pivot > S::ZERO && pivot.is_finite()) {
+                return Err(Error::NotPositiveDefinite);
+            }
+        }
+
+        Ok(Self {
+            pattern: *pattern,
+            factor,
+        })
+    }
+
+    /// The factor entries, in the positions of the pattern: what a checkpoint stores and
+    /// [`from_factor`](Self::from_factor) takes back.
+    #[must_use]
+    pub const fn factor(&self) -> &'a [S] {
+        self.factor
+    }
+
     /// Number of rows of the factored matrix.
     #[must_use]
     pub const fn dim(&self) -> usize {

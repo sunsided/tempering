@@ -155,3 +155,48 @@ fn constraints_budgets_and_validation() {
     assert!(Explicit::new(ExplicitScheme::VelocityVerlet, 0.0, 0.0).is_err());
     assert!(Explicit::new(ExplicitScheme::VelocityVerlet, 0.1, -1.0).is_err());
 }
+
+/// Velocity Verlet saved and restored after every step follows the same trajectory, bit
+/// for bit, as one that never stopped, because the primed flag travels with it; a
+/// checkpoint with a negative time step is refused.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_integrator_continues_the_trajectory() {
+    let potential = springs(2);
+    let (reference, _, _) = run(ExplicitScheme::VelocityVerlet, 0.05, 0.1, 40);
+    let mut integrator = Explicit::new(ExplicitScheme::VelocityVerlet, 0.05, 0.1).unwrap();
+    let (mut x, mut v, mut a) = (vec![1.0, 0.5], vec![0.0; 2], vec![0.0; 2]);
+    let mut workspace = vec![0.0; Explicit::<f64>::workspace_len(&potential)];
+
+    for _ in 0..40 {
+        let mut state = State {
+            positions: &mut x,
+            velocities: &mut v,
+            accelerations: &mut a,
+        };
+        integrator
+            .advance(
+                &potential,
+                &[1.0; 2],
+                &[0.0; 2],
+                DofMask::new(&[false; 2]),
+                &mut state,
+                &mut workspace,
+                &mut Budget::Steps(1),
+            )
+            .unwrap();
+
+        let mut bytes = [0_u8; 64];
+        let checkpoint = postcard::to_slice(&integrator, &mut bytes).expect("it fits");
+        integrator = postcard::from_bytes(checkpoint).expect("a checkpoint reads back");
+    }
+
+    assert_eq!(x, reference);
+
+    let mut invalid = integrator;
+    invalid.dt = -1.0;
+    let mut bytes = [0_u8; 64];
+    let checkpoint = postcard::to_slice(&invalid, &mut bytes).unwrap();
+
+    assert!(postcard::from_bytes::<Explicit<f64>>(checkpoint).is_err());
+}

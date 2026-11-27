@@ -15,6 +15,7 @@ const PRIMING_COST: Work = Work::new(0, 1, 1);
 
 /// The explicit scheme.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ExplicitScheme {
     /// Semi-implicit (symplectic) Euler: the velocity is updated from the current force,
     /// then the position from the new velocity. First order, but symplectic, so the energy
@@ -73,6 +74,14 @@ pub enum ExplicitScheme {
 /// # Ok::<(), femto_core::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::ExplicitParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct Explicit<S> {
     /// The scheme.
     scheme: ExplicitScheme,
@@ -336,3 +345,6 @@ fn check_shapes<S: Scalar, P: ResidualOperator<S>>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

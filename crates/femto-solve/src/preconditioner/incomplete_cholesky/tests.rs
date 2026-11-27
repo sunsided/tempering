@@ -204,3 +204,37 @@ fn shift_rescues_a_breakdown() {
     assert!(IncompleteCholesky::new(&matrix, &mut storage).is_err());
     assert!(IncompleteCholesky::with_options(&matrix, None, 0.5, &mut storage).is_ok());
 }
+
+/// A factor stored as plain values and handed back through `from_factor` preconditions
+/// exactly like the original; a factor with a bad pivot or the wrong length is refused.
+#[test]
+fn a_stored_factor_is_reused() {
+    let matrix = Matrix::laplacian(6);
+    let view = matrix.view();
+    let mut storage = vec![0.0; view.nnz()];
+    let original = IncompleteCholesky::new(&view, &mut storage).unwrap();
+    let saved = original.factor().to_vec();
+    let restored = IncompleteCholesky::from_factor(&view, &saved).unwrap();
+    let rhs: Vec<f64> = (0..view.rows())
+        .map(|i| f64::from(u32::try_from(i).unwrap()))
+        .collect();
+    let (mut first, mut second) = (vec![0.0; rhs.len()], vec![0.0; rhs.len()]);
+
+    original.apply(&rhs, &mut first).unwrap();
+    restored.apply(&rhs, &mut second).unwrap();
+
+    assert_eq!(first, second);
+
+    let mut broken = saved.clone();
+    let diagonal = view
+        .range(0)
+        .find(|&position| view.columns()[position] == 0)
+        .unwrap();
+    broken[diagonal] = -1.0;
+
+    assert_eq!(
+        IncompleteCholesky::from_factor(&view, &broken).err(),
+        Some(Error::NotPositiveDefinite)
+    );
+    assert!(IncompleteCholesky::from_factor(&view, &saved[1..]).is_err());
+}

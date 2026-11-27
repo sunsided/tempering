@@ -171,3 +171,62 @@ fn limits_and_invalid_inputs() {
 
     assert_eq!(progress.stop, StopReason::BudgetExhausted);
 }
+
+/// A solve saved and restored between every single work unit converges to the same
+/// iterate, bit for bit, as an uninterrupted one. A solve restored inside a cycle refuses a
+/// workspace whose restart length is too short for it.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_solve_continues_bit_identically() {
+    let matrix = convection_diffusion(25, 0.5);
+    let rhs = rhs(25);
+    let (reference, reference_solver) =
+        solve(&matrix, &Identity, &rhs, 6, Criteria::relative(1e-11));
+    let mut x = vec![0.0; 25];
+    let mut buffer = vec![0.0; GmresWorkspace::<f64>::required_len(25, 6, 0)];
+    let mut workspace = GmresWorkspace::for_operator(&mut buffer, &matrix, 6).unwrap();
+    let mut solver = Gmres::new(Criteria::relative(1e-11)).unwrap();
+    let mut inside_cycle = None;
+
+    loop {
+        let progress = solver
+            .advance(
+                &matrix,
+                &Identity,
+                &rhs,
+                &mut x,
+                &mut workspace,
+                &mut Budget::WorkUnits(1),
+            )
+            .unwrap();
+        let mut bytes = [0_u8; 256];
+        let checkpoint = postcard::to_slice(&solver, &mut bytes).expect("a solver fits");
+        solver = postcard::from_bytes(checkpoint).expect("a checkpoint reads back");
+
+        if solver.phase == super::Phase::Inner(4) {
+            inside_cycle = Some(solver);
+        }
+
+        if progress.is_finished() {
+            break;
+        }
+    }
+
+    assert_eq!(x, reference);
+    assert_eq!(solver, reference_solver);
+
+    let mut short = vec![0.0; GmresWorkspace::<f64>::required_len(25, 3, 0)];
+    let mut short = GmresWorkspace::for_operator(&mut short, &matrix, 3).unwrap();
+    let result = inside_cycle
+        .expect("the solve reaches a fifth basis vector")
+        .advance(
+            &matrix,
+            &Identity,
+            &rhs,
+            &mut x,
+            &mut short,
+            &mut Budget::WorkUnits(1),
+        );
+
+    assert!(result.is_err());
+}

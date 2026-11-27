@@ -77,10 +77,15 @@
 //!
 //! # Checkpoints
 //!
-//! With the `serde` feature, [`ConjugateGradient`] and [`Criteria`] implement `Serialize`
-//! and `Deserialize`. The vectors of a solve live in the caller's [`Workspace`], so a
-//! checkpoint is the solver plus the workspace buffer and `x`; restoring both continues the
-//! solve bit-identically.
+//! With the `serde` feature, [`ConjugateGradient`], [`Minres`], [`Gmres`] and [`Criteria`]
+//! implement `Serialize` and `Deserialize`. The vectors of a solve live in the caller's
+//! workspace ([`Workspace`], [`MinresWorkspace`], [`GmresWorkspace`]), so a checkpoint is
+//! the solver plus the workspace buffer and `x`; restoring both continues the solve
+//! bit-identically. Reading validates what the constructors validate. An
+//! [`IncompleteCholesky`](preconditioner::IncompleteCholesky) factor is plain values in
+//! caller storage: save [`factor`](preconditioner::IncompleteCholesky::factor) and restore
+//! it with [`from_factor`](preconditioner::IncompleteCholesky::from_factor) instead of
+//! factoring again.
 //!
 //! # Features
 //!

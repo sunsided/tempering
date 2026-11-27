@@ -30,9 +30,10 @@
 //!
 //! # Checkpoints
 //!
-//! With the `serde` feature, [`Newton`] and [`Integrator`] implement `Serialize` and
-//! `Deserialize`. Saved together with the caller's workspace and motion state, a restored
-//! solver continues bit-identically. Reading validates what the constructors validate.
+//! With the `serde` feature, [`Newton`], [`Integrator`] and [`Explicit`] (with
+//! [`ExplicitScheme`]) implement `Serialize` and `Deserialize`. Saved together with the
+//! caller's workspace and motion state, a restored solver continues bit-identically.
+//! Reading validates what the constructors validate.
 
 #![no_std]
 #![forbid(unsafe_code)]

@@ -87,6 +87,7 @@ impl<'a, S: Scalar> MinresWorkspace<'a, S> {
 
 /// Where a solve stands between two calls of [`Minres::advance`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 enum Phase {
     /// Nothing has been computed.
     Fresh,
@@ -99,6 +100,7 @@ enum Phase {
 /// The scalar recurrences of the Lanczos process and the Givens rotations that turn it
 /// into a least-squares solve (Paige and Saunders, 1975).
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 struct Recurrence<S> {
     /// The current Lanczos coefficient `beta_k`.
     beta: S,
@@ -153,6 +155,14 @@ struct Recurrence<S> {
 /// # Ok::<(), femto_solve::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::MinresParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct Minres<S> {
     /// When to stop.
     criteria: Criteria<S>,
@@ -559,3 +569,6 @@ where
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;
