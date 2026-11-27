@@ -404,6 +404,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevy-bridge"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bridge-session",
+ "temper-bevy",
+ "temper-live",
+]
+
+[[package]]
 name = "bevy_a11y"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1952,6 +1962,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bridge-session"
+version = "0.1.0"
+dependencies = [
+ "temper-core",
+ "temper-live",
+ "truss-bridge",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2487,6 +2506,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "femto"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-solve",
+]
+
+[[package]]
+name = "femto-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "temper-core",
+]
+
+[[package]]
+name = "femto-dynamics"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-solve",
+ "temper-core",
+]
+
+[[package]]
+name = "femto-solve"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "temper-core",
 ]
 
 [[package]]
@@ -4892,6 +4945,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "truss-bridge"
+version = "0.1.0"
+dependencies = [
+ "femto",
+ "rand_core",
+ "temper-san",
+]
+
+[[package]]
 name = "typeid"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5085,6 +5147,15 @@ name = "web-atlas"
 version = "0.1.0"
 dependencies = [
  "atlas-session",
+ "temper-live",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "web-bridge"
+version = "0.1.0"
+dependencies = [
+ "bridge-session",
  "temper-live",
  "wasm-bindgen",
 ]

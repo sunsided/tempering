@@ -2,7 +2,15 @@
 # default build, its lock file, or the no_std cross builds of the main workspace.
 [workspace]
 resolver = "3"
-members = ["atlas-session", "temper-bevy", "bevy-atlas", "web-atlas"]
+members = [
+    "atlas-session",
+    "bridge-session",
+    "temper-bevy",
+    "bevy-atlas",
+    "bevy-bridge",
+    "web-atlas",
+    "web-bridge",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,6 +25,8 @@ temper-core = { path = "../crates/temper-core" }
 temper-san = { path = "../crates/temper-san" }
 temper-live = { path = "../crates/temper-live" }
 rectangle-packing = { path = "../examples/rectangle_packing" }
+truss-bridge = { path = "../examples/truss_bridge" }
+bridge-session = { path = "bridge-session" }
 atlas-session = { path = "atlas-session" }
 temper-bevy = { path = "temper-bevy" }
 # Must match the wasm-bindgen CLI exactly; bump both together.
