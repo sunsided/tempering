@@ -1,0 +1,37 @@
+[package]
+name = "fem-validation"
+description = "Validation suite and examples for the temper finite element crates: patch tests, a manufactured heat problem and a cantilever."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Builds the `heat_tri` and `cantilever` binaries, which print to the terminal.
+std = []
+
+[dependencies]
+temper-core.workspace = true
+temper-fem-core.workspace = true
+temper-fem-solve.workspace = true
+libm.workspace = true
+
+[[bin]]
+name = "heat_tri"
+path = "src/bin/heat_tri.rs"
+required-features = ["std"]
+
+[[bin]]
+name = "cantilever"
+path = "src/bin/cantilever.rs"
+required-features = ["std"]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
