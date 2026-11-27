@@ -27,6 +27,15 @@
 //!   [`advance`](Annealer::advance) for as many proposals as a [`Budget`] allows.
 //! - [`EnergyOnly`] and [`Checkpoint`]: remember the best energy only, or also copy the best
 //!   state into caller-provided storage through [`Snapshot`].
+//! - [`Lexicographic`]: several objectives in strict order of priority, for hard and soft
+//!   constraints without penalty weights. An array of schedules cools each level.
+//! - [`Acceptance`]: the rule that decides a proposal. [`Metropolis`] is simulated annealing;
+//!   [`Threshold`] turns the same machine into threshold accepting and [`Descent`] into hill
+//!   climbing, see [`Annealer::threshold_accepting`] and [`Annealer::hill_climbing`].
+//! - [`LamSwartz`]: adaptive cooling that steers the temperature by the observed acceptance
+//!   rate, so the temperature range does not have to be tuned by hand.
+//! - [`Observer`]: a callback or a [`Recorder`] over a caller-provided slice that sees every
+//!   decided proposal of [`Annealer::advance_with`].
 //!
 //! The crate is `#![no_std]`, never allocates and contains no `unsafe` code.
 //!
@@ -39,6 +48,23 @@
 //! floating-point unit links no software floating point. Asymmetric proposals report their
 //! probabilities as [`FixedLogProbability`] and are corrected by
 //! [`accept_integer_hastings`], again without floating point.
+//!
+//! # Runtime checks
+//!
+//! Inputs that would silently corrupt a run are reported as an [`Error`] instead. The checks
+//! are a few comparisons per proposal and are always on:
+//!
+//! | Condition | Error | Detected |
+//! |---|---|---|
+//! | Initial or resynced energy is NaN | [`Error::NonFiniteEnergy`] | when the annealer is created, on [`Annealer::resync`] |
+//! | Energy change of a move is NaN | [`Error::NonFiniteEnergy`] | before the decision; the trial is rolled back |
+//! | Temperature is NaN, negative or infinite | [`Error::InvalidTemperature`] | before a proposal is drawn |
+//! | Proposal log-probability is NaN or `+∞`, or the forward one is `-∞` | [`Error::InvalidProbability`] | before the decision; the trial is rolled back |
+//! | Schedule parameter outside its range | [`Error::InvalidParameter`] | when the schedule is created |
+//!
+//! After an error the problem is in the state it had before the failing proposal, and the
+//! step counter has not advanced. An energy change of `+∞` is not an error: it marks a
+//! forbidden state and is never accepted.
 //!
 //! # Determinism
 //!
@@ -154,6 +180,7 @@
 #![forbid(unsafe_code)]
 
 mod accept;
+mod acceptance;
 mod annealer;
 mod best;
 pub mod contract;
@@ -161,7 +188,9 @@ mod energy;
 mod evaluation;
 mod fixed;
 mod integer;
+mod lexicographic;
 mod log_probability;
+mod observer;
 mod problem;
 mod proposal;
 mod real;
@@ -171,19 +200,24 @@ mod stats;
 mod transactional;
 
 pub use accept::{decide, log_acceptance};
-pub use annealer::{AnnealState, Annealer, StepReport};
+pub use acceptance::{Acceptance, Descent, Metropolis, StrictDescent, Threshold};
+pub use annealer::{AnnealState, Annealer, HillClimber, StepReport, ThresholdAccepting};
 pub use best::{BestTracker, Checkpoint, EnergyOnly};
 pub use energy::{Energy, LogProbability};
 pub use evaluation::Evaluation;
 pub use fixed::FixedTemperature;
 pub use integer::{accept_integer, accept_integer_hastings};
+pub use lexicographic::Lexicographic;
 pub use log_probability::FixedLogProbability;
+pub use observer::{Observer, Recorder, Unobserved};
 pub use problem::{ReversibleProblem, Snapshot};
 pub use proposal::{
     HastingsProposal, LogProbabilityOf, Proposal, Proposed, Symmetric, TemperatureOf,
 };
 pub use real::Real;
-pub use schedule::{FixedGeometric, FromFn, Geometric, Logarithmic, Schedule};
+pub use schedule::{
+    Constant, Decision, FixedGeometric, FromFn, Geometric, LamSwartz, Logarithmic, Schedule,
+};
 pub use stats::Stats;
 pub use temper_core::{Budget, Cost, Error, Progress, StopReason};
 pub use transactional::TransactionalProblem;

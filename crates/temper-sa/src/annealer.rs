@@ -8,8 +8,9 @@ use temper_core::{Budget, Cost, Error, Progress, StopReason};
 
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{
-    BestTracker, Checkpoint, Energy, EnergyOnly, Evaluation, HastingsProposal, Proposed, Schedule,
-    Snapshot, Stats, TransactionalProblem,
+    Acceptance, BestTracker, Checkpoint, Constant, Decision, Descent, Energy, EnergyOnly,
+    Evaluation, HastingsProposal, Metropolis, Observer, Proposed, Schedule, Snapshot, Stats,
+    Threshold, TransactionalProblem, Unobserved,
 };
 
 /// The pending-proposal type of an annealer for problem `P`.
@@ -36,6 +37,18 @@ pub struct AnnealState<E> {
     pub stats: Stats,
 }
 
+impl<E> AnnealState<E> {
+    /// Returns the number of proposals decided since the best energy was last improved.
+    ///
+    /// A hill climber that has not improved for many times the size of its neighborhood has
+    /// very likely reached a local minimum; an annealer in the same situation late in a run
+    /// has frozen.
+    #[must_use]
+    pub const fn steps_since_best(&self) -> u64 {
+        self.step.saturating_sub(self.best_step)
+    }
+}
+
 /// What a single proposal did.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StepReport<E: Energy> {
@@ -47,6 +60,8 @@ pub struct StepReport<E: Energy> {
     pub delta: E,
     /// Whether the move was accepted and applied.
     pub accepted: bool,
+    /// Whether the move produced a new best energy. Implies [`accepted`](Self::accepted).
+    pub new_best: bool,
     /// Energy of the state after this step.
     pub energy: E,
     /// Work units the evaluation of this proposal reported, at least one.
@@ -76,8 +91,8 @@ struct PeriodicResync {
 /// 3. [`begin`](TransactionalProblem::begin) a trial of the move, which reports the energy
 ///    change and the work it took. A [`ReversibleProblem`](crate::ReversibleProblem)
 ///    evaluates on the untouched state here; an apply-first problem makes the move,
-/// 4. decide by the acceptance rule of the energy type (random numbers: at most one sample,
-///    see [`Energy::accept`]),
+/// 4. decide by the acceptance rule `A`; for the default [`Metropolis`] rule that is the
+///    rule of the energy type (random numbers: at most one sample, see [`Energy::accept`]),
 /// 5. [`commit`](TransactionalProblem::commit) the trial if the move was accepted and update
 ///    the best-state tracker on a new best, otherwise
 ///    [`rollback`](TransactionalProblem::rollback).
@@ -89,15 +104,26 @@ struct PeriodicResync {
 /// - `S`: the cooling [`Schedule`].
 /// - `B`: the [`BestTracker`]; [`EnergyOnly`] unless created with
 ///   [`with_checkpoint`](Self::with_checkpoint).
+/// - `A`: the [`Acceptance`] rule; [`Metropolis`] unless replaced with
+///   [`with_acceptance`](Self::with_acceptance).
+///
+/// # Other local-search methods
+///
+/// The acceptance rule is what distinguishes simulated annealing from its relatives, so the
+/// same machine runs them: [`threshold_accepting`](Self::threshold_accepting) and
+/// [`hill_climbing`](Self::hill_climbing) create an annealer with the matching rule, and
+/// the aliases [`ThresholdAccepting`] and [`HillClimber`] name the resulting types.
 ///
 /// # External changes to the problem
 ///
 /// The annealer assumes that nobody else changes the problem between calls. If the caller
 /// does change it (a player moved a room, a sensor value arrived), call
 /// [`resync`](Self::resync) before continuing.
-pub struct Annealer<P: TransactionalProblem, S, B = EnergyOnly> {
+pub struct Annealer<P: TransactionalProblem, S, B = EnergyOnly, A = Metropolis> {
     /// The cooling schedule.
     schedule: S,
+    /// The rule that decides whether a proposed move is kept.
+    acceptance: A,
     /// What to keep when a new best state is reached.
     best: B,
     /// Counters and energies.
@@ -148,7 +174,13 @@ where
     pub fn with_checkpoint(schedule: S, problem: &P, storage: T) -> Result<Self, Error> {
         Self::with_tracker(schedule, problem, Checkpoint::new(storage))
     }
+}
 
+impl<P, S, T, A> Annealer<P, S, Checkpoint<T>, A>
+where
+    P: TransactionalProblem + Snapshot,
+    T: BorrowMut<P::Snapshot>,
+{
     /// Returns the saved best state.
     #[must_use]
     pub fn best_snapshot(&self) -> &P::Snapshot {
@@ -166,6 +198,52 @@ where
         self.pending = None;
     }
 }
+
+impl<P, S> Annealer<P, S, EnergyOnly, Threshold>
+where
+    P: TransactionalProblem,
+    S: Schedule<TemperatureOf<P>>,
+{
+    /// Creates a threshold-accepting run: a move is kept if it worsens the energy by no more
+    /// than the current value of `schedule`.
+    ///
+    /// Shorthand for [`new`](Annealer::new) followed by
+    /// [`with_acceptance(Threshold)`](Annealer::with_acceptance). The schedule is read as a
+    /// threshold in energy units; every schedule of this crate can serve as one.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::NonFiniteEnergy`] if the initial energy is NaN.
+    pub fn threshold_accepting(schedule: S, problem: &P) -> Result<Self, Error> {
+        Ok(Annealer::new(schedule, problem)?.with_acceptance(Threshold))
+    }
+}
+
+impl<P> Annealer<P, Constant<TemperatureOf<P>>, EnergyOnly, Descent>
+where
+    P: TransactionalProblem,
+{
+    /// Creates a hill climber: a move is kept if it does not worsen the energy.
+    ///
+    /// Shorthand for an annealer with a constant schedule of zero and the [`Descent`] rule.
+    /// For the strict variant that refuses sideways moves, call
+    /// [`with_acceptance(StrictDescent)`](Annealer::with_acceptance) on the result.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::NonFiniteEnergy`] if the initial energy is NaN.
+    pub fn hill_climbing(problem: &P) -> Result<Self, Error> {
+        let frozen = Constant(P::Energy::FROZEN);
+
+        Ok(Annealer::new(frozen, problem)?.with_acceptance(Descent))
+    }
+}
+
+/// A threshold-accepting run, see [`Annealer::threshold_accepting`].
+pub type ThresholdAccepting<P, S, B = EnergyOnly> = Annealer<P, S, B, Threshold>;
+
+/// A hill-climbing run, see [`Annealer::hill_climbing`].
+pub type HillClimber<P, B = EnergyOnly> = Annealer<P, Constant<TemperatureOf<P>>, B, Descent>;
 
 impl<P, S, B> Annealer<P, S, B>
 where
@@ -187,6 +265,7 @@ where
 
         Ok(Self {
             schedule,
+            acceptance: Metropolis,
             best,
             state: AnnealState {
                 step: 0,
@@ -199,6 +278,48 @@ where
             step_limit: None,
             periodic_resync: None,
         })
+    }
+}
+
+impl<P, S, B, A> Annealer<P, S, B, A>
+where
+    P: TransactionalProblem,
+    S: Schedule<TemperatureOf<P>>,
+    B: BestTracker<P>,
+    A: Acceptance<P::Energy>,
+{
+    /// Replaces the acceptance rule and keeps everything else, including progress so far.
+    ///
+    /// This is how a run switches method: [`Threshold`] for threshold accepting, [`Descent`]
+    /// or [`StrictDescent`](crate::StrictDescent) for hill climbing, or a rule of the
+    /// caller's own. Switching mid-run is allowed, for example to finish an annealing run
+    /// with a strict descent. A pending proposal is kept and decided by the new rule.
+    #[must_use]
+    pub fn with_acceptance<A2: Acceptance<P::Energy>>(
+        self,
+        acceptance: A2,
+    ) -> Annealer<P, S, B, A2> {
+        Annealer {
+            schedule: self.schedule,
+            acceptance,
+            best: self.best,
+            state: self.state,
+            pending: self.pending,
+            step_limit: self.step_limit,
+            periodic_resync: self.periodic_resync,
+        }
+    }
+
+    /// Returns the acceptance rule.
+    #[must_use]
+    pub const fn acceptance(&self) -> &A {
+        &self.acceptance
+    }
+
+    /// Returns the schedule, for example to read the state of an adaptive one.
+    #[must_use]
+    pub const fn schedule(&self) -> &S {
+        &self.schedule
     }
 
     /// Ends the run after `limit` proposals in total.
@@ -291,7 +412,7 @@ where
     ///
     /// # Errors
     ///
-    /// Reports what [`Energy::accept`] reports. In
+    /// Reports what the acceptance rule reports, see [`Acceptance::accept`]. In
     /// each of these cases the problem is left as it was, an open trial is rolled back, and
     /// the step counter does not advance:
     ///
@@ -318,11 +439,9 @@ where
         let proposed = self.take_or_propose(problem, proposal, temperature, rng);
         let (trial, evaluation) = problem.begin(&proposed.mv);
 
-        let mut report = self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
-        self.resync_if_due(problem)?;
-        report.energy = self.state.energy;
+        let report = self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
 
-        Ok(report)
+        self.resynced(report, problem)
     }
 
     /// Processes proposals until the budget or the step limit stops the run.
@@ -366,6 +485,35 @@ where
         Q: HastingsProposal<P>,
         R: Rng + ?Sized,
     {
+        self.advance_with(problem, proposal, rng, budget, &mut Unobserved)
+    }
+
+    /// Like [`advance`](Self::advance), and hands the report of every decided proposal to
+    /// `observer`.
+    ///
+    /// The observer receives the same [`StepReport`] that [`step`](Self::step) would return,
+    /// once per proposal and in order. Pass a closure, a [`Recorder`](crate::Recorder) over
+    /// a caller-provided slice, or any other [`Observer`]. Observing does not change the
+    /// run: the path, the budget accounting and the random numbers consumed are those of
+    /// `advance`.
+    ///
+    /// # Errors
+    ///
+    /// Same as [`advance`](Self::advance). The observer is not called for a proposal that
+    /// failed to be decided, nor for one whose periodic resync failed.
+    pub fn advance_with<Q, R, O>(
+        &mut self,
+        problem: &mut P,
+        proposal: &mut Q,
+        rng: &mut R,
+        budget: &mut Budget,
+        observer: &mut O,
+    ) -> Result<Progress, Error>
+    where
+        Q: HastingsProposal<P>,
+        R: Rng + ?Sized,
+        O: Observer<P::Energy> + ?Sized,
+    {
         let mut spent = Cost::ZERO;
 
         let stop = loop {
@@ -388,10 +536,10 @@ where
                 break StopReason::BudgetExhausted;
             }
 
-            self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
+            let report = self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
             budget.charge(cost)?;
             spent = spent.saturating_add(cost);
-            self.resync_if_due(problem)?;
+            observer.observe(&self.resynced(report, problem)?);
         };
 
         Ok(Progress::new(spent, stop))
@@ -419,6 +567,18 @@ where
     /// Returns `true` if deciding the next proposal completes an interval of `resync`.
     const fn resync_follows_next(&self, resync: PeriodicResync) -> bool {
         self.state.step.wrapping_add(1) % resync.interval.get() == 0
+    }
+
+    /// Runs the periodic resync if it is due and returns `report` with the energy after it.
+    fn resynced(
+        &mut self,
+        mut report: StepReport<P::Energy>,
+        problem: &P,
+    ) -> Result<StepReport<P::Energy>, Error> {
+        self.resync_if_due(problem)?;
+        report.energy = self.state.energy;
+
+        Ok(report)
     }
 
     /// Re-evaluates the tracked energy if the step just counted completed an interval.
@@ -485,37 +645,48 @@ where
         let delta = evaluation.delta;
         let step = self.state.step;
 
-        let accepted =
-            match P::Energy::accept(delta, temperature, log_q_forward, log_q_reverse, rng) {
-                Ok(accepted) => accepted,
-                Err(error) => {
-                    problem.rollback(trial);
-                    return Err(error);
-                }
-            };
+        let decided = self
+            .acceptance
+            .accept(delta, temperature, log_q_forward, log_q_reverse, rng);
+        let accepted = match decided {
+            Ok(accepted) => accepted,
+            Err(error) => {
+                problem.rollback(trial);
+                return Err(error);
+            }
+        };
 
         self.state.step += 1;
+        self.schedule.observe(Decision {
+            step,
+            accepted,
+            worsening: delta > P::Energy::ZERO,
+        });
 
-        if accepted {
+        let new_best = if accepted {
             problem.commit(&mv, trial, delta);
-            self.count_accepted(problem, delta);
+            self.count_accepted(problem, delta)
         } else {
             problem.rollback(trial);
             self.state.stats.rejected += 1;
-        }
+            false
+        };
 
         Ok(StepReport {
             step,
             temperature,
             delta,
             accepted,
+            new_best,
             energy: self.state.energy,
             work_units: evaluation.work_units.max(1),
         })
     }
 
     /// Updates energy, counters and the best state after a move was committed.
-    fn count_accepted(&mut self, problem: &P, delta: P::Energy) {
+    ///
+    /// Returns `true` if the move produced a new best energy.
+    fn count_accepted(&mut self, problem: &P, delta: P::Energy) -> bool {
         self.state.energy = self.state.energy.add_delta(delta);
         self.state.stats.accepted += 1;
 
@@ -523,9 +694,13 @@ where
             self.state.stats.uphill += 1;
         }
 
-        if self.note_if_best(problem) {
+        let new_best = self.note_if_best(problem);
+
+        if new_best {
             self.state.stats.new_bests += 1;
         }
+
+        new_best
     }
 
     /// Records the current state as the best if its energy is strictly below the best so far.

@@ -36,6 +36,7 @@ impl LogProbability for FixedLogProbability {
 /// | Energy | Temperature | Log-probabilities | Acceptance |
 /// |---|---|---|---|
 /// | `f32`, `f64` | the same type | the same type | [`log_acceptance`] and [`decide`], with `libm` logarithms |
+/// | [`Lexicographic<S, N>`](crate::Lexicographic) | `[S::Temperature; N]` | that of `S` | the rule of `S`, on the first level a move changes |
 /// | `i32`, `i64` | [`FixedTemperature`] | [`FixedLogProbability`] | [`accept_integer_hastings`], integer operations only |
 ///
 /// Pick an integer energy when the objective is integer-valued or fixed point. The run is
@@ -58,6 +59,9 @@ pub trait Energy: Copy + PartialOrd + Sub<Output = Self> {
     /// The energy change of a move that changes nothing.
     const ZERO: Self;
 
+    /// The temperature of zero, at which no move that worsens the energy is accepted.
+    const FROZEN: Self::Temperature;
+
     /// Returns `true` if the value is not a number. Always `false` for integers.
     #[must_use]
     fn is_nan(self) -> bool;
@@ -76,6 +80,16 @@ pub trait Energy: Copy + PartialOrd + Sub<Output = Self> {
     /// Returns [`Error::InvalidTemperature`] for a floating-point temperature that is NaN,
     /// negative or infinite. Every [`FixedTemperature`] is valid.
     fn check_temperature(temperature: Self::Temperature) -> Result<(), Error>;
+
+    /// Returns `true` if this energy change is at most `threshold`.
+    ///
+    /// This is the comparison of [`Threshold`](crate::Threshold) accepting, where the
+    /// schedule value is a bound on the worsening instead of a temperature. The bound is
+    /// inclusive. NaN is not within any threshold. For integer energies the comparison is
+    /// exact in fixed point, so a threshold of 3.99 admits a worsening of three and not of
+    /// four.
+    #[must_use]
+    fn within_threshold(self, threshold: Self::Temperature) -> bool;
 
     /// Decides whether a move with energy change `delta` is accepted at `temperature`.
     ///
@@ -104,9 +118,14 @@ macro_rules! impl_float_energy {
             type LogProbability = Self;
 
             const ZERO: Self = 0.0;
+            const FROZEN: Self = 0.0;
 
             fn is_nan(self) -> bool {
                 self.is_nan()
+            }
+
+            fn within_threshold(self, threshold: Self) -> bool {
+                self <= threshold
             }
 
             fn add_delta(self, delta: Self) -> Self {
@@ -144,9 +163,19 @@ macro_rules! impl_integer_energy {
             type LogProbability = FixedLogProbability;
 
             const ZERO: Self = 0;
+            const FROZEN: FixedTemperature = FixedTemperature::ZERO;
 
             fn is_nan(self) -> bool {
                 false
+            }
+
+            fn within_threshold(self, threshold: FixedTemperature) -> bool {
+                match u64::try_from(self) {
+                    Ok(worsening) => {
+                        worsening <= threshold.to_bits() >> FixedTemperature::FRACTION_BITS
+                    }
+                    Err(_) => true,
+                }
             }
 
             fn add_delta(self, delta: Self) -> Self {

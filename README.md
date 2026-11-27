@@ -25,6 +25,13 @@ scratch. Here the caller owns one state and the problem describes small reversib
   budgets. All randomness comes from the `rand_core` generator the caller passes in.
 - **Correct for asymmetric proposals.** Acceptance uses the Metropolis-Hastings ratio: in
   the log domain for floating-point energies, and in fixed point for integer energies.
+- **Hard constraints without weights.** `Lexicographic<S, N>` energies compare level by
+  level and are decided by the first level a move changes, each level at its own temperature.
+- **More than annealing.** The acceptance rule is pluggable: threshold accepting and hill
+  climbing run on the same state machine, with the same budgets and reproducibility. An
+  adaptive schedule (Lam-Swartz) tunes the temperature from the observed acceptance rate.
+- **Observable without allocation.** A callback or a recorder over a caller-provided slice
+  sees every decided proposal.
 - **Portable generators included.** `temper_sa::rng` ships xoshiro256++, xoshiro128++ and
   SplitMix64 with documented output streams, so a seed means the same run everywhere.
 - **Small.** `#![no_std]`, no allocator, no `unsafe`. Dependencies: `rand_core` and `libm`.

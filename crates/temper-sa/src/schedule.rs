@@ -1,15 +1,33 @@
 //! Cooling schedules: the temperature as a function of the step index.
 
+mod adaptive;
 mod fixed_point;
 
+pub use adaptive::LamSwartz;
 pub use fixed_point::FixedGeometric;
 
 use crate::{Error, Real};
 
+/// What a schedule is told about each decided proposal, see [`Schedule::observe`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Decision {
+    /// Index of the decided proposal, counted from zero.
+    pub step: u64,
+    /// Whether the move was accepted.
+    pub accepted: bool,
+    /// Whether the move would have worsened the energy, accepted or not.
+    pub worsening: bool,
+}
+
 /// A cooling schedule.
 ///
-/// A schedule is a pure function of the step index. It holds no position of its own, which
-/// keeps the annealer resumable and lets callers inspect any point of the curve.
+/// Most schedules are a pure function of the step index. They hold no position of their
+/// own, which keeps the annealer resumable and lets callers inspect any point of the curve.
+/// An adaptive schedule such as [`LamSwartz`] additionally listens to the outcome of every
+/// decision through [`observe`](Self::observe).
+///
+/// An array of schedules is a schedule for an array of temperatures, one per level of a
+/// [`Lexicographic`](crate::Lexicographic) energy.
 ///
 /// `T` is the temperature type of the energy being annealed, see
 /// [`Energy::Temperature`](crate::Energy::Temperature): the energy type itself for
@@ -24,6 +42,53 @@ use crate::{Error, Real};
 pub trait Schedule<T> {
     /// Returns the temperature for the proposal with index `step`, counted from zero.
     fn temperature(&self, step: u64) -> T;
+
+    /// Tells the schedule how a proposal was decided.
+    ///
+    /// The annealer calls this once per decided proposal, in order, right after the
+    /// decision. The default does nothing, which is right for every schedule that is a
+    /// function of the step index. An adaptive schedule updates its state here. It must
+    /// depend on the decisions only, never on a clock or on how often
+    /// [`temperature`](Self::temperature) was read, so that a run stays reproducible.
+    fn observe(&mut self, decision: Decision) {
+        let _ = decision;
+    }
+}
+
+/// One schedule per level: the temperatures of a lexicographic energy.
+impl<T, S: Schedule<T>, const N: usize> Schedule<[T; N]> for [S; N] {
+    fn temperature(&self, step: u64) -> [T; N] {
+        core::array::from_fn(|level| self[level].temperature(step))
+    }
+
+    fn observe(&mut self, decision: Decision) {
+        for schedule in self {
+            schedule.observe(decision);
+        }
+    }
+}
+
+/// The same value at every step.
+///
+/// As a temperature this is a Metropolis sampler at a fixed temperature; as a threshold it
+/// is a fixed tolerance. [`Annealer::hill_climbing`](crate::Annealer::hill_climbing) uses it
+/// with a value of zero.
+///
+/// # Examples
+///
+/// ```
+/// use temper_sa::{Constant, Schedule};
+///
+/// assert_eq!(Constant(2.5_f32).temperature(0), 2.5);
+/// assert_eq!(Constant(2.5_f32).temperature(1_000_000), 2.5);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct Constant<T>(pub T);
+
+impl<T: Copy> Schedule<T> for Constant<T> {
+    fn temperature(&self, _step: u64) -> T {
+        self.0
+    }
 }
 
 /// Exponential cooling: `T(k) = initial · ratio^k`.
@@ -282,6 +347,20 @@ mod tests {
         assert!(schedule.temperature(1) < start);
         assert!(schedule.temperature(u64::MAX) > 0.0);
         assert_eq!(Logarithmic::new(-1.0_f64), Err(Error::InvalidParameter));
+    }
+
+    /// An array of schedules produces one temperature per level.
+    #[test]
+    fn array_of_schedules_is_a_schedule_of_arrays() {
+        let levels = [
+            Geometric::new(8.0_f64, 0.5).unwrap(),
+            Geometric::new(1.0_f64, 1.0).unwrap(),
+        ];
+
+        assert_eq!(
+            levels.temperature(2).map(f64::to_bits),
+            [2.0_f64, 1.0].map(f64::to_bits)
+        );
     }
 
     /// A closure wrapped in `FromFn` is called with the step index.
