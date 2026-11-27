@@ -165,7 +165,7 @@ mod tests {
     fn hastings_ratio_shifts_the_exponent() {
         let log_alpha = log_acceptance(4.0_f64, 2.0, -1.0, -0.25).unwrap();
 
-        assert_eq!(log_alpha, -2.0 + (-0.25 - -1.0));
+        assert_eq!(log_alpha.to_bits(), (-2.0_f64 + (-0.25 - -1.0)).to_bits());
     }
 
     /// Zero temperature turns the rule into greedy descent, including the tie.
@@ -188,8 +188,8 @@ mod tests {
         let forbidden = log_acceptance(f32::INFINITY, 1.0, 0.0, 0.0).unwrap();
         let irreversible = log_acceptance(-5.0_f32, 0.0, 0.0, f32::NEG_INFINITY).unwrap();
 
-        assert_eq!(forbidden, f32::NEG_INFINITY);
-        assert_eq!(irreversible, f32::NEG_INFINITY);
+        assert_eq!(forbidden.to_bits(), f32::NEG_INFINITY.to_bits());
+        assert_eq!(irreversible.to_bits(), f32::NEG_INFINITY.to_bits());
         assert!(!decide(forbidden, &mut Fixed::new(u64::MAX)));
     }
 

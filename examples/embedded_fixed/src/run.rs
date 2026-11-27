@@ -1,7 +1,7 @@
 //! The annealing run itself, sliced into ticks the way a firmware main loop would do it.
 
 use temper_sa::{
-    AnnealState, Annealer, Budget, Checkpoint, Error, Geometric, StopReason, Symmetric,
+    AnnealState, Annealer, Budget, Checkpoint, Error, FixedGeometric, StopReason, Symmetric,
 };
 
 use crate::digest::Fnv1a;
@@ -19,15 +19,19 @@ pub const TICK_STEPS: u32 = 32;
 /// Seed of the golden runs.
 pub const SEED: u32 = 0x5EED_CAFE;
 
-/// Temperature at step zero, in energy units: hot enough to accept most balancing moves.
-const INITIAL_TEMPERATURE: f32 = 150.0;
-
-/// Cooling factor per step. The temperature is about 4 after 512 steps and 0.1 after 1024.
-const COOLING_RATIO: f32 = 0.993;
+/// The cooling schedule: 150 energy units at step zero, multiplied by 0.993 per step.
+///
+/// That is hot enough to accept most balancing moves at the start, about 4 after 512 steps
+/// and about 0.1 after 1024. The decimal numbers are converted to fixed point by the
+/// compiler; the firmware contains only the two resulting integers.
+pub const SCHEDULE: FixedGeometric = match FixedGeometric::from_f64(150.0, 0.993) {
+    Ok(schedule) => schedule,
+    Err(_) => panic!("the schedule parameters are valid"),
+};
 
 /// The annealer of this example: checkpoints the best timetable into a second buffer.
 type TimetableAnnealer<'a> =
-    Annealer<Timetable<'a>, Geometric<f32>, Checkpoint<&'a mut [u8; TASKS]>>;
+    Annealer<Timetable<'a>, FixedGeometric, Checkpoint<&'a mut [u8; TASKS]>>;
 
 /// What a finished run looks like from the outside.
 ///
@@ -62,9 +66,9 @@ pub struct Outcome {
 /// return, both hold the best timetable found.
 ///
 /// The run starts with every task in slot zero and proceeds in ticks of [`TICK_STEPS`]
-/// proposals. After every tick, the annealer's counters, its tracked `f32` energies as raw
-/// bits and the whole assignment are folded into [`Outcome::digest`], so one diverging
-/// decision anywhere in the run changes the digest.
+/// proposals. After every tick, the annealer's counters, its tracked energies and the whole
+/// assignment are folded into [`Outcome::digest`], so one diverging decision anywhere in the
+/// run changes the digest.
 ///
 /// # Errors
 ///
@@ -79,9 +83,8 @@ pub fn anneal<'a>(
     let mut timetable = Timetable::stacked(state);
     let mut rng = XorShift32::new(seed);
     let mut proposal = Symmetric(UniformReassign);
-    let schedule = Geometric::new(INITIAL_TEMPERATURE, COOLING_RATIO)?;
     let mut annealer: TimetableAnnealer<'a> =
-        Annealer::with_checkpoint(schedule, &timetable, best)?.with_step_limit(steps);
+        Annealer::with_checkpoint(SCHEDULE, &timetable, best)?.with_step_limit(steps);
     let mut digest = Fnv1a::new();
 
     loop {
@@ -106,10 +109,10 @@ pub fn anneal<'a>(
 }
 
 /// Folds what is observable after one tick into the digest.
-fn fold_tick(digest: &mut Fnv1a, state: &AnnealState<f32>, timetable: &Timetable<'_>) {
+fn fold_tick(digest: &mut Fnv1a, state: &AnnealState<i32>, timetable: &Timetable<'_>) {
     digest.write_u64(state.step);
-    digest.write_u32(state.energy.to_bits());
-    digest.write_u32(state.best_energy.to_bits());
+    digest.write(&state.energy.to_le_bytes());
+    digest.write(&state.best_energy.to_le_bytes());
     digest.write_u64(state.best_step);
     digest.write_u64(state.stats.accepted);
     digest.write_u64(state.stats.uphill);
@@ -118,7 +121,7 @@ fn fold_tick(digest: &mut Fnv1a, state: &AnnealState<f32>, timetable: &Timetable
 
 /// Builds the outcome from the annealer's counters and the restored best timetable.
 fn summarize(
-    state: &AnnealState<f32>,
+    state: &AnnealState<i32>,
     best: &Timetable<'_>,
     final_energy: i32,
     digest: Fnv1a,

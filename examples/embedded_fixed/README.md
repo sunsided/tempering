@@ -20,7 +20,7 @@ final energy   3136
 best energy    3136 (after step 416)
 peak load      28
 conflicts      0
-digest         0x967e9276
+digest         0xc4bb032f
 slot 0  load  28  tasks 2 6 8 13 19
 slot 1  load  28  tasks 0 10 14 16 22
 slot 2  load  28  tasks 1 4 11 12 15 18 20
@@ -35,14 +35,15 @@ matches the golden outcome
 | Builds for `thumbv6m-none-eabi` | `cargo build -p embedded-fixed --target thumbv6m-none-eabi` |
 | No allocator in the final ELF | `./check-firmware.sh elf` greps the symbol table |
 | No panic-formatting dependency | same script: no `core::fmt` and no `core::panicking` symbol |
+| No floating point in the final ELF | same script: no soft-float routine and no `libm` function |
 | 512 and 1024 proposals are deterministic | `cargo test -p embedded-fixed` compares against `GOLDEN_512` and `GOLDEN_1024` |
 | The target computes what the host computes | `./check-firmware.sh qemu` runs the firmware on an emulated Cortex-M0; it exits with 0 only if its outcome equals `GOLDEN_1024` |
 | The constant-time delta is right | property tests against the full-energy oracle `Timetable::full_energy` |
 
-The release image is about 7.2 KB of code and 48 bytes of RAM for the two buffers, plus stack.
+The release image is about 5.2 KB of code and 48 bytes of RAM for the two buffers, plus stack.
 
-The golden outcome contains a checksum over the annealer's counters, its `f32` energies as
-raw bits and the whole assignment after every tick of 32 proposals. One different decision
+The golden outcome contains a checksum over the annealer's counters, its `i32` energies and
+the whole assignment after every tick of 32 proposals. One different decision
 anywhere in the run changes it.
 
 ## Layout
@@ -67,15 +68,19 @@ indexing; its bounds checks pulled `core::fmt` into the image through
 `Timetable::resolve`. Debug builds still contain overflow checks and therefore formatting
 code, so the symbol check runs on the release profile.
 
-**Integer energies would matter on this target.** The problem is integer-valued, but the
-kernel accepts only `f32` and `f64` energies. On a Cortex-M0 that costs about 1.9 KB of
-soft-float routines (a quarter of the image) plus `logf`, and per proposal an
+**Integer energies removed floating point from the image.** The first version handed its
+integer energies to the annealer as `f32`, the only kind of energy the kernel accepted. On a
+Cortex-M0 that cost about 1.9 KB of soft-float routines plus `logf`, and per proposal an
 integer-to-float conversion, a software division and, for uphill moves, a software logarithm.
-The results are still bit-identical to the host, as the QEMU run shows, because only
-correctly rounded IEEE 754 operations are left to the platform. An integer or fixed-point
-energy type with a table-based acceptance test would remove floating point from the image and
-make cross-target identity hold by construction.
+The kernel now anneals `i32` and `i64` energies with a fixed-point temperature and an
+acceptance test made of integer multiplications and one table lookup. The image shrank from
+7.2 KB to 5.2 KB, and identity between host and target holds by construction instead of
+through correctly rounded IEEE 754 operations.
 
-**`Snapshot` with borrowed storage is slightly awkward.** With `Snapshot = &'a mut [u8; 24]`
-the trait method receives `&mut &'a mut [u8; 24]`, which needs a clippy `expect`. It works,
-and `Annealer::with_checkpoint` taking the storage by value fits `&'static mut` buffers well.
+The integer run takes the same path as the `f32` run did: every counter of the two golden
+outcomes is unchanged. Only the digests were recorded anew, because the energies are now
+folded into them as integers instead of as `f32` bit patterns.
+
+**`Snapshot` no longer needs a double reference.** The problem names the storage,
+`type Snapshot = [u8; 24]`, and `Annealer::with_checkpoint` accepts the storage or a mutable
+borrow of it, so the `&'static mut` buffer of the firmware is passed as it is.

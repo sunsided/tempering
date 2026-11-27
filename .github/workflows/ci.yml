@@ -109,7 +109,7 @@ jobs:
           persist-credentials: false
       - run: rustup target add thumbv6m-none-eabi
       - run: rustup component add llvm-tools
-      - name: No allocator, formatting or panic code in the ELF
+      - name: No allocator, formatting, panic or floating-point code in the ELF
         run: examples/embedded_fixed/check-firmware.sh elf
       - name: Install QEMU
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends qemu-system-arm

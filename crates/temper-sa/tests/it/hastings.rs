@@ -6,7 +6,9 @@
 
 use rand_core::Rng;
 use temper_core::Error;
-use temper_sa::{Annealer, FromFn, HastingsProposal, Proposal, Proposed, ReversibleProblem};
+use temper_sa::{
+    Annealer, Evaluation, FromFn, HastingsProposal, Proposal, Proposed, ReversibleProblem,
+};
 use temper_sa::{Real, Symmetric};
 
 use crate::rng::SplitMix64;
@@ -36,11 +38,11 @@ impl ReversibleProblem for Levels {
         ENERGY[self.level]
     }
 
-    fn delta_energy(&self, target: &usize) -> f64 {
-        ENERGY[*target] - ENERGY[self.level]
+    fn evaluate(&self, target: &usize) -> Evaluation<f64> {
+        Evaluation::new(ENERGY[*target] - ENERGY[self.level])
     }
 
-    fn apply(&mut self, target: &usize) -> usize {
+    fn apply(&mut self, target: &usize, _delta: f64) -> usize {
         core::mem::replace(&mut self.level, *target)
     }
 

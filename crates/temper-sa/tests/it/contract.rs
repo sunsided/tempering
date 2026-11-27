@@ -19,9 +19,9 @@ proptest! {
     #[test]
     fn delta_equals_full_energy_difference(mut problem in slottings(), mv in reassigns()) {
         let before = problem.energy();
-        let predicted = problem.delta_energy(&mv);
+        let predicted = problem.evaluate(&mv).delta;
 
-        let _undo = problem.apply(&mv);
+        let _undo = problem.apply(&mv, predicted);
         let after = problem.energy();
 
         prop_assert_eq!((after - before).to_bits(), predicted.to_bits());
@@ -43,7 +43,7 @@ proptest! {
         moves in proptest::collection::vec(reassigns(), 0..64),
     ) {
         for mv in &moves {
-            let _undo = problem.apply(mv);
+            let _undo = problem.apply(mv, problem.delta(*mv));
         }
 
         prop_assert_eq!(problem.cached_energy().to_bits(), problem.energy().to_bits());
@@ -59,7 +59,7 @@ proptest! {
         let mut undos = Vec::with_capacity(moves.len());
 
         for mv in &moves {
-            undos.push(problem.apply(mv));
+            undos.push(problem.apply(mv, problem.delta(*mv)));
         }
 
         while let Some(undo) = undos.pop() {

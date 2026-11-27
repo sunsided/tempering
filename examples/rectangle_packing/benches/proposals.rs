@@ -8,9 +8,10 @@
 //!    energy from scratch, keep the clone if accepted. What a "return a new candidate
 //!    state" API forces.
 //! 2. **in place, full evaluation**: change the layout in place, recompute its energy from
-//!    scratch, undo if rejected.
+//!    scratch, undo if rejected. Driven by the [`Annealer`] through
+//!    [`TransactionalProblem`], see [`ApplyFirst`].
 //! 3. **in place, delta evaluation**: the [`Annealer`] with
-//!    [`delta_energy`](ReversibleProblem::delta_energy).
+//!    [`evaluate`](ReversibleProblem::evaluate).
 //!
 //! All three use the same seed, kernel, schedule and acceptance rule. Because the energies
 //! are exact integers they take the *same* path and must end with the same energy, which the
@@ -26,11 +27,12 @@
 use std::alloc::System;
 use std::time::Instant;
 
-use rectangle_packing::{Atlas, FULL_EVALUATION_TERMS, Mover, SplitMix64, cooling};
+use rand_core::Rng;
+use rectangle_packing::{Atlas, FULL_EVALUATION_TERMS, Move, Mover, SplitMix64, Undo, cooling};
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
 use temper_sa::{
-    Annealer, Budget, Geometric, Proposal, ReversibleProblem, Schedule, Symmetric, decide,
-    log_acceptance,
+    Annealer, Budget, Evaluation, Geometric, Proposal, ReversibleProblem, Schedule, Symmetric,
+    TransactionalProblem, decide, log_acceptance,
 };
 
 /// The process allocator, counting the bytes each strategy requests.
@@ -119,7 +121,7 @@ fn measure(
         name,
         proposals: steps,
         accepted: tally.accepted,
-        energy: atlas.energy(),
+        energy: ReversibleProblem::energy(&atlas),
         terms: tally.terms,
         seconds,
         bytes,
@@ -127,17 +129,22 @@ fn measure(
 }
 
 /// Strategy 1: every proposal clones the layout and evaluates the clone from scratch.
+///
+/// Written by hand on top of [`log_acceptance`] and [`decide`], because copying the state
+/// is exactly what the annealer is built to avoid.
 fn full_copy(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally {
     let schedule = cooling(steps).expect("a positive step count");
-    let mut energy = atlas.energy();
+    let mut energy = ReversibleProblem::energy(atlas);
     let mut accepted = 0;
 
     for step in 0..steps {
         let mv = Mover.propose(atlas, rng);
 
+        // The atlas keeps no running total and ignores the delta argument, so the copy can be
+        // changed without evaluating the move first, which is the point of this strategy.
         let mut candidate = atlas.clone();
-        let _undo = candidate.apply(&mv);
-        let delta = candidate.energy() - energy;
+        let _undo = candidate.apply(&mv, 0.0);
+        let delta = ReversibleProblem::energy(&candidate) - energy;
 
         if accepts(&schedule, step, delta, rng) {
             *atlas = candidate;
@@ -152,37 +159,72 @@ fn full_copy(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally {
     }
 }
 
+/// The layout as a problem that must make a move before it can score it.
+///
+/// `begin` applies the move and recomputes the whole energy; the delta is the difference to
+/// the running total, which `commit` then updates from the delta the annealer hands back.
+struct ApplyFirst<'a> {
+    /// The layout being annealed.
+    atlas: &'a mut Atlas,
+    /// Energy of the layout as of the last committed move.
+    energy: f64,
+}
+
+impl TransactionalProblem for ApplyFirst<'_> {
+    type Move = Move;
+    type Trial = Undo;
+    type Energy = f64;
+
+    fn energy(&self) -> f64 {
+        ReversibleProblem::energy(self.atlas)
+    }
+
+    fn begin(&mut self, mv: &Move) -> (Undo, Evaluation<f64>) {
+        // The delta is not known yet; the atlas ignores the argument.
+        let undo = self.atlas.apply(mv, 0.0);
+        let delta = ReversibleProblem::energy(self.atlas) - self.energy;
+
+        (undo, Evaluation::with_work(delta, FULL_EVALUATION_TERMS))
+    }
+
+    fn commit(&mut self, _mv: &Move, _trial: Undo, delta: f64) {
+        // `begin` already made the move, so the undo data is simply dropped.
+        self.energy += delta;
+    }
+
+    fn rollback(&mut self, trial: Undo) {
+        self.atlas.undo(trial);
+    }
+}
+
+impl Proposal<ApplyFirst<'_>> for Mover {
+    fn propose<R: Rng + ?Sized>(&mut self, problem: &ApplyFirst<'_>, rng: &mut R) -> Move {
+        Proposal::<Atlas>::propose(self, problem.atlas, rng)
+    }
+}
+
 /// Strategy 2: every proposal is applied in place, evaluated from scratch and undone if
-/// rejected.
+/// rejected, driven by the annealer.
 fn in_place_full(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally {
-    let schedule = cooling(steps).expect("a positive step count");
-    let mut energy = atlas.energy();
-    let mut accepted = 0;
+    let energy = ReversibleProblem::energy(atlas);
+    let mut problem = ApplyFirst { atlas, energy };
 
-    for step in 0..steps {
-        let mv = Mover.propose(atlas, rng);
-
-        let undo = atlas.apply(&mv);
-        let delta = atlas.energy() - energy;
-
-        if accepts(&schedule, step, delta, rng) {
-            energy += delta;
-            accepted += 1;
-        } else {
-            atlas.undo(undo);
-        }
-    }
-
-    Tally {
-        accepted,
-        terms: steps * FULL_EVALUATION_TERMS,
-    }
+    anneal(&mut problem, rng, steps)
 }
 
 /// Strategy 3: the annealer, which asks for the delta and applies accepted moves only.
 fn in_place_delta(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally {
+    anneal(atlas, rng, steps)
+}
+
+/// Runs the annealer over `problem` for `steps` proposals and adds up the reported work.
+fn anneal<P>(problem: &mut P, rng: &mut SplitMix64, steps: u64) -> Tally
+where
+    P: TransactionalProblem<Energy = f64>,
+    Mover: Proposal<P>,
+{
     let schedule = cooling(steps).expect("a positive step count");
-    let mut annealer = Annealer::new(schedule, atlas)
+    let mut annealer = Annealer::new(schedule, problem)
         .expect("a finite initial energy")
         .with_step_limit(steps);
     let mut proposal = Symmetric(Mover);
@@ -191,7 +233,7 @@ fn in_place_delta(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally 
     while !annealer.is_complete() {
         let mut budget = Budget::Steps(u32::MAX);
         let progress = annealer
-            .advance(atlas, &mut proposal, rng, &mut budget)
+            .advance(problem, &mut proposal, rng, &mut budget)
             .expect("finite energies and temperatures");
         terms += progress.spent.work_units;
     }

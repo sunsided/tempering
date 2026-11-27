@@ -20,7 +20,7 @@ proptest! {
         let before = atlas.terms();
         let delta = atlas.delta_terms(&mv);
 
-        let _undo = atlas.apply(&mv);
+        let _undo = atlas.apply(&mv, atlas.evaluate(&mv).delta);
         let after = atlas.terms();
 
         prop_assert_eq!(before.overlap.checked_add_signed(delta.overlap), Some(after.overlap));
@@ -37,13 +37,12 @@ proptest! {
         prop_assert!(undo_restores(&mut atlas, &mv));
     }
 
-    /// Evaluating a delta or pricing a move does not change the layout.
+    /// Evaluating a move does not change the layout.
     #[test]
     fn evaluation_is_pure(atlas in atlases(), mv in moves()) {
         let original = atlas.clone();
 
-        let _delta = atlas.delta_energy(&mv);
-        let _work = atlas.work_units(&mv);
+        let _evaluation = atlas.evaluate(&mv);
 
         prop_assert_eq!(atlas, original);
     }
@@ -58,8 +57,9 @@ proptest! {
         let mut tracked = atlas.energy();
 
         for mv in &moves {
-            tracked += atlas.delta_energy(mv);
-            let _undo = atlas.apply(mv);
+            let delta = atlas.evaluate(mv).delta;
+            tracked += delta;
+            let _undo = atlas.apply(mv, delta);
         }
 
         prop_assert!(atlas.caches_are_consistent());
@@ -73,7 +73,7 @@ proptest! {
         moves in proptest::collection::vec(moves(), 0..32),
     ) {
         let original = atlas.clone();
-        let undos: Vec<_> = moves.iter().map(|mv| atlas.apply(mv)).collect();
+        let undos: Vec<_> = moves.iter().map(|mv| atlas.apply(mv, atlas.evaluate(mv).delta)).collect();
 
         for undo in undos.into_iter().rev() {
             atlas.undo(undo);
@@ -95,7 +95,7 @@ proptest! {
         atlas.snapshot_into(&mut saved);
 
         for mv in &moves {
-            let _undo = atlas.apply(mv);
+            let _undo = atlas.apply(mv, atlas.evaluate(mv).delta);
         }
 
         atlas.restore_from(&saved);
@@ -111,7 +111,7 @@ proptest! {
 
         for mv in kernel_moves(&atlas, &mut rng, 64) {
             prop_assert_eq!(delta_residual(&mut atlas, &mv).to_bits(), 0.0_f64.to_bits());
-            let _undo = atlas.apply(&mv);
+            let _undo = atlas.apply(&mv, atlas.evaluate(&mv).delta);
         }
     }
 }

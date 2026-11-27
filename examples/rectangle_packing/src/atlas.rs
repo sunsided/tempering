@@ -4,7 +4,7 @@ mod delta;
 mod oracle;
 
 use rand_core::Rng;
-use temper_sa::{ReversibleProblem, Snapshot};
+use temper_sa::{Evaluation, ReversibleProblem, Snapshot};
 
 pub use oracle::FULL_EVALUATION_TERMS;
 
@@ -29,7 +29,7 @@ use crate::{ATLAS, Footprint, MAX_SIDE, MIN_SIDE, Move, Placement, RECTS, Size, 
 ///
 /// `128 * overlap + 128 * overflow + bounding_area`, see [`Terms`](crate::Terms).
 /// [`energy`](ReversibleProblem::energy) recomputes it from the placements alone in O(n^2)
-/// and is the oracle; [`delta_energy`](ReversibleProblem::delta_energy) uses the caches and
+/// and is the oracle; [`evaluate`](ReversibleProblem::evaluate) uses the caches and
 /// visits only the neighbors of the rectangles a move changes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Atlas {
@@ -101,10 +101,10 @@ impl Atlas {
 
     /// Returns the change of each energy term that `mv` would cause.
     ///
-    /// This is [`delta_energy`](ReversibleProblem::delta_energy) before weighting.
+    /// This is [`evaluate`](ReversibleProblem::evaluate) before weighting.
     #[must_use]
     pub fn delta_terms(&self, mv: &Move) -> TermsDelta {
-        self.delta_of(&self.changes(mv))
+        self.delta_of(&self.changes(mv)).0
     }
 
     /// Returns `true` if the grid and the edge trackers match a rebuild from the placements.
@@ -202,11 +202,14 @@ impl ReversibleProblem for Atlas {
         self.terms().energy()
     }
 
-    fn delta_energy(&self, mv: &Move) -> f64 {
-        self.delta_terms(mv).energy()
+    /// Returns the weighted energy change with the number of energy terms it visited.
+    fn evaluate(&self, mv: &Move) -> Evaluation<f64> {
+        let (delta, visited) = self.delta_of(&self.changes(mv));
+
+        Evaluation::with_work(delta.energy(), visited)
     }
 
-    fn apply(&mut self, mv: &Move) -> Undo {
+    fn apply(&mut self, mv: &Move, _delta: f64) -> Undo {
         let changes = self.changes(mv);
 
         Undo(self.relocate(&changes))
@@ -214,11 +217,6 @@ impl ReversibleProblem for Atlas {
 
     fn undo(&mut self, undo: Undo) {
         self.relocate(&undo.0);
-    }
-
-    /// Returns the number of energy terms [`delta_energy`](Self::delta_energy) visits.
-    fn work_units(&self, mv: &Move) -> u64 {
-        self.terms_visited_by(&self.changes(mv))
     }
 }
 

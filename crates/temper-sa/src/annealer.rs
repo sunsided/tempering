@@ -1,12 +1,22 @@
 //! The resumable annealing state machine.
 
+use core::borrow::BorrowMut;
+use core::num::NonZeroU64;
+
 use rand_core::Rng;
 use temper_core::{Budget, Cost, Error, Progress, StopReason};
 
+use crate::proposal::LogProbabilityOf;
 use crate::{
-    BestTracker, Checkpoint, EnergyOnly, HastingsProposal, Proposed, Real, ReversibleProblem,
-    Schedule, Snapshot, Stats, decide, log_acceptance,
+    BestTracker, Checkpoint, Energy, EnergyOnly, Evaluation, HastingsProposal, Proposed, Schedule,
+    Snapshot, Stats, TransactionalProblem,
 };
+
+/// The temperature type of the schedule for problem `P`.
+type TemperatureOf<P> = <<P as TransactionalProblem>::Energy as Energy>::Temperature;
+
+/// The pending-proposal type of an annealer for problem `P`.
+type ProposedFor<P> = Proposed<<P as TransactionalProblem>::Move, LogProbabilityOf<P>>;
 
 /// The observable position of an annealing run.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -15,8 +25,10 @@ pub struct AnnealState<E> {
     pub step: u64,
     /// Energy of the current state: the initial energy plus all accepted deltas.
     ///
-    /// For non-integer energies this accumulates rounding error over long runs. Call
-    /// [`Annealer::resync`] to replace it with a fresh evaluation.
+    /// For floating-point energies that are not integer-valued this accumulates rounding
+    /// error over long runs. Call [`Annealer::resync`] to replace it with a fresh evaluation,
+    /// or let the annealer do so periodically with [`Annealer::with_resync_interval`].
+    /// Integer energies do not drift.
     pub energy: E,
     /// Lowest [`energy`](Self::energy) seen so far, including the initial state.
     pub best_energy: E,
@@ -29,25 +41,28 @@ pub struct AnnealState<E> {
 
 /// What a single proposal did.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct StepReport<E> {
+pub struct StepReport<E: Energy> {
     /// Index of the proposal, counted from zero.
     pub step: u64,
     /// Temperature the decision was made at.
-    pub temperature: E,
+    pub temperature: E::Temperature,
     /// Energy change the move would cause, whether or not it was accepted.
     pub delta: E,
     /// Whether the move was accepted and applied.
     pub accepted: bool,
     /// Energy of the state after this step.
     pub energy: E,
+    /// Work units the evaluation of this proposal reported, at least one.
+    pub work_units: u64,
 }
 
-/// A proposal that has been drawn but not yet decided.
-struct Pending<M, E> {
-    /// The move and its proposal log-probabilities.
-    proposed: Proposed<M, E>,
-    /// What deciding this proposal will be charged.
-    cost: Cost,
+/// The opt-in periodic re-evaluation of the tracked energy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct PeriodicResync {
+    /// A resync happens after every step whose count is a multiple of this.
+    interval: NonZeroU64,
+    /// Work units charged for one full energy evaluation.
+    work_units: u64,
 }
 
 /// A simulated-annealing run that can be advanced in arbitrary slices.
@@ -58,16 +73,21 @@ struct Pending<M, E> {
 ///
 /// Each proposal goes through the same sequence:
 ///
-/// 1. draw a move from the proposal (random numbers: whatever the proposal draws),
-/// 2. read the temperature for the current step from the schedule,
-/// 3. ask the problem for the energy change, without touching the state,
-/// 4. decide by the Metropolis-Hastings rule (random numbers: at most one sample, see
-///    [`decide`]),
-/// 5. apply the move if it was accepted, and update the best-state tracker on a new best.
+/// 1. read the temperature for the current step from the schedule,
+/// 2. draw a move from the proposal (random numbers: whatever the proposal draws),
+/// 3. [`begin`](TransactionalProblem::begin) a trial of the move, which reports the energy
+///    change and the work it took. A [`ReversibleProblem`](crate::ReversibleProblem)
+///    evaluates on the untouched state here; an apply-first problem makes the move,
+/// 4. decide by the acceptance rule of the energy type (random numbers: at most one sample,
+///    see [`Energy::accept`]),
+/// 5. [`commit`](TransactionalProblem::commit) the trial if the move was accepted and update
+///    the best-state tracker on a new best, otherwise
+///    [`rollback`](TransactionalProblem::rollback).
 ///
 /// # Type parameters
 ///
-/// - `P`: the problem. Never cloned.
+/// - `P`: the problem, a [`TransactionalProblem`] and therefore also any
+///   [`ReversibleProblem`](crate::ReversibleProblem). Never cloned.
 /// - `S`: the cooling [`Schedule`].
 /// - `B`: the [`BestTracker`]; [`EnergyOnly`] unless created with
 ///   [`with_checkpoint`](Self::with_checkpoint).
@@ -77,7 +97,7 @@ struct Pending<M, E> {
 /// The annealer assumes that nobody else changes the problem between calls. If the caller
 /// does change it (a player moved a room, a sensor value arrived), call
 /// [`resync`](Self::resync) before continuing.
-pub struct Annealer<P: ReversibleProblem, S, B = EnergyOnly> {
+pub struct Annealer<P: TransactionalProblem, S, B = EnergyOnly> {
     /// The cooling schedule.
     schedule: S,
     /// What to keep when a new best state is reached.
@@ -85,19 +105,21 @@ pub struct Annealer<P: ReversibleProblem, S, B = EnergyOnly> {
     /// Counters and energies.
     state: AnnealState<P::Energy>,
     /// A drawn proposal that did not fit into the last budget, kept for the next call.
-    pending: Option<Pending<P::Move, P::Energy>>,
+    pending: Option<ProposedFor<P>>,
     /// Total number of steps after which the run is complete; `None` for no limit.
     step_limit: Option<u64>,
+    /// The periodic resync, if the caller opted in.
+    periodic_resync: Option<PeriodicResync>,
 }
 
 impl<P, S> Annealer<P, S, EnergyOnly>
 where
-    P: ReversibleProblem,
-    S: Schedule<P::Energy>,
+    P: TransactionalProblem,
+    S: Schedule<TemperatureOf<P>>,
 {
     /// Creates an annealer that tracks the best energy but keeps no copy of the best state.
     ///
-    /// Evaluates [`ReversibleProblem::energy`] once.
+    /// Evaluates [`TransactionalProblem::energy`] once.
     ///
     /// # Errors
     ///
@@ -107,29 +129,32 @@ where
     }
 }
 
-impl<P, S> Annealer<P, S, Checkpoint<P::Snapshot>>
+impl<P, S, T> Annealer<P, S, Checkpoint<T>>
 where
-    P: ReversibleProblem + Snapshot,
-    S: Schedule<P::Energy>,
+    P: TransactionalProblem + Snapshot,
+    S: Schedule<TemperatureOf<P>>,
+    T: BorrowMut<P::Snapshot>,
 {
     /// Creates an annealer that copies every new best state into `storage`.
     ///
-    /// `storage` is caller-provided memory for one saved state. Its contents are overwritten
-    /// with the initial state right away, so the snapshot is valid from the start.
+    /// `storage` is caller-provided memory for one saved state: a [`Snapshot::Snapshot`] by
+    /// value, or a mutable borrow of one, such as a `&'static mut` buffer. Its contents are
+    /// overwritten with the initial state right away, so the snapshot is valid from the
+    /// start.
     ///
-    /// Evaluates [`ReversibleProblem::energy`] once.
+    /// Evaluates [`TransactionalProblem::energy`] once.
     ///
     /// # Errors
     ///
     /// Returns [`Error::NonFiniteEnergy`] if the initial energy is NaN.
-    pub fn with_checkpoint(schedule: S, problem: &P, storage: P::Snapshot) -> Result<Self, Error> {
+    pub fn with_checkpoint(schedule: S, problem: &P, storage: T) -> Result<Self, Error> {
         Self::with_tracker(schedule, problem, Checkpoint::new(storage))
     }
 
     /// Returns the saved best state.
     #[must_use]
-    pub const fn best_snapshot(&self) -> &P::Snapshot {
-        self.best.snapshot()
+    pub fn best_snapshot(&self) -> &P::Snapshot {
+        self.best.snapshot().borrow()
     }
 
     /// Puts the problem back into the best state seen so far.
@@ -138,7 +163,7 @@ where
     /// the state being replaced, is discarded. The step counter and the temperature are
     /// unaffected, so the run can continue from the best state.
     pub fn restore_best(&mut self, problem: &mut P) {
-        problem.restore_from(self.best.snapshot());
+        problem.restore_from(self.best.snapshot().borrow());
         self.state.energy = self.state.best_energy;
         self.pending = None;
     }
@@ -146,13 +171,13 @@ where
 
 impl<P, S, B> Annealer<P, S, B>
 where
-    P: ReversibleProblem,
-    S: Schedule<P::Energy>,
+    P: TransactionalProblem,
+    S: Schedule<TemperatureOf<P>>,
     B: BestTracker<P>,
 {
     /// Creates an annealer with a custom best-state tracker.
     ///
-    /// Evaluates [`ReversibleProblem::energy`] once and records the initial state with the
+    /// Evaluates [`TransactionalProblem::energy`] once and records the initial state with the
     /// tracker.
     ///
     /// # Errors
@@ -174,6 +199,7 @@ where
             },
             pending: None,
             step_limit: None,
+            periodic_resync: None,
         })
     }
 
@@ -184,6 +210,28 @@ where
     #[must_use]
     pub fn with_step_limit(mut self, limit: u64) -> Self {
         self.step_limit = Some(limit);
+        self
+    }
+
+    /// Re-evaluates the tracked energy after every `interval` proposals.
+    ///
+    /// This is opt-in and meant for floating-point energies that are not integer-valued,
+    /// where the tracked energy is a long sum of rounded deltas. After every step whose count
+    /// is a multiple of `interval`, the annealer does what [`resync`](Self::resync) does:
+    /// it replaces the tracked energy by a fresh [`TransactionalProblem::energy`]. Without
+    /// this call the annealer never re-evaluates on its own and resyncing stays the caller's
+    /// job.
+    ///
+    /// The full evaluation is real work, so it is charged to the step that triggers it: one
+    /// additional evaluation and `work_units` additional work units. Because the trigger
+    /// depends on the step count only, the run still does not depend on how it is sliced
+    /// into budgets.
+    #[must_use]
+    pub const fn with_resync_interval(mut self, interval: NonZeroU64, work_units: u64) -> Self {
+        self.periodic_resync = Some(PeriodicResync {
+            interval,
+            work_units,
+        });
         self
     }
 
@@ -201,7 +249,7 @@ where
 
     /// Returns the temperature the next proposal will be decided at.
     #[must_use]
-    pub fn temperature(&self) -> P::Energy {
+    pub fn temperature(&self) -> TemperatureOf<P> {
         self.schedule.temperature(self.state.step)
     }
 
@@ -220,10 +268,11 @@ where
 
     /// Re-reads the energy after the problem was changed from outside.
     ///
-    /// Replaces the tracked current energy by a fresh [`ReversibleProblem::energy`], discards
-    /// a pending proposal (it was drawn for the old state), and records the state as the new
-    /// best if its energy is below the best so far. Also useful to shed accumulated rounding
-    /// error on long runs.
+    /// Replaces the tracked current energy by a fresh [`TransactionalProblem::energy`],
+    /// discards a pending proposal (it was drawn for the old state), and records the state as
+    /// the new best if its energy is below the best so far. Also useful to shed accumulated
+    /// rounding error on long runs; [`with_resync_interval`](Self::with_resync_interval)
+    /// automates that.
     ///
     /// # Errors
     ///
@@ -244,14 +293,19 @@ where
     ///
     /// # Errors
     ///
-    /// Reports what [`log_acceptance`] reports. In every case the problem is not modified and
-    /// the step counter does not advance.
+    /// Reports what [`Energy::accept`] reports, which for integer energies is nothing. In
+    /// each of these cases the problem is left as it was, an open trial is rolled back, and
+    /// the step counter does not advance:
     ///
     /// - [`Error::InvalidTemperature`] for a bad schedule value. This is detected before a
     ///   proposal is drawn: no random numbers are consumed and a pending proposal is kept.
     /// - [`Error::NonFiniteEnergy`] for a NaN delta and [`Error::InvalidProbability`] for bad
     ///   proposal log-probabilities. The offending proposal is dropped, so the random numbers
     ///   it consumed are gone and the run is no longer on the path it would have taken.
+    ///
+    /// With [`with_resync_interval`](Self::with_resync_interval), a step that triggers a
+    /// resync can also fail with [`Error::NonFiniteEnergy`] from the full evaluation. The
+    /// step itself is then already decided and counted.
     pub fn step<Q, R>(
         &mut self,
         problem: &mut P,
@@ -263,32 +317,46 @@ where
         R: Rng + ?Sized,
     {
         let temperature = self.checked_temperature()?;
-        let pending = self.take_or_propose(problem, proposal, rng);
+        let proposed = self.take_or_propose(problem, proposal, rng);
+        let (trial, evaluation) = problem.begin(&proposed.mv);
 
-        self.decide_pending(pending, temperature, problem, rng)
+        let mut report = self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
+        self.resync_if_due(problem)?;
+        report.energy = self.state.energy;
+
+        Ok(report)
     }
 
     /// Processes proposals until the budget or the step limit stops the run.
     ///
-    /// Every proposal costs one step, one evaluation and
-    /// [`ReversibleProblem::work_units`] work units (at least one). The cost is charged to
-    /// `budget`, which is decremented in place and never overdrawn: a proposal that does not
-    /// fit is **not** processed. It is kept and becomes the first proposal of the next call,
-    /// so the run takes the same path no matter how it is sliced.
+    /// Every proposal costs one step, one evaluation and the work units its
+    /// [`Evaluation`] reports (at least one). The cost is charged to `budget`, which is
+    /// decremented in place and never overdrawn: a proposal that does not fit is **not**
+    /// decided. It is kept and becomes the first proposal of the next call, so the run takes
+    /// the same path no matter how it is sliced.
     ///
     /// Consequently:
     ///
-    /// - `Budget::Steps(n)` and `Budget::Evaluations(n)` process exactly `n` proposals
-    ///   (fewer only if the step limit is reached) and end at zero.
+    /// - `Budget::Steps(n)` processes exactly `n` proposals (fewer only if the step limit is
+    ///   reached) and ends at zero. So does `Budget::Evaluations(n)` unless a periodic
+    ///   resync adds evaluations.
     /// - `Budget::WorkUnits(n)` may end with a remainder smaller than the cost of the kept
     ///   proposal. A budget that can never cover that cost makes no progress; the returned
     ///   [`Progress::spent`] is then zero.
     ///
+    /// # What a kept proposal costs
+    ///
+    /// The work of a proposal is known only once its trial has begun. Under a work-unit
+    /// budget the last proposal of a call is therefore begun, found too expensive, rolled
+    /// back, and begun again by the next call. That is one extra evaluation per call, and
+    /// for an apply-first problem one extra apply and undo; it is not charged. Step and
+    /// evaluation budgets know their price up front and never begin a trial in vain.
+    ///
     /// # Errors
     ///
     /// Same as [`step`](Self::step). Proposals processed before the failing one stay applied
-    /// and charged; the failing one is neither. No [`Progress`] is returned in that case: read
-    /// what was done from `budget` and [`state`](Self::state).
+    /// and charged; a proposal that failed to be decided is neither. No [`Progress`] is
+    /// returned in that case: read what was done from `budget` and [`state`](Self::state).
     pub fn advance<Q, R>(
         &mut self,
         problem: &mut P,
@@ -307,48 +375,81 @@ where
                 break StopReason::Completed;
             }
 
-            if budget.is_exhausted() {
+            if !budget.can_afford(self.cost_of_next(1)) {
                 break StopReason::BudgetExhausted;
             }
 
             let temperature = self.checked_temperature()?;
-            let pending = self.take_or_propose(problem, proposal, rng);
-            let cost = pending.cost;
+            let proposed = self.take_or_propose(problem, proposal, rng);
+            let (trial, evaluation) = problem.begin(&proposed.mv);
+            let cost = self.cost_of_next(evaluation.work_units);
 
             if !budget.can_afford(cost) {
-                self.pending = Some(pending);
+                problem.rollback(trial);
+                self.pending = Some(proposed);
                 break StopReason::BudgetExhausted;
             }
 
-            self.decide_pending(pending, temperature, problem, rng)?;
+            self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
             budget.charge(cost)?;
             spent = spent.saturating_add(cost);
+            self.resync_if_due(problem)?;
         };
 
         Ok(Progress::new(spent, stop))
     }
 
-    /// Returns the kept proposal, or draws a new one and prices it.
+    /// Returns what the next proposal is charged if its evaluation reports `work_units`.
+    ///
+    /// A proposal costs one step, one evaluation and at least one work unit. If deciding it
+    /// triggers a periodic resync, the full evaluation is added. Called with a work of one,
+    /// this is the least the next proposal can cost.
+    ///
+    /// Whether a resync follows is read off the current step count, so both calls made for
+    /// one proposal agree as long as deciding a proposal advances the count by exactly one.
+    fn cost_of_next(&self, work_units: u64) -> Cost {
+        let proposal = Cost::new(1, 1, work_units.max(1));
+
+        match self.periodic_resync {
+            Some(resync) if self.resync_follows_next(resync) => {
+                proposal.saturating_add(Cost::new(0, 1, resync.work_units))
+            }
+            _ => proposal,
+        }
+    }
+
+    /// Returns `true` if deciding the next proposal completes an interval of `resync`.
+    const fn resync_follows_next(&self, resync: PeriodicResync) -> bool {
+        self.state.step.wrapping_add(1) % resync.interval.get() == 0
+    }
+
+    /// Re-evaluates the tracked energy if the step just counted completed an interval.
+    fn resync_if_due(&mut self, problem: &P) -> Result<(), Error> {
+        let due = self
+            .periodic_resync
+            .is_some_and(|resync| self.state.step % resync.interval == 0);
+
+        if due {
+            self.resync(problem)?;
+        }
+
+        Ok(())
+    }
+
+    /// Returns the kept proposal, or draws a new one.
     fn take_or_propose<Q, R>(
         &mut self,
         problem: &P,
         proposal: &mut Q,
         rng: &mut R,
-    ) -> Pending<P::Move, P::Energy>
+    ) -> ProposedFor<P>
     where
         Q: HastingsProposal<P>,
         R: Rng + ?Sized,
     {
-        if let Some(pending) = self.pending.take() {
-            return pending;
-        }
-
-        let proposed = proposal.propose(problem, rng);
-        let work_units = problem.work_units(&proposed.mv).max(1);
-
-        Pending {
-            proposed,
-            cost: Cost::new(1, 1, work_units),
+        match self.pending.take() {
+            Some(pending) => pending,
+            None => proposal.propose(problem, rng),
         }
     }
 
@@ -356,21 +457,22 @@ where
     ///
     /// Checking before a proposal is drawn means a bad schedule value consumes no random
     /// numbers and leaves a pending proposal in place.
-    fn checked_temperature(&self) -> Result<P::Energy, Error> {
+    fn checked_temperature(&self) -> Result<TemperatureOf<P>, Error> {
         let temperature = self.temperature();
-
-        if !temperature.is_finite() || temperature < P::Energy::ZERO {
-            return Err(Error::InvalidTemperature);
-        }
+        P::Energy::check_temperature(temperature)?;
 
         Ok(temperature)
     }
 
-    /// Evaluates, decides and, if accepted, applies one drawn proposal at `temperature`.
-    fn decide_pending<R: Rng + ?Sized>(
+    /// Decides the open trial of `proposed` at `temperature` and commits or rolls it back.
+    ///
+    /// On an error from the acceptance rule the trial is rolled back and nothing is counted.
+    fn conclude<R: Rng + ?Sized>(
         &mut self,
-        pending: Pending<P::Move, P::Energy>,
-        temperature: P::Energy,
+        proposed: ProposedFor<P>,
+        trial: P::Trial,
+        evaluation: Evaluation<P::Energy>,
+        temperature: TemperatureOf<P>,
         problem: &mut P,
         rng: &mut R,
     ) -> Result<StepReport<P::Energy>, Error> {
@@ -378,18 +480,26 @@ where
             mv,
             log_q_forward,
             log_q_reverse,
-        } = pending.proposed;
-
+        } = proposed;
+        let delta = evaluation.delta;
         let step = self.state.step;
-        let delta = problem.delta_energy(&mv);
-        let log_alpha = log_acceptance(delta, temperature, log_q_forward, log_q_reverse)?;
-        let accepted = decide(log_alpha, rng);
+
+        let accepted =
+            match P::Energy::accept(delta, temperature, log_q_forward, log_q_reverse, rng) {
+                Ok(accepted) => accepted,
+                Err(error) => {
+                    problem.rollback(trial);
+                    return Err(error);
+                }
+            };
 
         self.state.step += 1;
 
         if accepted {
-            self.commit(problem, &mv, delta);
+            problem.commit(&mv, trial, delta);
+            self.count_accepted(problem, delta);
         } else {
+            problem.rollback(trial);
             self.state.stats.rejected += 1;
         }
 
@@ -399,15 +509,13 @@ where
             delta,
             accepted,
             energy: self.state.energy,
+            work_units: evaluation.work_units.max(1),
         })
     }
 
-    /// Applies an accepted move and updates energy, counters and the best state.
-    fn commit(&mut self, problem: &mut P, mv: &P::Move, delta: P::Energy) {
-        // The undo token is not needed: the decision was made before touching the state.
-        let _undo = problem.apply(mv);
-
-        self.state.energy = self.state.energy + delta;
+    /// Updates energy, counters and the best state after a move was committed.
+    fn count_accepted(&mut self, problem: &P, delta: P::Energy) {
+        self.state.energy = self.state.energy.add_delta(delta);
         self.state.stats.accepted += 1;
 
         if delta > P::Energy::ZERO {
@@ -436,7 +544,7 @@ where
 }
 
 /// Reads the total energy of `problem` and refuses NaN.
-fn checked_energy<P: ReversibleProblem + ?Sized>(problem: &P) -> Result<P::Energy, Error> {
+fn checked_energy<P: TransactionalProblem + ?Sized>(problem: &P) -> Result<P::Energy, Error> {
     let energy = problem.energy();
 
     if energy.is_nan() {

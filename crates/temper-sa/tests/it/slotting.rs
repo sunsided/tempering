@@ -2,7 +2,7 @@
 
 use proptest::prelude::{Strategy, any};
 use rand_core::Rng;
-use temper_sa::{Proposal, ReversibleProblem, Snapshot};
+use temper_sa::{Evaluation, Proposal, ReversibleProblem, Snapshot};
 
 /// Number of tasks in the fixture.
 pub const TASKS: usize = 12;
@@ -10,7 +10,7 @@ pub const TASKS: usize = 12;
 /// Number of slots a task can be assigned to.
 pub const SLOTS: usize = 4;
 
-/// Largest work-unit cost of a single move, see [`ReversibleProblem::work_units`].
+/// Largest work-unit cost of a single move, see [`Evaluation::work_units`].
 pub const MAX_WORK: u64 = 3;
 
 /// Tasks with weights, each assigned to one slot; the energy penalizes load peaks.
@@ -90,6 +90,21 @@ impl Slotting {
         sum_of_squares(&self.load)
     }
 
+    /// Returns the energy change of `mv` from the load cache, without applying it.
+    pub fn delta(&self, mv: Reassign) -> f64 {
+        let from = self.slot_of[usize::from(mv.task)];
+
+        if from == mv.to {
+            return 0.0;
+        }
+
+        let weight = f64::from(self.weight_of(mv.task));
+        let source = f64::from(self.load[usize::from(from)]);
+        let target = f64::from(self.load[usize::from(mv.to)]);
+
+        2.0 * weight * (target - source + weight)
+    }
+
     /// Returns the weight of `task` as a wide integer.
     fn weight_of(&self, task: u8) -> u32 {
         u32::from(self.weight[usize::from(task)])
@@ -120,21 +135,11 @@ impl ReversibleProblem for Slotting {
         sum_of_squares(&loads(&self.slot_of, &self.weight))
     }
 
-    fn delta_energy(&self, mv: &Reassign) -> f64 {
-        let from = self.slot_of[usize::from(mv.task)];
-
-        if from == mv.to {
-            return 0.0;
-        }
-
-        let weight = f64::from(self.weight_of(mv.task));
-        let source = f64::from(self.load[usize::from(from)]);
-        let target = f64::from(self.load[usize::from(mv.to)]);
-
-        2.0 * weight * (target - source + weight)
+    fn evaluate(&self, mv: &Reassign) -> Evaluation<f64> {
+        Evaluation::with_work(self.delta(*mv), u64::from(mv.task) % MAX_WORK + 1)
     }
 
-    fn apply(&mut self, mv: &Reassign) -> Restore {
+    fn apply(&mut self, mv: &Reassign, _delta: f64) -> Restore {
         let from = self.slot_of[usize::from(mv.task)];
         self.relocate(mv.task, mv.to);
 
@@ -146,10 +151,6 @@ impl ReversibleProblem for Slotting {
 
     fn undo(&mut self, undo: Restore) {
         self.relocate(undo.task, undo.from);
-    }
-
-    fn work_units(&self, mv: &Reassign) -> u64 {
-        u64::from(mv.task) % MAX_WORK + 1
     }
 }
 

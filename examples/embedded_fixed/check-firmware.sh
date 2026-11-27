@@ -2,7 +2,8 @@
 # Checks the firmware image of the embedded example.
 #
 #   check-firmware.sh elf    Build for thumbv6m-none-eabi and fail if the image contains an
-#                            allocator, formatting code or the panic machinery.
+#                            allocator, formatting code, the panic machinery or software
+#                            floating point.
 #   check-firmware.sh qemu   Run the golden run on an emulated Cortex-M0. The firmware exits
 #                            with status 0 only if it reproduced the recorded outcome.
 #
@@ -38,7 +39,15 @@ check_elf() {
         exit 1
     fi
 
-    echo "ok: no allocator, no core::fmt and no panic machinery in $elf"
+    # Energies are integers: no soft-float routine and no libm function may be linked.
+    floating='__aeabi_[fd]|__aeabi_[a-z]+2[fd]|__[a-z]+[sd]f[23]|compiler_builtins::float|libm::'
+
+    if printf '%s\n' "$symbols" | grep -E "$floating"; then
+        echo "error: the firmware contains floating-point routines (listed above)" >&2
+        exit 1
+    fi
+
+    echo "ok: no allocator, no core::fmt, no panic machinery and no floating point in $elf"
     "$(dirname "$nm")/llvm-size" "$elf"
 }
 
