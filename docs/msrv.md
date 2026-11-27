@@ -22,8 +22,9 @@ once, as `rust-version` in `[workspace.package]` of the root `Cargo.toml`. It is
 ## Integration crates
 
 Crates that integrate a fast-moving dependency (an engine such as Bevy, or an adapter whose
-upstream raises its own MSRV often) may set a higher `rust-version` of their own. They say so
-in their README. Such a crate never raises the MSRV of the core crates
+upstream raises its own MSRV often) may set a higher `rust-version` of their own: a literal
+value in their `[package]` instead of `rust-version.workspace = true`. They say so in their
+README, and the `msrv` job leaves them out with `--exclude`. Such a crate never raises the MSRV of the core crates
 ([ADR 0011](adr/0011-engine-integration-outside-core.md)).
 
 ## Raising the MSRV

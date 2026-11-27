@@ -32,6 +32,7 @@ jobs:
   crates-io:
     name: publish
     needs: verify
+    if: github.repository_owner == 'sunsided' && vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: crates-io
     permissions:
@@ -43,8 +44,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Crate name from the tag
-        run: echo "CRATE=${TAG%-v*}" >> "$GITHUB_ENV"
+      - name: Crate name from the tag, which must be a crate release-plz releases
+        run: |
+          crate="${TAG%-v*}"
+          python3 - "$crate" <<'PY'
+          import sys, tomllib
+          crate = sys.argv[1]
+          with open("release-plz.toml", "rb") as f:
+              packages = tomllib.load(f).get("package", [])
+          if not any(p.get("name") == crate and p.get("release") for p in packages):
+              sys.exit(f"{crate} is not released by release-plz.toml")
+          PY
+          echo "CRATE=$crate" >> "$GITHUB_ENV"
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
       - run: cargo publish --locked -p "$CRATE"
