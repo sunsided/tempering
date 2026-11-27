@@ -6,14 +6,11 @@ use core::num::NonZeroU64;
 use rand_core::Rng;
 use temper_core::{Budget, Cost, Error, Progress, StopReason};
 
-use crate::proposal::LogProbabilityOf;
+use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{
     BestTracker, Checkpoint, Energy, EnergyOnly, Evaluation, HastingsProposal, Proposed, Schedule,
     Snapshot, Stats, TransactionalProblem,
 };
-
-/// The temperature type of the schedule for problem `P`.
-type TemperatureOf<P> = <<P as TransactionalProblem>::Energy as Energy>::Temperature;
 
 /// The pending-proposal type of an annealer for problem `P`.
 type ProposedFor<P> = Proposed<<P as TransactionalProblem>::Move, LogProbabilityOf<P>>;
@@ -74,7 +71,8 @@ struct PeriodicResync {
 /// Each proposal goes through the same sequence:
 ///
 /// 1. read the temperature for the current step from the schedule,
-/// 2. draw a move from the proposal (random numbers: whatever the proposal draws),
+/// 2. draw a move from the proposal, which is told the temperature (random numbers:
+///    whatever the proposal draws),
 /// 3. [`begin`](TransactionalProblem::begin) a trial of the move, which reports the energy
 ///    change and the work it took. A [`ReversibleProblem`](crate::ReversibleProblem)
 ///    evaluates on the untouched state here; an apply-first problem makes the move,
@@ -293,7 +291,7 @@ where
     ///
     /// # Errors
     ///
-    /// Reports what [`Energy::accept`] reports, which for integer energies is nothing. In
+    /// Reports what [`Energy::accept`] reports. In
     /// each of these cases the problem is left as it was, an open trial is rolled back, and
     /// the step counter does not advance:
     ///
@@ -317,7 +315,7 @@ where
         R: Rng + ?Sized,
     {
         let temperature = self.checked_temperature()?;
-        let proposed = self.take_or_propose(problem, proposal, rng);
+        let proposed = self.take_or_propose(problem, proposal, temperature, rng);
         let (trial, evaluation) = problem.begin(&proposed.mv);
 
         let mut report = self.conclude(proposed, trial, evaluation, temperature, problem, rng)?;
@@ -380,7 +378,7 @@ where
             }
 
             let temperature = self.checked_temperature()?;
-            let proposed = self.take_or_propose(problem, proposal, rng);
+            let proposed = self.take_or_propose(problem, proposal, temperature, rng);
             let (trial, evaluation) = problem.begin(&proposed.mv);
             let cost = self.cost_of_next(evaluation.work_units);
 
@@ -436,11 +434,14 @@ where
         Ok(())
     }
 
-    /// Returns the kept proposal, or draws a new one.
+    /// Returns the kept proposal, or draws a new one for `temperature`.
+    ///
+    /// A kept proposal was drawn for the same step and therefore at the same temperature.
     fn take_or_propose<Q, R>(
         &mut self,
         problem: &P,
         proposal: &mut Q,
+        temperature: TemperatureOf<P>,
         rng: &mut R,
     ) -> ProposedFor<P>
     where
@@ -449,7 +450,7 @@ where
     {
         match self.pending.take() {
             Some(pending) => pending,
-            None => proposal.propose(problem, rng),
+            None => proposal.propose_at(problem, temperature, rng),
         }
     }
 
