@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
+femto = { path = "crates/femto", version = "0.1.0" }
 femto-core = { path = "crates/femto-core", version = "0.1.0" }
 femto-solve = { path = "crates/femto-solve", version = "0.1.0" }
 femto-dynamics = { path = "crates/femto-dynamics", version = "0.1.0" }
