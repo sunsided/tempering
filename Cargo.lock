@@ -436,6 +436,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "planning-qubo"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a72f7d4943c2e44711177f563b7d0606fd4381b782b3c3b29d418b76b57811e"
+dependencies = [
+ "libm",
+ "rand_core",
+ "search-core",
+]
+
+[[package]]
 name = "proc-macro-crate"
 version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -593,6 +604,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "search-core"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b29cf3fa9fe6dc818204a0747399f530b5f449db4682f754c910093319fea705"
+
+[[package]]
 name = "semihosting"
 version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -678,6 +695,9 @@ dependencies = [
 [[package]]
 name = "temper-core"
 version = "0.1.0"
+dependencies = [
+ "search-core",
+]
 
 [[package]]
 name = "temper-factors"
@@ -685,6 +705,20 @@ version = "0.1.0"
 dependencies = [
  "proptest",
  "rand_core",
+ "temper-sa",
+]
+
+[[package]]
+name = "temper-qubo"
+version = "0.1.0"
+dependencies = [
+ "allocation-counter",
+ "criterion",
+ "planning-qubo",
+ "proptest",
+ "rand_core",
+ "temper-core",
+ "temper-factors",
  "temper-sa",
 ]
 
