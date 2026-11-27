@@ -206,6 +206,10 @@ pub struct ParallelTempering<P: TransactionalProblem, const N: usize, B = Energy
     /// Number of rounds after which the run is complete; `None` for no limit.
     round_limit: Option<u64>,
     /// A proposal of the first unfinished rung that did not fit into the last budget.
+    ///
+    /// It was drawn for that rung's replica and temperature and is decided there: exchanges
+    /// only happen once no rung is unfinished, so nothing can move the replica to another
+    /// rung while a proposal is pending. Hastings corrections rely on this.
     pending: Option<ProposedFor<P>>,
 }
 
@@ -217,6 +221,12 @@ where
     ///
     /// Replica `r` starts at rung `r`. Each rung processes `sweep` proposals per round.
     /// Evaluates [`TransactionalProblem::energy`] once per replica.
+    ///
+    /// The order of `ladder` is the caller's: it is not checked, because a temperature need
+    /// not have an order (for a lexicographic energy it is an array). The exchange rule is
+    /// correct for any order, and rungs of equal temperature always exchange. Only the
+    /// names are conventions: with a ladder that does not ascend,
+    /// [`coldest`](Self::coldest) is simply the replica at rung zero.
     ///
     /// # Errors
     ///
@@ -565,7 +575,10 @@ where
     /// Processes one proposal at `rung` if the budget covers it, with the proposal and the
     /// generator of that rung.
     ///
-    /// Returns its cost, or `None` if it did not fit; the proposal is then kept as pending.
+    /// Returns its cost, or `None` if it did not fit. In that case the trial is rolled
+    /// back, nothing is charged, and the proposal is kept as pending: the next call begins
+    /// the same proposal again without drawing from the generator. This is the same
+    /// treatment as in [`Annealer::advance`](crate::Annealer::advance).
     fn process_one<Q, R>(
         &mut self,
         rung: usize,

@@ -99,6 +99,9 @@ fn max_deviation(visits: [u32; 3], rounds: u32, expected: [f64; 3]) -> f64 {
 
 /// Every rung samples the Boltzmann distribution of its own temperature. A wrong exchange
 /// ratio would mix the distributions of neighboring rungs.
+///
+/// The visit frequencies are compared with the analytic distribution, not with a recorded
+/// run. The seed is fixed, so a failure is a regression of the rule and never a flake.
 #[test]
 fn every_rung_samples_its_own_distribution() {
     /// Number of rounds sampled.

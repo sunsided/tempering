@@ -91,6 +91,12 @@ where
     }
 
     /// Returns `true` if `budget` is certain to cover a whole round.
+    ///
+    /// The threaded path charges the round's cost after the fact, which is only sound
+    /// because of this check: a proposal costs exactly one step and one evaluation, and
+    /// work budgets, whose cost is not known in advance, never take that path. The check
+    /// counts a full round, so it must only be consulted when no round is in progress; see
+    /// [`is_mid_round`](Self::is_mid_round), which also covers a pending proposal.
     fn round_fits(&self, budget: &Budget) -> bool {
         let proposals = (N as u64).saturating_mul(u64::from(self.sweep));
 
