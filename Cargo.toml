@@ -14,6 +14,9 @@ publish = false
 [workspace.dependencies]
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
 temper-sa = { path = "crates/temper-sa", version = "0.1.0" }
+temper-factors = { path = "crates/temper-factors", version = "0.1.0" }
+search-core = { version = "0.3.2", default-features = false }
+planning-qubo = "0.2.0"
 libm = { version = "0.2.16", default-features = false }
 rand_core = { version = "0.10.1", default-features = false }
 proptest = "1.12.0"
