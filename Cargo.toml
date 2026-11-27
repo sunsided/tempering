@@ -21,6 +21,7 @@ femto-core = { path = "crates/femto-core", version = "0.1.0" }
 femto-solve = { path = "crates/femto-solve", version = "0.1.0" }
 femto-dynamics = { path = "crates/femto-dynamics", version = "0.1.0" }
 femto-xpbd = { path = "crates/femto-xpbd", version = "0.1.0" }
+femto-pd = { path = "crates/femto-pd", version = "0.1.0" }
 search-core = { version = "0.3.2", default-features = false }
 planning-qubo = "0.2.0"
 libm = { version = "0.2.16", default-features = false }

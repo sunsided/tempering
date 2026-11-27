@@ -363,6 +363,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "femto-pd"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-solve",
+ "temper-core",
+ "temper-gradient",
+]
+
+[[package]]
 name = "femto-solve"
 version = "0.1.0"
 dependencies = [
@@ -499,6 +510,16 @@ checksum = "30d5b2194ed13191c1999ae0704b7839fb18384fa22e49b57eeaa97d79ce40da"
 dependencies = [
  "libc",
  "winapi",
+]
+
+[[package]]
+name = "pd-cantilever"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-pd",
+ "temper-core",
 ]
 
 [[package]]

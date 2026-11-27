@@ -52,6 +52,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
 | [`femto-xpbd`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-xpbd) | Extended position-based dynamics: compliant `Distance`, `Volume` and `Attachment` constraints, tuples of constraint groups, ground planes with friction, substeps that degrade under a frame budget |
+| [`femto-pd`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-pd) | Projective dynamics on `Tet4` meshes: ARAP strain, spring and pin constraints, one constant SPD system per step solved with Jacobi-PCG, iterations that degrade under a frame budget |
 | [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational and Stable Neo-Hookean materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable; with `gradient`, any objective as a `temper-gradient` function |
 
 ## Examples
@@ -65,6 +66,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`facility_refinement`](https://github.com/sunsided/temper-spike/tree/main/examples/facility_refinement) | annealing a facility layout, then refining the depot positions with L-BFGS |
 | [`xpbd_scenes`](https://github.com/sunsided/temper-spike/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto-xpbd`, with and without a frame budget |
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
+| [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto-pd`, checked against Newton on the corotational material |
 
 ## Working with the planning-and-search crates
 

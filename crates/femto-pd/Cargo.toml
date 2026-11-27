@@ -1,0 +1,28 @@
+[package]
+name = "femto-pd"
+description = "Allocation-free projective dynamics: springs, as-rigid-as-possible tetrahedra and pins, a local-global solver with budgeted conjugate gradients."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["projective-dynamics", "soft-body", "fem", "no-std", "gamedev"]
+categories = ["no-std::no-alloc", "simulation", "game-development", "science"]
+
+[features]
+default = []
+# Reserved for future standard-library integration; enables nothing yet.
+std = ["temper-core/std", "femto-core/std", "femto-solve/std", "femto-dynamics/std"]
+
+[dependencies]
+temper-core.workspace = true
+femto-core.workspace = true
+femto-solve.workspace = true
+femto-dynamics.workspace = true
+
+[dev-dependencies]
+temper-gradient.workspace = true
+
+[lints]
+workspace = true
