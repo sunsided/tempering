@@ -244,3 +244,68 @@ impl<T: Coefficient, M: Borrow<Model<T>>> Snapshot for QuboState<T, M> {
         self.set_bits(snapshot);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use planning_qubo::Qubo;
+    use temper_san::rng::SplitMix64;
+    use temper_san::{ReversibleProblem, contract};
+
+    use super::QuboState;
+    use crate::Model;
+
+    /// Number of variables: more than one 64-bit word, and not a multiple of one.
+    const VARIABLES: usize = 70;
+
+    /// A chain of `VARIABLES` variables with distinct linear and pair coefficients.
+    fn chain() -> Model<i64> {
+        let mut qubo = Qubo::new(VARIABLES);
+
+        for i in 0..VARIABLES {
+            qubo.add_linear(i, i64::try_from(i).unwrap() - 30);
+        }
+
+        for i in 1..VARIABLES {
+            qubo.add_quadratic(i - 1, i, 7 - i64::try_from(i % 5).unwrap());
+        }
+
+        Model::from(&qubo)
+    }
+
+    /// Randomizing takes bit `i % 64` of one generator word per 64 variables, in order.
+    #[test]
+    fn randomize_spends_one_word_per_64_variables() {
+        let mut state = QuboState::new(chain());
+        let mut reference = SplitMix64::new(11);
+        let words = [reference.next(), reference.next()];
+
+        state.randomize(&mut SplitMix64::new(11));
+
+        for (index, &bit) in state.bits().iter().enumerate() {
+            assert_eq!(
+                bit,
+                words[index / 64] >> (index % 64) & 1 == 1,
+                "bit {index}"
+            );
+        }
+
+        assert!(state.bits().iter().any(|&bit| bit));
+        assert!(state.bits().iter().any(|&bit| !bit));
+    }
+
+    /// The fields follow a randomized assignment, so deltas stay exact afterwards.
+    #[test]
+    fn randomize_refreshes_the_fields() {
+        let mut state = QuboState::new(chain());
+        state.randomize(&mut SplitMix64::new(3));
+
+        for variable in 0..VARIABLES {
+            assert_eq!(contract::delta_residual(&mut state, &variable), 0);
+        }
+
+        assert_eq!(
+            ReversibleProblem::energy(&state),
+            state.model().energy(state.bits())
+        );
+    }
+}

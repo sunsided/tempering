@@ -118,7 +118,11 @@ fn accept_frozen<R: Rng + ?Sized>(delta: i64, correction: i64, rng: &mut R) -> b
 ///
 /// The product has 32 fractional bits and is compared without rounding. The magnitude of
 /// `factor` saturates at `2^32 - 1`.
-const fn compare_to_product(delta: i64, temperature: FixedTemperature, factor: i64) -> Ordering {
+pub(super) const fn compare_to_product(
+    delta: i64,
+    temperature: FixedTemperature,
+    factor: i64,
+) -> Ordering {
     let magnitude = factor.unsigned_abs();
     let magnitude = if magnitude > u32::MAX as u64 {
         u32::MAX as u64
@@ -133,7 +137,7 @@ const fn compare_to_product(delta: i64, temperature: FixedTemperature, factor: i
 
     let magnitude_order = compare_to_magnitude(delta.unsigned_abs(), whole, has_fraction);
 
-    match (delta < 0, factor < 0) {
+    match (delta < 0, factor.is_negative()) {
         (false, false) => magnitude_order,
         (true, true) => magnitude_order.reverse(),
         (true, false) => Ordering::Less,
@@ -161,6 +165,7 @@ mod tests {
     use core::cmp::Ordering;
 
     use super::{accept_integer_hastings, compare_to_product};
+    use crate::integer::neg_ln_unit_sample;
     use crate::integer::tests::Fixed;
     use crate::{Error, FixedLogProbability, FixedTemperature, accept_integer};
 
@@ -172,7 +177,7 @@ mod tests {
     /// The exact comparison agrees with wide integer arithmetic for both signs.
     #[test]
     fn comparison_matches_the_wide_reference() {
-        let temperatures = [1_u64, 1 << 15, 3 << 16, 0x1234_5678_9ABC, u64::MAX >> 16];
+        let temperatures = [0_u64, 1, 1 << 15, 3 << 16, 0x1234_5678_9ABC, u64::MAX >> 16];
         let factors = [-(5_i64 << 16), -98_304, -1, 0, 1, 98_304, 7 << 16, 1 << 31];
         let deltas = [i64::MIN, -1_000_000, -7, -1, 0, 1, 6, 21, 1 << 40, i64::MAX];
 
@@ -289,6 +294,38 @@ mod tests {
         );
         assert_eq!(
             accept_integer_hastings(0, frozen, log(0.0), log(-1.0), &mut Fixed::new(0)),
+            Ok(true)
+        );
+    }
+
+    /// A frozen tie is accepted only if the sample strictly outweighs the correction: with
+    /// `-ln u` equal to the deficit, `ln u < correction` is false.
+    #[test]
+    fn frozen_ties_reject_a_sample_equal_to_the_correction() {
+        let frozen = FixedTemperature::ZERO;
+        let word = 1_u32 << 31;
+        let sample = i32::try_from(neg_ln_unit_sample(&mut Fixed::new(word))).unwrap();
+        let reverse = FixedLogProbability::ZERO;
+
+        assert!(sample > 1);
+        assert_eq!(
+            accept_integer_hastings(
+                0,
+                frozen,
+                FixedLogProbability::from_bits(sample),
+                reverse,
+                &mut Fixed::new(word)
+            ),
+            Ok(false)
+        );
+        assert_eq!(
+            accept_integer_hastings(
+                0,
+                frozen,
+                FixedLogProbability::from_bits(sample - 1),
+                reverse,
+                &mut Fixed::new(word)
+            ),
             Ok(true)
         );
     }
