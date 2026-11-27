@@ -1,0 +1,45 @@
+//! Shared execution contracts for the `temper` solver family.
+//!
+//! This crate holds only what every solver needs regardless of the mathematics it implements:
+//!
+//! - [`Budget`] and [`Cost`]: deterministic limits on how much work one call may perform.
+//! - [`Progress`] and [`StopReason`]: what a budgeted call did and why it returned.
+//! - [`Error`]: a `Copy` error enum without heap-allocated payloads.
+//! - [`Workspace`] and [`Scratch`]: contracts for caller-provided scratch memory.
+//!
+//! The crate is `#![no_std]`, never allocates, contains no `unsafe` code and has no
+//! dependencies. It deliberately contains no optimizer and no discretization code.
+//!
+//! # Budgets are counters, not clocks
+//!
+//! All budgets count deterministic units. Two runs with the same inputs and the same budget
+//! perform the same work on every target, which makes a solver resumable across game frames
+//! or control-loop ticks without changing its result. Wall-clock deadlines are intentionally
+//! absent from this crate.
+//!
+//! # Examples
+//!
+//! ```
+//! use temper_core::{Budget, Cost};
+//!
+//! let mut budget = Budget::WorkUnits(10);
+//! let step = Cost::new(1, 1, 4);
+//!
+//! assert!(budget.charge(step).is_ok());
+//! assert!(budget.charge(step).is_ok());
+//! assert!(!budget.can_afford(step));
+//! assert_eq!(budget.remaining(), 2);
+//! ```
+
+#![no_std]
+#![forbid(unsafe_code)]
+
+mod budget;
+mod error;
+mod progress;
+mod scratch;
+
+pub use budget::{Budget, Cost};
+pub use error::Error;
+pub use progress::{Progress, StopReason};
+pub use scratch::{Scratch, Workspace, ensure_capacity};

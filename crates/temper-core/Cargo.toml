@@ -1,0 +1,19 @@
+[package]
+name = "temper-core"
+description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the temper solvers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["no-std", "budget", "optimization", "embedded", "gamedev"]
+categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development"]
+
+[features]
+default = []
+# Reserved for future standard-library integration; enables nothing yet.
+std = []
+
+[lints]
+workspace = true
