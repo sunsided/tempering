@@ -404,6 +404,9 @@ where
     /// A proposal costs one step, one evaluation and at least one work unit. If deciding it
     /// triggers a periodic resync, the full evaluation is added. Called with a work of one,
     /// this is the least the next proposal can cost.
+    ///
+    /// Whether a resync follows is read off the current step count, so both calls made for
+    /// one proposal agree as long as deciding a proposal advances the count by exactly one.
     fn cost_of_next(&self, work_units: u64) -> Cost {
         let proposal = Cost::new(1, 1, work_units.max(1));
 

@@ -26,7 +26,13 @@ const QUERY_MARGIN: i32 = NEAR + 1;
 pub(crate) struct Scored {
     /// Energy after the move minus energy before it.
     pub(crate) delta: i32,
-    /// Number of energy terms visited: candidate pairs, corridors and the boundary term.
+    /// Number of energy terms visited: candidate pairs, corridors and, for a reshape, the
+    /// boundary term. A role swap leaves every rectangle where it is and has no boundary
+    /// term.
+    ///
+    /// The flood fill behind the unreachable-rooms term is not counted. It only runs when a
+    /// corridor crosses the length limit, which is rare, and then costs a bounded pass over
+    /// the corridors.
     pub(crate) terms: u32,
 }
 

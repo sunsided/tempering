@@ -140,6 +140,8 @@ fn full_copy(atlas: &mut Atlas, rng: &mut SplitMix64, steps: u64) -> Tally {
     for step in 0..steps {
         let mv = Mover.propose(atlas, rng);
 
+        // The atlas keeps no running total and ignores the delta argument, so the copy can be
+        // changed without evaluating the move first, which is the point of this strategy.
         let mut candidate = atlas.clone();
         let _undo = candidate.apply(&mv, 0.0);
         let delta = ReversibleProblem::energy(&candidate) - energy;
@@ -178,6 +180,7 @@ impl TransactionalProblem for ApplyFirst<'_> {
     }
 
     fn begin(&mut self, mv: &Move) -> (Undo, Evaluation<f64>) {
+        // The delta is not known yet; the atlas ignores the argument.
         let undo = self.atlas.apply(mv, 0.0);
         let delta = ReversibleProblem::energy(self.atlas) - self.energy;
 
@@ -185,6 +188,7 @@ impl TransactionalProblem for ApplyFirst<'_> {
     }
 
     fn commit(&mut self, _mv: &Move, _trial: Undo, delta: f64) {
+        // `begin` already made the move, so the undo data is simply dropped.
         self.energy += delta;
     }
 
