@@ -4,7 +4,7 @@
 //! they like, as long as they can lend them as two slices; [`MeshView`] bundles the two,
 //! checks the indices once, and builds cells on demand.
 
-use crate::element::{AffineCell, SimplexVertices};
+use crate::element::{AffineCell, ElementNodes, SimplexVertices};
 use crate::{Error, Index, Scalar, ensure_len};
 
 /// Node coordinates and cell connectivity, borrowed from the caller.
@@ -137,6 +137,28 @@ impl<'a, S: Scalar, I: Index, const D: usize, const N: usize> MeshView<'a, S, I,
         [[S; D]; N]: SimplexVertices<S, D, N>,
     {
         self.vertices(cell).into_cell()
+    }
+
+    /// Builds the element with the given index, of whatever type the node count selects:
+    /// a [`Quad4`](crate::element::Quad4) for four nodes in 2D, a
+    /// [`Tet10`](crate::element::Tet10) for ten in 3D, and so on (see
+    /// [`ElementNodes`]).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::DegenerateElement`] if the cell is degenerate.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `cell` is not smaller than [`cell_count`](Self::cell_count).
+    pub fn element(
+        &self,
+        cell: usize,
+    ) -> Result<<[[S; D]; N] as ElementNodes<S, D, N>>::Element, Error>
+    where
+        [[S; D]; N]: ElementNodes<S, D, N>,
+    {
+        self.vertices(cell).into_element()
     }
 
     /// Checks every cell and returns the total measure of the mesh.
