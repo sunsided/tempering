@@ -65,6 +65,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`embedded_fixed`](https://github.com/sunsided/temper-spike/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
 | [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests, a manufactured heat problem and a cantilever for `femto-core` and `femto-solve` |
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
+| [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `temper-san` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
 
 ## Working with the planning-and-search crates
 
