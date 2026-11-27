@@ -46,6 +46,10 @@
 //! assert_eq!(stiffness[1], [-0.5, 0.5, 0.0]);
 //! # Ok::<(), femto_core::Error>(())
 //! ```
+//!
+//! # Features
+//!
+//! - `serde`: `Serialize` and `Deserialize` for [`Error`].
 
 #![no_std]
 #![forbid(unsafe_code)]

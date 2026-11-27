@@ -1,0 +1,9 @@
+version = 1
+
+# Everything, examples included, is under the project license expression. The expression is
+# set once, in `[workspace.package]` of the root Cargo.toml; keep the two in sync.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Markus Mayer"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

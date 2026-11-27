@@ -8,6 +8,7 @@ use crate::Error;
 /// three counters and ignores the others, so the same solver code serves callers who think in
 /// iterations, in objective evaluations, or in problem-defined work units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Work {
     /// Number of solver iterations (for annealing: proposals processed).
     pub steps: u32,
@@ -52,6 +53,7 @@ impl Work {
 /// leaves the budget untouched. Solvers therefore stop *before* a unit of work that would
 /// exceed the limit, not after it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Budget {
     /// Limits the number of solver iterations ([`Work::steps`]).
     Steps(u32),

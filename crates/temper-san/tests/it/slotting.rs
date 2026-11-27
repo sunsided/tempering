@@ -34,6 +34,7 @@ pub struct Slotting {
 
 /// Moves one task to another slot. A move to the task's current slot is a valid no-op.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Reassign {
     /// Index of the task to move. Below [`TASKS`].
     pub task: u8,
