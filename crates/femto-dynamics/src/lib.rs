@@ -8,6 +8,7 @@
 //!     O --> N[Newton with CG and backtracking line search]
 //!     T --> N
 //!     N --> I[Integrator::advance, budgeted]
+//!     B --> X[Explicit: symplectic Euler, velocity Verlet]
 //! ```
 //!
 //! - [`tensor`]: 3 x 3 tensor algebra and the polar decomposition.
@@ -21,6 +22,7 @@
 //!   between problems and the [`Newton`] solver.
 //! - [`Newton`]: a resumable Newton-Krylov solver with a backtracking line search.
 //! - [`Integrator`]: implicit Euler and Newmark time stepping, each step one minimization.
+//! - [`Explicit`]: symplectic Euler and velocity Verlet, one force evaluation per step.
 //!
 //! Like its siblings the crate is `#![no_std]`, never allocates and contains no `unsafe`
 //! code. All state lives in caller-provided slices, and every solver runs against a
@@ -36,6 +38,7 @@
 #![forbid(unsafe_code)]
 
 mod body;
+mod explicit;
 mod integrator;
 pub mod material;
 mod newton;
@@ -45,6 +48,7 @@ pub mod tensor;
 mod testing;
 
 pub use body::{ElasticBody, gravity_load, lumped_mass};
+pub use explicit::{Explicit, ExplicitScheme};
 pub use femto_core::Error;
 pub use integrator::{Integrator, Scheme, State};
 pub use newton::{Newton, NewtonConfig, NewtonStats, Preconditioning};
