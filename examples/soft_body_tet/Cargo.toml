@@ -1,0 +1,30 @@
+[package]
+name = "soft-body-tet"
+description = "A soft cantilever of tetrahedra under gravity, simulated with femto-dynamics: Stable Neo-Hookean or corotational material, implicit time stepping, frame budgets."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Builds the `soft_body_tet` binary, which prints to the terminal.
+std = []
+
+[dependencies]
+temper-core.workspace = true
+femto.workspace = true
+
+[[bin]]
+name = "soft_body_tet"
+path = "src/bin/soft_body_tet.rs"
+required-features = ["std"]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
