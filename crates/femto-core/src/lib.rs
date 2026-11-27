@@ -26,7 +26,9 @@
 //!   [`Face3`](element::Face3), [`Edge3`](element::Edge3), [`Face4`](element::Face4) and
 //!   [`Face6`](element::Face6).
 //! - [`material`]: linear isotropic elasticity.
-//! - [`mesh`]: [`MeshView`](mesh::MeshView), a borrowed view of caller-owned nodes and cells.
+//! - [`mesh`]: [`MeshView`](mesh::MeshView), a borrowed view of caller-owned nodes and
+//!   cells, plus adjacency, boundary extraction, uniform refinement and quadratic
+//!   elevation into caller storage.
 //! - [`kernel`]: element matrices and vectors, written into caller-provided arrays: closed
 //!   forms for the linear simplices, quadrature-based ones in
 //!   [`kernel::integrated`] for every element.
@@ -35,7 +37,8 @@
 //!   [`Constrained`](operator::Constrained) operator that applies a mask to any of them.
 //!
 //! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. Its only
-//! dependencies are `temper-core` and `libm`.
+//! dependencies are `temper-core` and `libm`. The `alloc` feature adds
+//! [`mesh::owned`], which wraps the mesh routines in versions that return `Vec`s.
 //!
 //! # Examples
 //!
@@ -60,6 +63,9 @@
 
 #![no_std]
 #![forbid(unsafe_code)]
+
+#[cfg(feature = "alloc")]
+extern crate alloc;
 
 pub mod boundary;
 pub mod element;

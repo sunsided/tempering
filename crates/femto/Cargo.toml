@@ -13,6 +13,8 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 
 [features]
 default = []
+# Owned meshes and `Vec`-returning mesh routines in `femto_core::mesh::owned`.
+alloc = ["femto-core/alloc"]
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["femto-core/std", "femto-solve/std", "femto-dynamics/std"]
 # Checkpoints of solver and integrator state, see the member crates.
