@@ -241,7 +241,8 @@ mod tests {
 
         for column in 0..crate::layout::COLUMNS {
             let left = response.displacement_of(crate::layout::node(column, 0))[1];
-            let right = response.displacement_of(crate::layout::node(6 - column, 0))[1];
+            let right = response
+                .displacement_of(crate::layout::node(crate::layout::COLUMNS - 1 - column, 0))[1];
 
             assert!((left - right).abs() < 1e-9);
             assert!(left <= 0.0);
