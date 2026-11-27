@@ -29,10 +29,14 @@
 //!
 //! # Degenerate cells
 //!
-//! Construction fails with [`Error::DegenerateElement`] if any coordinate is not finite, or
-//! if the cell's measure is not larger than `16 * EPSILON * h^R`, where `h` is its longest
-//! edge and `R` its reference dimension. A cell that passes has shape gradients that are
-//! finite and meaningful in the precision of its scalar type.
+//! Construction fails with [`Error::DegenerateElement`] if any coordinate is not finite, if
+//! the cell's measure is not larger than `16 * EPSILON * h^R`, where `h` is its longest edge
+//! and `R` its reference dimension, or if the reciprocal of the measure overflows. The last
+//! condition only bites for cells so small that their measure is close to the smallest
+//! positive number of the scalar type, such as an `f32` triangle with sides of `1e-20`:
+//! their shape is fine, but the gradients, which divide by the measure, would be infinite. A
+//! cell that passes has shape gradients that are finite and meaningful in the precision of
+//! its scalar type.
 
 mod edge2;
 mod face3;
@@ -189,8 +193,9 @@ pub fn shape_functions<S: Scalar, const R: usize, const N: usize>(xi: [S; R]) ->
 ///
 /// # Errors
 ///
-/// Returns [`Error::DegenerateElement`] if the measure is NaN, infinite, or not larger than
-/// `16 * EPSILON * h^R` with `h` the longest edge between `vertices`.
+/// Returns [`Error::DegenerateElement`] if the measure is NaN, infinite, not larger than
+/// `16 * EPSILON * h^R` with `h` the longest edge between `vertices`, or so small that its
+/// reciprocal overflows.
 fn ensure_not_degenerate<S: Scalar, const D: usize, const N: usize>(
     vertices: &[[S; D]; N],
     measure: S,
@@ -203,7 +208,9 @@ fn ensure_not_degenerate<S: Scalar, const D: usize, const N: usize>(
         threshold *= longest_edge;
     }
 
-    if measure.is_finite() && threshold.is_finite() && measure > threshold {
+    let invertible = (S::ONE / measure).is_finite();
+
+    if measure.is_finite() && threshold.is_finite() && measure > threshold && invertible {
         return Ok(());
     }
 

@@ -196,6 +196,23 @@ mod tests {
         assert_close(interpolated, linear_field(&cell.map(xi)), 1e-14);
     }
 
+    /// A well-shaped tetrahedron so small that the reciprocal of its determinant overflows
+    /// is rejected instead of producing infinite gradients.
+    #[test]
+    fn tetrahedra_with_an_overflowing_inverse_are_rejected() {
+        let side = 1.0e-13_f32;
+        let tiny = [
+            [0.0, 0.0, 0.0],
+            [side, 0.0, 0.0],
+            [0.0, side, 0.0],
+            [0.0, 0.0, side],
+        ];
+        let scaled_up = tiny.map(|vertex| vertex.map(|coordinate| coordinate * 1.0e6));
+
+        assert_eq!(Tet4::new(tiny), Err(Error::DegenerateElement));
+        assert!(Tet4::new(scaled_up).is_ok());
+    }
+
     /// Coplanar, coincident and non-finite vertices are rejected.
     #[test]
     fn degenerate_tetrahedra_are_rejected() {
