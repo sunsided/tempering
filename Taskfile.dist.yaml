@@ -163,6 +163,20 @@ tasks:
       - demos/build-web.sh web-atlas
       - demos/build-web.sh web-bridge
 
+  demos:smoke:
+    desc: Build both browser demos and load them in headless Chrome (CHROME names the binary)
+    deps: [demos:web]
+    dir: demos/smoke
+    cmds:
+      - npm ci --no-audit --no-fund
+      - npm run smoke
+
+  demos:deny:
+    desc: Check advisories, licenses, bans and sources of the demos workspace
+    dir: demos
+    cmds:
+      - cargo deny --all-features check
+
   demos:web:serve:
     desc: "Build the browser demos and serve one on http://localhost:8000: DEMO=atlas (default) or DEMO=bridge"
     deps: [demos:web]

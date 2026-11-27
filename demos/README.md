@@ -49,7 +49,10 @@ cargo install wasm-bindgen-cli --version 0.2.130 --locked
 demos/build-web.sh web-atlas      # or web-bridge
 python3 -m http.server 8000 --directory demos/web-atlas/www   # then open localhost:8000
 
-# Checks, as in .github/workflows/demos.yml
+# Checks, as in .github/workflows/demos.yml. The smoke test serves both built pages, loads
+# them in headless Chrome and fails on errors, a blank canvas or a run that does not advance.
+(cd demos/smoke && npm ci && CHROME=/usr/bin/google-chrome npm run smoke)
+(cd demos && cargo deny --all-features check)
 cargo clippy --manifest-path demos/Cargo.toml --workspace --all-targets -- -D warnings
 cargo test --manifest-path demos/Cargo.toml --workspace --exclude bevy-atlas --exclude bevy-bridge
 ```

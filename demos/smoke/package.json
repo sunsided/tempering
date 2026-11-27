@@ -1,0 +1,12 @@
+{
+  "name": "temper-demos-smoke",
+  "private": true,
+  "description": "Loads each browser demo in headless Chromium and checks that it animates without errors.",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
