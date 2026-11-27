@@ -1,0 +1,65 @@
+# The demos workspace: temper-bevy, the Bevy demo and the browser demo. Kept out of ci.yml
+# because Bevy takes minutes to build and the main workspace must never depend on it.
+# Keep in sync with the `demos:*` tasks in Taskfile.dist.yaml.
+name: Demos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "demos/**"
+      - "crates/temper-core/**"
+      - "crates/temper-san/**"
+      - "crates/temper-live/**"
+      - "examples/rectangle_packing/**"
+      - ".github/workflows/demos.yml"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  MANIFEST: demos/Cargo.toml
+
+jobs:
+  check:
+    name: fmt, clippy, doc, test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --manifest-path "$MANIFEST" --all --check
+      - run: cargo clippy --manifest-path "$MANIFEST" --workspace --all-targets -- -D warnings
+      - run: cargo doc --manifest-path "$MANIFEST" --workspace --no-deps --document-private-items
+        env:
+          RUSTDOCFLAGS: -D warnings
+      # The Bevy demo has no tests; clippy above already compiled it.
+      - run: cargo test --manifest-path "$MANIFEST" --workspace --exclude bevy-atlas
+
+  web:
+    name: browser demo (wasm32)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup target add wasm32-unknown-unknown
+      - name: Read the pinned wasm-bindgen version
+        run: echo "WASM_BINDGEN=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' "$MANIFEST")" >> "$GITHUB_ENV"
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: wasm-bindgen-cli@${{ env.WASM_BINDGEN }}
+      - run: >-
+          cargo clippy --manifest-path "$MANIFEST" -p web-atlas -p atlas-session
+          --target wasm32-unknown-unknown -- -D warnings
+      - run: demos/web-atlas/build.sh

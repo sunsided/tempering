@@ -140,6 +140,34 @@ tasks:
       - task: msrv
       - task: deny
 
+  demos:check:
+    desc: Format check, clippy, docs and tests of the demos workspace (mirrors .github/workflows/demos.yml)
+    dir: demos
+    env:
+      RUSTDOCFLAGS: -D warnings
+    cmds:
+      - cargo fmt --all --check
+      - cargo clippy --workspace --all-targets -- -D warnings
+      - cargo doc --workspace --no-deps --document-private-items
+      - cargo test --workspace --exclude bevy-atlas
+
+  demos:bevy:
+    desc: Run the Bevy atlas demo (arguments after -- are SEED and STEPS)
+    dir: demos
+    cmds:
+      - cargo run --release -p bevy-atlas -- {{.CLI_ARGS}}
+
+  demos:web:
+    desc: Build the browser atlas demo into demos/web-atlas/www/pkg
+    cmds:
+      - demos/web-atlas/build.sh
+
+  demos:web:serve:
+    desc: Build the browser atlas demo and serve it on http://localhost:8000
+    deps: [demos:web]
+    cmds:
+      - python3 -m http.server 8000 --directory demos/web-atlas/www
+
   clean:
     desc: Remove build output
     cmds:
