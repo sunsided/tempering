@@ -330,3 +330,53 @@ fn invalid_input_is_reported() {
     );
     assert_eq!(budget, Budget::Steps(100));
 }
+
+/// Horizontal speed of a free particle that starts at 1 m/s, after one second with
+/// damping rate one per second and `substeps` substeps per frame.
+fn damped_speed(substeps: u32) -> f64 {
+    let mut state = State::new(vec![[0.0; 3]], vec![1.0]);
+    let none: [Distance<f64>; 0] = [];
+    let mut lambdas: [f64; 0] = [];
+    let mut group = Group::new(&none, &mut lambdas).unwrap();
+
+    state.velocities[0] = [1.0, 0.0, 0.0];
+    state.run(&solver(substeps, 1.0), &mut group, &[], 60);
+
+    state.velocities[0][0]
+}
+
+/// Damping per substep composes to `exp(-damping * t)` whatever the substep count.
+#[test]
+fn damping_does_not_depend_on_substeps() {
+    let expected = (-1.0_f64).exp();
+
+    for substeps in [1, 10, 40] {
+        let speed = damped_speed(substeps);
+
+        assert!(
+            (speed - expected).abs() < 1e-2 * expected,
+            "{substeps}: {speed}"
+        );
+    }
+}
+
+/// Damping that would reverse the velocity of one long substep stops the particle
+/// instead of failing the step, so a tight budget does not turn valid settings into an
+/// error.
+#[test]
+fn strong_damping_survives_a_tight_budget() {
+    let mut state = State::new(vec![[0.0; 3]], vec![1.0]);
+    let none: [Distance<f64>; 0] = [];
+    let mut lambdas: [f64; 0] = [];
+    let mut group = Group::new(&none, &mut lambdas).unwrap();
+    let xpbd = solver(10, 300.0);
+    let mut budget = Budget::Steps(1);
+
+    state.velocities[0] = [1.0, 0.0, 0.0];
+    let report = xpbd
+        .step(&mut state.particles(), &mut group, &[], DT, &mut budget)
+        .unwrap();
+
+    assert_eq!(report.substeps, 1);
+    assert_eq!(state.velocities[0], [0.0; 3]);
+}

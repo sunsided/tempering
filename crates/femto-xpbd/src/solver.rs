@@ -22,8 +22,11 @@ pub struct XpbdConfig<S> {
     pub iterations: u32,
     /// Gravitational acceleration, in metres per second squared.
     pub gravity: Vec3<S>,
-    /// Velocity damping rate, in one per second: velocities shrink by `damping * h` per
-    /// substep. Zero keeps the motion undamped. At most `1 / h`.
+    /// Velocity damping rate, in one per second: velocities shrink by the fraction
+    /// `damping * h` per substep, which over a step approaches `exp(-damping * dt)` for any
+    /// substep count. Zero keeps the motion undamped. Where `damping * h` exceeds one, as
+    /// when a tight budget leaves few long substeps, the velocity is set to zero instead of
+    /// reversed.
     pub damping: S,
 }
 
@@ -136,8 +139,8 @@ impl<S: Scalar> Xpbd<S> {
     /// # Errors
     ///
     /// - A wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) if `dt` is
-    ///   not positive and finite, `damping * h` exceeds one, a plane has a normal that is
-    ///   not of unit length, or a compliance is invalid.
+    ///   not positive and finite, a plane has a normal that is not of unit length, or a
+    ///   compliance is invalid.
     /// - [`Error::InvalidStructure`] if a constraint refers to a particle that does not
     ///   exist.
     ///
@@ -154,7 +157,7 @@ impl<S: Scalar> Xpbd<S> {
 
         let cost = self.substep_cost(particles.len(), constraints.len(), planes.len());
         let substeps = affordable(budget, cost, self.config.substeps);
-        self.check_step(planes, dt, substeps.max(1))?;
+        check_step(planes, dt)?;
 
         let mut spent = Work::ZERO;
 
@@ -171,21 +174,6 @@ impl<S: Scalar> Xpbd<S> {
         }
 
         Ok(StepReport { substeps, spent })
-    }
-
-    /// Rejects a time step or plane set the solver cannot integrate.
-    fn check_step(&self, planes: &[Plane<S>], dt: S, substeps: u32) -> Result<(), Error> {
-        let h = dt / S::from_f64(f64::from(substeps));
-        let valid = dt.is_finite()
-            && dt > S::ZERO
-            && self.config.damping * h <= S::ONE
-            && planes.iter().all(Plane::is_valid);
-
-        if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
-        }
-
-        Ok(())
     }
 
     /// One substep of length `h`.
@@ -231,7 +219,7 @@ impl<S: Scalar> Xpbd<S> {
     /// Derives the velocities from the motion over the substep and damps them.
     fn update_velocities(&self, particles: &mut Particles<'_, S>, h: S) {
         let inverse = S::ONE / h;
-        let keep = S::ONE - self.config.damping * h;
+        let keep = (S::ONE - self.config.damping * h).max(S::ZERO);
 
         for (((v, &x), &previous), &w) in particles
             .velocities
@@ -245,6 +233,20 @@ impl<S: Scalar> Xpbd<S> {
             }
         }
     }
+}
+
+/// Rejects a time step or plane set the solver cannot integrate.
+///
+/// The check does not depend on the number of substeps, so a frame budget never turns
+/// valid parameters into an error.
+fn check_step<S: Scalar>(planes: &[Plane<S>], dt: S) -> Result<(), Error> {
+    let valid = dt.is_finite() && dt > S::ZERO && planes.iter().all(Plane::is_valid);
+
+    if !valid {
+        return Err(Error::Core(temper_core::Error::InvalidParameter));
+    }
+
+    Ok(())
 }
 
 /// Resolves every plane contact of every dynamic particle.
