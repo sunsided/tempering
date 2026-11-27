@@ -21,7 +21,7 @@ tasks:
     desc: Build the libraries for the bare-metal and WebAssembly targets
     cmds:
       - for: { var: CROSS_TARGETS }
-        cmd: cargo build --workspace --target {{.ITEM}}
+        cmd: cargo build --workspace --target {{.ITEM}} --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - for: { var: CROSS_TARGETS }
         cmd: cargo build --target {{.ITEM}} -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
