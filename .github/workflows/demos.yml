@@ -13,6 +13,8 @@ on:
       - "crates/temper-san/**"
       - "crates/temper-live/**"
       - "examples/rectangle_packing/**"
+      - "examples/truss_bridge/**"
+      - "crates/femto*/**"
       - ".github/workflows/demos.yml"
 
 permissions: {}
@@ -41,8 +43,8 @@ jobs:
       - run: cargo doc --manifest-path "$MANIFEST" --workspace --no-deps --document-private-items
         env:
           RUSTDOCFLAGS: -D warnings
-      # The Bevy demo has no tests; clippy above already compiled it.
-      - run: cargo test --manifest-path "$MANIFEST" --workspace --exclude bevy-atlas
+      # The Bevy demos have no tests; clippy above already compiled them.
+      - run: cargo test --manifest-path "$MANIFEST" --workspace --exclude bevy-atlas --exclude bevy-bridge
 
   web:
     name: browser demo (wasm32)
@@ -60,6 +62,7 @@ jobs:
         with:
           tool: wasm-bindgen-cli@${{ env.WASM_BINDGEN }}
       - run: >-
-          cargo clippy --manifest-path "$MANIFEST" -p web-atlas -p atlas-session
-          --target wasm32-unknown-unknown -- -D warnings
-      - run: demos/web-atlas/build.sh
+          cargo clippy --manifest-path "$MANIFEST" --target wasm32-unknown-unknown
+          -p web-atlas -p atlas-session -p web-bridge -p bridge-session -- -D warnings
+      - run: demos/build-web.sh web-atlas
+      - run: demos/build-web.sh web-bridge

@@ -68,8 +68,8 @@ scratch. Here the caller owns one state and the problem describes small reversib
 
 [`demos/`](https://github.com/sunsided/temper-spike/tree/main/demos) is a separate Cargo
 workspace, so that Bevy and the browser toolchain never enter the default build. It holds
-`temper-bevy`, the Bevy plugin, and the texture atlas annealed live, once as a Bevy app and
-once in the browser. [demos/README.md](https://github.com/sunsided/temper-spike/blob/main/demos/README.md)
+`temper-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
+the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/temper-spike/blob/main/demos/README.md)
 has the commands.
 
 ## Working with the planning-and-search crates

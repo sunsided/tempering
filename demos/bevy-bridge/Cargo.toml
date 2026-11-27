@@ -1,0 +1,31 @@
+[package]
+name = "bevy-bridge"
+description = "Bevy demo: a truss bridge annealed live and scored by FEM, with a stress overlay, through temper-bevy."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-session.workspace = true
+temper-bevy.workspace = true
+temper-live.workspace = true
+# Rendering, windowing, gizmos and UI text only: no audio, gamepads, 3D or asset formats,
+# so the demo needs no system libraries to build. X11 only; Wayland sessions run it
+# through XWayland.
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std",
+    "default_app",
+    "multi_threaded",
+    "bevy_winit",
+    "x11",
+    "default_font",
+    "2d_bevy_render",
+    "ui_bevy_render",
+    "webgl2",
+] }
+
+[lints]
+workspace = true

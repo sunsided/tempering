@@ -149,24 +149,25 @@ tasks:
       - cargo fmt --all --check
       - cargo clippy --workspace --all-targets -- -D warnings
       - cargo doc --workspace --no-deps --document-private-items
-      - cargo test --workspace --exclude bevy-atlas
+      - cargo test --workspace --exclude bevy-atlas --exclude bevy-bridge
 
   demos:bevy:
-    desc: Run the Bevy atlas demo (arguments after -- are SEED and STEPS)
+    desc: "Run a Bevy demo: DEMO=atlas (default) or DEMO=bridge; arguments after -- are SEED and STEPS"
     dir: demos
     cmds:
-      - cargo run --release -p bevy-atlas -- {{.CLI_ARGS}}
+      - cargo run --release -p bevy-{{.DEMO | default "atlas"}} -- {{.CLI_ARGS}}
 
   demos:web:
-    desc: Build the browser atlas demo into demos/web-atlas/www/pkg
+    desc: Build both browser demos into demos/web-*/www/pkg
     cmds:
-      - demos/web-atlas/build.sh
+      - demos/build-web.sh web-atlas
+      - demos/build-web.sh web-bridge
 
   demos:web:serve:
-    desc: Build the browser atlas demo and serve it on http://localhost:8000
+    desc: "Build the browser demos and serve one on http://localhost:8000: DEMO=atlas (default) or DEMO=bridge"
     deps: [demos:web]
     cmds:
-      - python3 -m http.server 8000 --directory demos/web-atlas/www
+      - python3 -m http.server 8000 --directory demos/web-{{.DEMO | default "atlas"}}/www
 
   clean:
     desc: Remove build output
