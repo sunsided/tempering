@@ -47,10 +47,11 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
 | [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections; optional, nothing else depends on it |
+| [`temper-gradient`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-gradient) | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
-| [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational and Stable Neo-Hookean materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable |
+| [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational and Stable Neo-Hookean materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable; with `gradient`, any objective as a `temper-gradient` function |
 
 ## Examples
 
@@ -60,6 +61,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`dungeon_incremental`](https://github.com/sunsided/temper-spike/tree/main/examples/dungeon_incremental) | incremental energy terms in a dungeon layout |
 | [`embedded_fixed`](https://github.com/sunsided/temper-spike/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
 | [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests, a manufactured heat problem and a cantilever for `femto-core` and `femto-solve` |
+| [`facility_refinement`](https://github.com/sunsided/temper-spike/tree/main/examples/facility_refinement) | annealing a facility layout, then refining the depot positions with L-BFGS |
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
 
 ## Working with the planning-and-search crates
