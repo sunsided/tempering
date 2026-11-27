@@ -62,6 +62,10 @@ impl<S: Real> Schedule<S> for Geometric<S> {
 ///
 /// This is the slow schedule of the classic convergence proofs. The offset of two makes step
 /// zero well defined, with `T(0) = scale / ln 2`.
+///
+/// The step index is converted with [`Real::from_count`]. Beyond the mantissa width (2^24
+/// steps for `f32`, 2^53 for `f64`) neighboring steps round to the same value, so the
+/// schedule becomes piecewise constant there. It never increases.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Logarithmic<S> {
     /// Numerator of the schedule. Finite and positive.

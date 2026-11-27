@@ -244,10 +244,14 @@ where
     ///
     /// # Errors
     ///
-    /// Reports what [`log_acceptance`] reports: [`Error::NonFiniteEnergy`] for a NaN delta,
-    /// [`Error::InvalidTemperature`] for a bad schedule value and
-    /// [`Error::InvalidProbability`] for bad proposal log-probabilities. The problem is not
-    /// modified and the step counter does not advance; the offending proposal is dropped.
+    /// Reports what [`log_acceptance`] reports. In every case the problem is not modified and
+    /// the step counter does not advance.
+    ///
+    /// - [`Error::InvalidTemperature`] for a bad schedule value. This is detected before a
+    ///   proposal is drawn: no random numbers are consumed and a pending proposal is kept.
+    /// - [`Error::NonFiniteEnergy`] for a NaN delta and [`Error::InvalidProbability`] for bad
+    ///   proposal log-probabilities. The offending proposal is dropped, so the random numbers
+    ///   it consumed are gone and the run is no longer on the path it would have taken.
     pub fn step<Q, R>(
         &mut self,
         problem: &mut P,
@@ -258,9 +262,10 @@ where
         Q: HastingsProposal<P>,
         R: Rng + ?Sized,
     {
+        let temperature = self.checked_temperature()?;
         let pending = self.take_or_propose(problem, proposal, rng);
 
-        self.decide_pending(pending, problem, rng)
+        self.decide_pending(pending, temperature, problem, rng)
     }
 
     /// Processes proposals until the budget or the step limit stops the run.
@@ -282,7 +287,8 @@ where
     /// # Errors
     ///
     /// Same as [`step`](Self::step). Proposals processed before the failing one stay applied
-    /// and charged; the failing one is neither.
+    /// and charged; the failing one is neither. No [`Progress`] is returned in that case: read
+    /// what was done from `budget` and [`state`](Self::state).
     pub fn advance<Q, R>(
         &mut self,
         problem: &mut P,
@@ -305,6 +311,7 @@ where
                 break StopReason::BudgetExhausted;
             }
 
+            let temperature = self.checked_temperature()?;
             let pending = self.take_or_propose(problem, proposal, rng);
             let cost = pending.cost;
 
@@ -313,7 +320,7 @@ where
                 break StopReason::BudgetExhausted;
             }
 
-            self.decide_pending(pending, problem, rng)?;
+            self.decide_pending(pending, temperature, problem, rng)?;
             budget.charge(cost)?;
             spent = spent.saturating_add(cost);
         };
@@ -345,10 +352,25 @@ where
         }
     }
 
-    /// Evaluates, decides and, if accepted, applies one drawn proposal.
+    /// Reads the temperature of the next proposal and refuses values the rule cannot use.
+    ///
+    /// Checking before a proposal is drawn means a bad schedule value consumes no random
+    /// numbers and leaves a pending proposal in place.
+    fn checked_temperature(&self) -> Result<P::Energy, Error> {
+        let temperature = self.temperature();
+
+        if !temperature.is_finite() || temperature < P::Energy::ZERO {
+            return Err(Error::InvalidTemperature);
+        }
+
+        Ok(temperature)
+    }
+
+    /// Evaluates, decides and, if accepted, applies one drawn proposal at `temperature`.
     fn decide_pending<R: Rng + ?Sized>(
         &mut self,
         pending: Pending<P::Move, P::Energy>,
+        temperature: P::Energy,
         problem: &mut P,
         rng: &mut R,
     ) -> Result<StepReport<P::Energy>, Error> {
@@ -359,7 +381,6 @@ where
         } = pending.proposed;
 
         let step = self.state.step;
-        let temperature = self.schedule.temperature(step);
         let delta = problem.delta_energy(&mv);
         let log_alpha = log_acceptance(delta, temperature, log_q_forward, log_q_reverse)?;
         let accepted = decide(log_alpha, rng);

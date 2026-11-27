@@ -214,3 +214,43 @@ fn annealing_improves_the_stacked_fixture() {
     assert_eq!(initial.to_bits(), 1089.0_f64.to_bits());
     assert_eq!(annealer.state().best_energy.to_bits(), 273.0_f64.to_bits());
 }
+
+/// A schedule failure in the middle of a slice keeps earlier work, draws nothing and leaves
+/// the run resumable on its original path.
+#[test]
+fn mid_slice_temperature_failure_is_recoverable() {
+    /// Step index at which the broken schedule returns NaN.
+    const BAD_STEP: u64 = 7;
+    let broken = FromFn(|step| if step == BAD_STEP { f64::NAN } else { 30.0 });
+    let healthy = FromFn(|_| 30.0_f64);
+
+    let mut problem = Slotting::stacked();
+    let mut rng = SplitMix64::new(11);
+    let mut annealer = Annealer::new(broken, &problem).unwrap();
+    let mut budget = Budget::Steps(20);
+    let failure = annealer.advance(
+        &mut problem,
+        &mut Symmetric(UniformReassign),
+        &mut rng,
+        &mut budget,
+    );
+
+    let mut reference_problem = Slotting::stacked();
+    let mut reference_rng = SplitMix64::new(11);
+    let mut reference = Annealer::new(healthy, &reference_problem).unwrap();
+    reference
+        .advance(
+            &mut reference_problem,
+            &mut Symmetric(UniformReassign),
+            &mut reference_rng,
+            &mut Budget::Steps(u32::try_from(BAD_STEP).unwrap()),
+        )
+        .unwrap();
+
+    assert_eq!(failure, Err(Error::InvalidTemperature));
+    assert_eq!(annealer.state().step, BAD_STEP);
+    assert_eq!(budget.remaining(), 20 - BAD_STEP);
+    assert_eq!(problem, reference_problem);
+    assert_eq!(annealer.state(), reference.state());
+    assert_eq!(rng, reference_rng, "the failing step must not draw");
+}
