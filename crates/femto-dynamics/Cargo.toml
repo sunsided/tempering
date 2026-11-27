@@ -14,11 +14,15 @@ categories = ["no-std::no-alloc", "mathematics", "science", "simulation", "game-
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["temper-core/std", "femto-core/std", "femto-solve/std"]
+# `AsDifferentiable`: objectives as `temper-gradient` functions, for finite-difference
+# checks and gradient-only minimizers.
+gradient = ["dep:temper-gradient"]
 
 [dependencies]
 temper-core.workspace = true
 femto-core.workspace = true
 femto-solve.workspace = true
+temper-gradient = { workspace = true, optional = true }
 
 [lints]
 workspace = true

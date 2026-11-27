@@ -1,0 +1,30 @@
+[package]
+name = "temper-gradient"
+description = "Allocation-free differentiation contracts, finite-difference checks and a budgeted L-BFGS for refining the continuous part of an annealed state."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["gradient", "lbfgs", "optimization", "no-std", "gamedev"]
+categories = ["no-std::no-alloc", "algorithms", "mathematics", "science", "game-development"]
+
+[features]
+default = []
+# Reserved for future standard-library integration; enables nothing yet.
+std = ["temper-core/std"]
+
+[dependencies]
+temper-core.workspace = true
+libm.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
