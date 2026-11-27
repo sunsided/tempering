@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 
 use femto::Error;
 use femto::boundary::DofMask;
-use femto::dynamics::{Integrator, NewtonConfig, Objective, Scheme, State};
+use femto::dynamics::{Integrator, NewtonConfig, Objective, Preconditioning, Scheme, State};
 use temper_core::{Budget, StopReason};
 
 use crate::scene::{Cantilever, FORCE_TOLERANCE, GRAVITY};
@@ -24,6 +24,8 @@ pub struct Settings {
     /// Work units, sweeps over the elements, handed to the integrator per call. A game
     /// would spend one such slice per frame; `u64::MAX` finishes every step in one call.
     pub slice: u64,
+    /// The preconditioner of the conjugate gradient solves inside every Newton step.
+    pub preconditioning: Preconditioning,
 }
 
 impl Settings {
@@ -34,6 +36,7 @@ impl Settings {
         steps: 120,
         damping: 0.5,
         slice: u64::MAX,
+        preconditioning: Preconditioning::Jacobi,
     };
 }
 
@@ -83,12 +86,12 @@ impl Cantilever {
         }
 
         let body = self.body();
-        let mut integrator = Integrator::new(
-            settings.scheme,
-            settings.dt,
-            settings.damping,
-            NewtonConfig::new(FORCE_TOLERANCE),
-        )?;
+        let newton = NewtonConfig {
+            preconditioning: settings.preconditioning,
+            ..NewtonConfig::new(FORCE_TOLERANCE)
+        };
+        let mut integrator =
+            Integrator::new(settings.scheme, settings.dt, settings.damping, newton)?;
         let mut positions = self.rest_positions();
         let mut velocities = vec![0.0; self.dim()];
         let mut accelerations = self.initial_accelerations();

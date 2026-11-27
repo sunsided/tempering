@@ -64,7 +64,10 @@ impl Model {
     /// Never: the material constants of this example are valid.
     #[must_use]
     pub fn stable_neo_hookean() -> Self {
-        Self::StableNeoHookean(StableNeoHookean::new(&linear()))
+        let material = StableNeoHookean::new(&linear())
+            .expect("the material constants of this example are valid");
+
+        Self::StableNeoHookean(material)
     }
 
     /// A short lowercase name for tables and CSV output.

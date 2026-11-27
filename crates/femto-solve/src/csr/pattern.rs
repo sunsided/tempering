@@ -35,8 +35,9 @@ pub const fn pattern_capacity<const N: usize>(cells: usize, components: usize) -
 ///   entries.
 /// - An [`Error::Core`] workspace error if `col_indices` has fewer than
 ///   [`pattern_capacity`] entries.
-/// - [`Error::InvalidStructure`] if a cell refers to a node that does not exist, or if the
-///   index type `I` cannot represent the working capacity.
+/// - [`Error::InvalidStructure`] if a cell refers to a node that does not exist, if the
+///   index type `I` cannot represent the working capacity, or if `nodes * components + 1`
+///   overflows `usize`.
 pub fn build_pattern<I: Index, const N: usize>(
     cells: &[[I; N]],
     nodes: usize,
@@ -44,9 +45,13 @@ pub fn build_pattern<I: Index, const N: usize>(
     row_offsets: &mut [I],
     col_indices: &mut [I],
 ) -> Result<usize, Error> {
-    let rows = nodes * components;
+    let offsets = nodes
+        .checked_mul(components)
+        .and_then(|rows| rows.checked_add(1))
+        .ok_or(Error::InvalidStructure)?;
+    let rows = offsets - 1;
     let capacity = pattern_capacity::<N>(cells.len(), components);
-    ensure_len(rows + 1, row_offsets.len())?;
+    ensure_len(offsets, row_offsets.len())?;
     ensure_capacity(capacity, col_indices.len())?;
 
     if I::from_usize(capacity.max(rows)).is_none() || !nodes_in_range(cells, nodes) {
@@ -247,5 +252,19 @@ mod tests {
             build_pattern(&many_cells, 4, 1, &mut offsets, &mut big_columns),
             Err(Error::InvalidStructure)
         );
+    }
+
+    /// A number of rows that does not fit `usize` is an error, not a panic.
+    #[test]
+    fn overflowing_dimensions_are_rejected() {
+        let mut offsets = [0_u16; 1];
+        let mut columns = [0_u16; 64];
+
+        for (nodes, components) in [(usize::MAX, 2), (usize::MAX, 1)] {
+            assert_eq!(
+                build_pattern(&CELLS, nodes, components, &mut offsets, &mut columns),
+                Err(Error::InvalidStructure)
+            );
+        }
     }
 }

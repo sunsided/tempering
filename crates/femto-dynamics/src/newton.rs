@@ -3,7 +3,7 @@
 use femto_core::boundary::DofMask;
 use femto_core::operator::{Constrained, split_scratch};
 use femto_core::{Error, Scalar, ensure_len};
-use femto_solve::preconditioner::Identity;
+use femto_solve::preconditioner::{Identity, Preconditioner};
 use femto_solve::{ConjugateGradient, Criteria, LinearOperator, Workspace};
 use temper_core::{Budget, Cost, Progress, StopReason};
 
@@ -12,6 +12,21 @@ use crate::objective::Linearized;
 
 /// What one sweep over the elements costs: a gradient or a value of the objective.
 const SWEEP: Cost = Cost::new(0, 1, 1);
+
+/// How the inner conjugate gradient solve of a [`Newton`] step is preconditioned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Preconditioning {
+    /// Plain conjugate gradients.
+    None,
+    /// Division by the main diagonal of the Hessian at the initial guess of the solve.
+    ///
+    /// The diagonal is evaluated once per solve with [`Objective::hessian_diagonal`], as
+    /// one sweep, and reused for every step. Entries that are not
+    /// positive are replaced by their magnitude, or by one if they vanish, so the
+    /// preconditioner stays positive definite where the Hessian is not.
+    #[default]
+    Jacobi,
+}
 
 /// Parameters of a [`Newton`] solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -44,13 +59,15 @@ pub struct NewtonConfig<S> {
     /// instead: it is accepted if the slope along the step has shrunk to at most 90 % of
     /// its initial magnitude. Zero disables this and makes the search purely value based.
     pub value_resolution: S,
+    /// The preconditioner of the inner conjugate gradient solves.
+    pub preconditioning: Preconditioning,
 }
 
 impl<S: Scalar> NewtonConfig<S> {
     /// A configuration with the given absolute tolerance and conservative defaults: no
     /// relative tolerance, 50 steps, inner tolerance `1e-6`, 1000 inner iterations, Armijo
-    /// constant `1e-4`, 30 halvings and a value resolution of the square root of the
-    /// machine epsilon.
+    /// constant `1e-4`, 30 halvings, a value resolution of the square root of the machine
+    /// epsilon and Jacobi preconditioning.
     #[must_use]
     pub fn new(absolute: S) -> Self {
         Self {
@@ -62,6 +79,7 @@ impl<S: Scalar> NewtonConfig<S> {
             sufficient_decrease: S::from_f64(1e-4),
             max_backtracks: 30,
             value_resolution: S::EPSILON.sqrt(),
+            preconditioning: Preconditioning::Jacobi,
         }
     }
 
@@ -87,7 +105,7 @@ impl<S: Scalar> NewtonConfig<S> {
 pub struct NewtonStats<S> {
     /// Accepted steps.
     pub iterations: u32,
-    /// Conjugate gradient iterations summed over all steps.
+    /// Conjugate gradient iterations summed over all steps, saturating.
     pub linear_iterations: u32,
     /// Gradient norm of the initial guess, on the free degrees of freedom.
     pub initial_residual: S,
@@ -103,6 +121,8 @@ pub struct NewtonStats<S> {
 enum Phase<S> {
     /// The gradient of the current iterate has to be evaluated.
     Gradient,
+    /// The preconditioner of the inner linear solves has to be built.
+    Precondition,
     /// The inner linear solve for the step is running.
     Linear,
     /// The line search along the computed step is running.
@@ -160,6 +180,8 @@ struct Parts<'w, S> {
     step: &'w mut [S],
     /// The trial point of the line search.
     trial: &'w mut [S],
+    /// Reciprocals of the preconditioner's diagonal. Unused without preconditioning.
+    inverse_diagonal: &'w mut [S],
     /// The buffer of the conjugate gradient workspace.
     linear: &'w mut [S],
     /// Scratch for evaluations of the objective.
@@ -176,6 +198,8 @@ struct Parts<'w, S> {
 /// stateDiagram-v2
 ///     [*] --> Gradient
 ///     Gradient --> Finished: converged or iteration limit
+///     Gradient --> Precondition: first step, Jacobi
+///     Precondition --> Linear: Hessian diagonal
 ///     Gradient --> Linear: 1 sweep
 ///     Linear --> Search: CG done, 1 sweep per iteration
 ///     Search --> Gradient: step accepted, 1 or 2 sweeps per trial
@@ -245,11 +269,11 @@ impl<S: Scalar> Newton<S> {
         }
     }
 
-    /// Returns the workspace length a solve of `problem` needs: seven vectors plus twice
-    /// the problem's scratch.
+    /// Returns the workspace length a solve of `problem` needs: nine vectors plus twice
+    /// the problem's scratch. The length does not depend on the configuration.
     #[must_use]
     pub fn workspace_len<P: Objective<S>>(problem: &P) -> usize {
-        7 * problem.dim() + 2 * problem.scratch_len()
+        9 * problem.dim() + 2 * problem.scratch_len()
     }
 
     /// Statistics of the solve so far.
@@ -307,6 +331,14 @@ impl<S: Scalar> Newton<S> {
                 Phase::Gradient => {
                     self.evaluate_gradient(problem, constrained, x, &mut parts, budget, &mut spent)?
                 }
+                Phase::Precondition => self.build_preconditioner(
+                    problem,
+                    constrained,
+                    x,
+                    &mut parts,
+                    budget,
+                    &mut spent,
+                )?,
                 Phase::Linear => {
                     self.solve_step(problem, constrained, x, &mut parts, budget, &mut spent)?
                 }
@@ -362,7 +394,45 @@ impl<S: Scalar> Newton<S> {
         if self.phase == Phase::Linear {
             self.linear.reset();
             parts.step.fill(S::ZERO);
+
+            if self.stats.iterations == 0 && self.config.preconditioning == Preconditioning::Jacobi
+            {
+                self.phase = Phase::Precondition;
+            }
         }
+
+        Ok(Flow::Continue)
+    }
+
+    /// Evaluates the diagonal of the Hessian and stores the reciprocals of its entries,
+    /// made positive, for the inner solves of this Newton solve.
+    fn build_preconditioner<P: Objective<S>>(
+        &mut self,
+        problem: &P,
+        constrained: DofMask<'_>,
+        x: &[S],
+        parts: &mut Parts<'_, S>,
+        budget: &mut Budget,
+        spent: &mut Cost,
+    ) -> Result<Flow, Error> {
+        if !charge(budget, spent, SWEEP) {
+            return Ok(Flow::OutOfBudget);
+        }
+
+        problem.hessian_diagonal(x, parts.inverse_diagonal, parts.scratch)?;
+
+        for (index, entry) in parts.inverse_diagonal.iter_mut().enumerate() {
+            let inverse = S::ONE / entry.abs();
+            let usable = inverse.is_finite() && inverse > S::ZERO;
+
+            *entry = if usable && !constrained.is_constrained(index) {
+                inverse
+            } else {
+                S::ONE
+            };
+        }
+
+        self.phase = Phase::Linear;
 
         Ok(Flow::Continue)
     }
@@ -393,19 +463,35 @@ impl<S: Scalar> Newton<S> {
         spent: &mut Cost,
     ) -> Result<Flow, Error> {
         let operator = Constrained::new(Linearized { problem, point: x }, constrained)?;
+        let jacobi = self.config.preconditioning == Preconditioning::Jacobi;
         let mut workspace =
-            Workspace::new(parts.linear, operator.dim(), false, operator.scratch_len())?;
+            Workspace::new(parts.linear, operator.dim(), jacobi, operator.scratch_len())?;
         let before = (self.linear.stats().iterations, self.linear.spent());
-        let outcome = self.linear.advance(
-            &operator,
-            &Identity,
-            parts.rhs,
-            parts.step,
-            &mut workspace,
-            budget,
-        );
+        let outcome = if jacobi {
+            let scaling = InverseDiagonal(parts.inverse_diagonal);
+            self.linear.advance(
+                &operator,
+                &scaling,
+                parts.rhs,
+                parts.step,
+                &mut workspace,
+                budget,
+            )
+        } else {
+            self.linear.advance(
+                &operator,
+                &Identity,
+                parts.rhs,
+                parts.step,
+                &mut workspace,
+                budget,
+            )
+        };
         let after = self.linear.spent();
-        self.stats.linear_iterations += self.linear.stats().iterations - before.0;
+        self.stats.linear_iterations = self
+            .stats
+            .linear_iterations
+            .saturating_add(self.linear.stats().iterations - before.0);
         *spent = spent.saturating_add(Cost::new(
             after.steps - before.1.steps,
             after.evaluations - before.1.evaluations,
@@ -542,6 +628,22 @@ impl<S: Scalar> Newton<S> {
     }
 }
 
+/// Multiplication by stored reciprocals of a diagonal: the Jacobi preconditioner.
+struct InverseDiagonal<'a, S>(&'a [S]);
+
+impl<S: Scalar> Preconditioner<S> for InverseDiagonal<'_, S> {
+    fn apply(&self, residual: &[S], out: &mut [S]) -> Result<(), Error> {
+        ensure_len(self.0.len(), residual.len())?;
+        ensure_len(self.0.len(), out.len())?;
+
+        for ((entry, &value), &inverse) in out.iter_mut().zip(residual).zip(self.0) {
+            *entry = value * inverse;
+        }
+
+        Ok(())
+    }
+}
+
 /// Evaluates the objective at the trial point. Returns `None` where it cannot be evaluated
 /// or is not finite, which the line search treats as a rejected step.
 fn trial_value<S: Scalar, P: Objective<S>>(
@@ -597,13 +699,15 @@ fn split<S>(
     let (rhs, rest) = split_scratch(workspace, dim)?;
     let (step, rest) = split_scratch(rest, dim)?;
     let (trial, rest) = split_scratch(rest, dim)?;
-    let (linear, rest) = split_scratch(rest, 4 * dim + problem_scratch)?;
+    let (inverse_diagonal, rest) = split_scratch(rest, dim)?;
+    let (linear, rest) = split_scratch(rest, 5 * dim + problem_scratch)?;
     let (scratch, _) = split_scratch(rest, problem_scratch)?;
 
     Ok(Parts {
         rhs,
         step,
         trial,
+        inverse_diagonal,
         linear,
         scratch,
     })

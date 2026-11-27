@@ -102,7 +102,7 @@ fn integrator(scheme: Scheme<f64>, dt: f64, damping: f64) -> Integrator<f64> {
 
 /// The material of the test bodies.
 fn material() -> StableNeoHookean<f64> {
-    StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap())
+    StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap()).unwrap()
 }
 
 /// Simulates the unit-mass spring with damping `damping` from `x = 1` at rest up to time

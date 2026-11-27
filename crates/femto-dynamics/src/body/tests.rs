@@ -119,7 +119,7 @@ fn corotational_body_is_consistent() {
 /// The Stable Neo-Hookean body is consistent.
 #[test]
 fn stable_neo_hookean_body_is_consistent() {
-    assert_consistent(StableNeoHookean::new(&linear()));
+    assert_consistent(StableNeoHookean::new(&linear()).unwrap());
 }
 
 /// A rigidly moved body stores no energy and exerts no forces.
@@ -130,7 +130,7 @@ fn rigid_motion_is_free() {
     let x = deformed(&nodes, 0.0);
     let zero = vec![0.0; x.len()];
 
-    let stable = ElasticBody::new(mesh, StableNeoHookean::new(&linear()));
+    let stable = ElasticBody::new(mesh, StableNeoHookean::new(&linear()).unwrap());
     assert!(stable.value(&x, &mut []).unwrap().abs() < 1e-11);
     assert_all_close(&forces(&stable, &x), &zero, 1e-10);
     assert!((stable.min_volume_ratio(&x).unwrap() - 1.0).abs() < 1e-12);
@@ -149,7 +149,7 @@ fn inversion_is_reported() {
     let mirrored: Vec<[f64; 3]> = nodes.iter().map(|&[x, y, z]| [x, y, -z]).collect();
     let x = flatten(&mirrored);
 
-    let stable = ElasticBody::new(mesh, StableNeoHookean::new(&linear()));
+    let stable = ElasticBody::new(mesh, StableNeoHookean::new(&linear()).unwrap());
     assert!((stable.min_volume_ratio(&x).unwrap() + 1.0).abs() < 1e-12);
     assert!(stable.value(&x, &mut []).unwrap().is_finite());
     assert!(forces(&stable, &x).iter().all(|force| force.is_finite()));
@@ -163,7 +163,7 @@ fn inversion_is_reported() {
 fn dimensions_are_checked() {
     let (nodes, cells) = bar(1);
     let mesh = MeshView::new(&nodes, &cells).unwrap();
-    let body = ElasticBody::new(mesh, StableNeoHookean::new(&linear()));
+    let body = ElasticBody::new(mesh, StableNeoHookean::new(&linear()).unwrap());
     let mismatch = Error::DimensionMismatch {
         expected: 24,
         provided: 23,
@@ -196,4 +196,30 @@ fn mass_and_weight_add_up() {
     assert!((total(&weight, 1) + 75.0).abs() < 1e-12);
     assert!((total(&weight, 2) - 7.5).abs() < 1e-12);
     assert!(mass.iter().all(|&entry| entry > 0.0));
+}
+
+/// The Hessian diagonal agrees with the tangent applied to unit displacements.
+#[test]
+fn hessian_diagonal_matches_the_tangent() {
+    let (nodes, cells) = bar(2);
+    let mesh = MeshView::new(&nodes, &cells).unwrap();
+    let body = ElasticBody::new(mesh, StableNeoHookean::new(&linear()).unwrap());
+    let x = deformed(&nodes, 0.08);
+    let mut diagonal = vec![0.0; x.len()];
+    body.hessian_diagonal(&x, &mut diagonal, &mut []).unwrap();
+
+    let expected: Vec<f64> = (0..x.len())
+        .map(|dof| {
+            let mut unit = vec![0.0; x.len()];
+            let mut column = vec![0.0; x.len()];
+            unit[dof] = 1.0;
+            body.apply_jacobian(&x, &unit, &mut column, &mut [])
+                .unwrap();
+
+            column[dof]
+        })
+        .collect();
+
+    assert_all_close(&diagonal, &expected, 1e-10);
+    assert!(diagonal.iter().all(|&entry| entry > 0.0));
 }

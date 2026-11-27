@@ -155,6 +155,16 @@ impl<S: Scalar, P: Objective<S>> Objective<S> for TimeStep<'_, S, P> {
 
         Ok(value)
     }
+
+    fn hessian_diagonal(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error> {
+        self.potential.hessian_diagonal(x, out, scratch)?;
+
+        for (entry, &mass) in out.iter_mut().zip(self.mass) {
+            *entry += self.inertia * mass;
+        }
+
+        Ok(())
+    }
 }
 
 /// An implicit time integrator for a body with lumped masses.
@@ -233,7 +243,7 @@ impl<S: Scalar> Integrator<S> {
         self.newton.stats()
     }
 
-    /// Returns the workspace length [`advance`](Self::advance) needs for `potential`: nine
+    /// Returns the workspace length [`advance`](Self::advance) needs for `potential`: eleven
     /// vectors plus twice the potential's scratch.
     #[must_use]
     pub fn workspace_len<P: Objective<S>>(potential: &P) -> usize {

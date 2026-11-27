@@ -40,5 +40,5 @@ mod testing;
 pub use body::{ElasticBody, gravity_load, lumped_mass};
 pub use femto_core::Error;
 pub use integrator::{Integrator, Scheme, State};
-pub use newton::{Newton, NewtonConfig, NewtonStats};
+pub use newton::{Newton, NewtonConfig, NewtonStats, Preconditioning};
 pub use objective::{Objective, StaticProblem};

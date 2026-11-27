@@ -68,6 +68,21 @@ impl Objective<f64> for Separable {
                 .ok_or(Error::InvertedElement)
         })
     }
+
+    fn hessian_diagonal(
+        &self,
+        x: &[f64],
+        out: &mut [f64],
+        _scratch: &mut [f64],
+    ) -> Result<(), Error> {
+        ensure_len(self.dim, x.len())?;
+
+        for (entry, &position) in out.iter_mut().zip(x) {
+            *entry = (self.curvature)(position);
+        }
+
+        Ok(())
+    }
 }
 
 /// A linear spring of stiffness `STIFFNESS` on every unknown: `STIFFNESS / 2 * x^2`.

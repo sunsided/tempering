@@ -165,6 +165,36 @@ impl<S: Scalar, I: Index, M: Hyperelastic<S>> Objective<S> for ElasticBody<'_, S
 
         Ok(energy)
     }
+
+    /// For every node of every cell the tangent is applied to the three unit displacements
+    /// of that node: twelve stress differentials per cell, where a tangent application
+    /// needs one. It is still a single sweep over the cells and is budgeted as one.
+    fn hessian_diagonal(&self, x: &[S], out: &mut [S], _scratch: &mut [S]) -> Result<(), Error> {
+        ensure_len(self.dim(), x.len())?;
+        ensure_len(self.dim(), out.len())?;
+        out.fill(S::ZERO);
+
+        for cell in 0..self.rest.cell_count() {
+            let deformed = self.deformed(cell, x)?;
+            let volume = deformed.rest.measure();
+            let mut diagonal = [[S::ZERO; 3]; 4];
+
+            for (entries, shape) in diagonal.iter_mut().zip(deformed.rest.gradients()) {
+                for (axis, entry) in entries.iter_mut().enumerate() {
+                    let mut change = [[S::ZERO; 3]; 3];
+                    change[axis] = *shape;
+                    let stress = self
+                        .material
+                        .first_piola_differential(&deformed.gradient, &change)?;
+                    *entry = volume * tensor::mul_vec(&stress, shape)[axis];
+                }
+            }
+
+            self.rest.scatter_add(cell, &diagonal, out)?;
+        }
+
+        Ok(())
+    }
 }
 
 /// Writes the lumped mass of every degree of freedom of a tetrahedral mesh into `out`.

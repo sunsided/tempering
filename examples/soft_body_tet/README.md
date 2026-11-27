@@ -35,8 +35,29 @@ The bar swings around its static equilibrium, a tip drop of 0.426 m. No cell com
 inverting.
 
 The binary hands the integrator at most 40 sweeps over the elements per call, the way a
-frame loop would. The 120 time steps take 28 336 sweeps in 742 calls, and the motion is
+frame loop would. The 120 time steps take 20 873 sweeps in 598 calls, and the motion is
 bit-identical to a run without a budget.
+
+## Preconditioning
+
+The conjugate gradient solve inside every Newton step is Jacobi preconditioned by default:
+the diagonal of the tangent is evaluated once per time step and reused for all of its
+Newton steps. Measured over the 120 time steps of the scenario, release build:
+
+| cubes through the thickness | sweeps per step, plain | sweeps per step, Jacobi | saved | run time, plain | run time, Jacobi |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 98 | 89 | 10 % | 0.05 s | 0.05 s |
+| 2 | 236 | 174 | 26 % | 0.94 s | 0.69 s |
+| 3 | 357 | 258 | 28 % | 4.8 s | 3.6 s |
+| 4 | 455 | 341 | 25 % | 14.4 s | 11.2 s |
+
+Both variants produce the same motion to the tolerance of the Newton solves. The diagonal
+costs twelve stress differentials per cell where a tangent application costs one; it is
+budgeted as a single sweep and its real cost is included in the run times.
+
+Jacobi preconditioning removes the effect of unevenly scaled rows, here the lighter and
+softer boundary nodes. It does not change how the iteration count grows with mesh
+refinement; that would take a multilevel method.
 
 ## What the tests assert
 
