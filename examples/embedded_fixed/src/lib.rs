@@ -34,10 +34,9 @@
 //!
 //! Nothing in this example is floating point. Energies are `i32`, the temperature is fixed
 //! point, the random number generator is 32-bit integer arithmetic, and the acceptance test
-//! of the annealer consists of integer multiplications and a table lookup. A
-//! Cortex-M0 without a floating-point unit and a 64-bit host therefore compute the same run
-//! by construction, and the
-//! firmware links no floating-point routine at all.
+//! of the annealer consists of integer multiplications and a table lookup. A Cortex-M0
+//! without a floating-point unit and a 64-bit host therefore compute the same run by
+//! construction, and the firmware links no floating-point routine at all.
 
 #![no_std]
 #![forbid(unsafe_code)]

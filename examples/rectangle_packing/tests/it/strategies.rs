@@ -20,7 +20,7 @@ pub fn atlases() -> impl Strategy<Value = Atlas> {
 
         for _ in 0..warm_up {
             let mv = Mover.propose(&atlas, &mut rng);
-            let _undo = atlas.apply(&mv);
+            let _undo = atlas.apply(&mv, atlas.evaluate(&mv).delta);
         }
 
         atlas
