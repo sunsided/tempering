@@ -6,7 +6,7 @@ use embedded_fixed::{
 };
 use proptest::prelude::{Strategy, any, prop_assert, prop_assert_eq, proptest};
 use temper_sa::contract::delta_residual;
-use temper_sa::{Proposal, ReversibleProblem, Snapshot};
+use temper_sa::{Annealer, Geometric, Proposal, ReversibleProblem};
 
 /// Returns a proptest strategy for arbitrary valid assignments.
 fn assignments() -> impl Strategy<Value = [u8; TASKS]> {
@@ -72,18 +72,22 @@ proptest! {
         prop_assert_eq!(timetable.full_energy(), energy);
     }
 
-    /// Restoring a snapshot brings back the assignment together with matching caches.
+    /// Restoring a checkpoint brings back the assignment together with matching caches.
+    ///
+    /// Goes through the annealer, which is how snapshot storage is handed over in practice.
     #[test]
     fn snapshot_round_trips(mut slots in assignments(), mut other in assignments()) {
         let expected = slots;
         let mut storage = [0; TASKS];
-        let mut snapshot = &mut storage;
+        let schedule = Geometric::new(1.0_f32, 0.5).expect("valid schedule");
 
         let saved = Timetable::from_assignment(&mut slots).expect("slots are valid");
-        saved.snapshot_into(&mut snapshot);
+        let mut annealer =
+            Annealer::with_checkpoint(schedule, &saved, &mut storage).expect("finite energy");
+        prop_assert_eq!(&**annealer.best_snapshot(), &expected);
 
         let mut timetable = Timetable::from_assignment(&mut other).expect("slots are valid");
-        timetable.restore_from(&snapshot);
+        annealer.restore_best(&mut timetable);
 
         prop_assert_eq!(timetable.assignment(), &expected);
         prop_assert!(caches_are_fresh(&timetable));
