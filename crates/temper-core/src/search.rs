@@ -6,22 +6,22 @@
 //! | | `temper-core` | `search-core` |
 //! |---|---|---|
 //! | Budget | the enum [`Budget`]: what is *left* of one counter | the trait [`search_core::Budget<T>`]: a predicate over what was *done* |
-//! | Counters | the fixed [`Cost`] (steps, evaluations, work units) | the algorithm's own statistics type `T` |
+//! | Counters | the fixed [`Work`] (steps, evaluations, work units) | the algorithm's own statistics type `T` |
 //! | Passed | by `&mut`, decremented, the remainder is handed on | by value, the counters restart from zero in each call |
 //! | Check | a unit of work is refused if it does not fit: never overdrawn | asked before each unit of work: stops once the limit is reached |
 //! | Outcome | [`Progress`] with a [`StopReason`] | `Status` |
 //!
 //! This module converts in both directions:
 //!
-//! - **A [`Budget`] is a `search_core::Budget<Cost>`.** Hand `Budget::Steps(500)` to a search
-//!   that reports its work as a [`Cost`], and it stops after 500 steps.
-//! - **[`advance_under`] runs a solver of this family under any `search_core::Budget<Cost>`**,
+//! - **A [`Budget`] is a `search_core::Budget<Work>`.** Hand `Budget::Steps(500)` to a search
+//!   that reports its work as a [`Work`], and it stops after 500 steps.
+//! - **[`advance_under`] runs a solver of this family under any `search_core::Budget<Work>`**,
 //!   for example a closure or a wall-clock deadline written for the search crates.
 //! - **A [`StopReason`] converts into a `Status`.**
 //!
 //! ```mermaid
 //! flowchart LR
-//!     tb["temper_core::Budget"] -->|"impl search_core::Budget&lt;Cost&gt;"| sb["search_core::Budget&lt;Cost&gt;"]
+//!     tb["temper_core::Budget"] -->|"impl search_core::Budget&lt;Work&gt;"| sb["search_core::Budget&lt;Work&gt;"]
 //!     sb -->|advance_under, one unit per check| solver["solver.advance(&mut Budget)"]
 //!     solver -->|"Progress.stop.into()"| status["search_core::Status"]
 //! ```
@@ -36,9 +36,9 @@
 
 use search_core::Status;
 
-use crate::{Budget, Cost, Progress, StopReason};
+use crate::{Budget, Progress, StopReason, Work};
 
-impl search_core::Budget<Cost> for Budget {
+impl search_core::Budget<Work> for Budget {
     /// Returns `true` once the counter this budget limits has reached the limit.
     ///
     /// The budget is read as the allowance of one call, which is the `search-core`
@@ -49,14 +49,14 @@ impl search_core::Budget<Cost> for Budget {
     ///
     /// ```
     /// use search_core::Budget as _;
-    /// use temper_core::{Budget, Cost};
+    /// use temper_core::{Budget, Work};
     ///
     /// let mut budget = Budget::Evaluations(3);
     ///
-    /// assert!(!budget.exhausted(&Cost::new(9, 2, 40)));
-    /// assert!(budget.exhausted(&Cost::new(9, 3, 40)));
+    /// assert!(!budget.exhausted(&Work::new(9, 2, 40)));
+    /// assert!(budget.exhausted(&Work::new(9, 3, 40)));
     /// ```
-    fn exhausted(&mut self, spent: &Cost) -> bool {
+    fn exhausted(&mut self, spent: &Work) -> bool {
         self.relevant(*spent) >= self.remaining()
     }
 }
@@ -100,7 +100,7 @@ impl From<StopReason> for Status {
 ///
 /// ```
 /// use temper_core::search::advance_under;
-/// use temper_core::{Budget, Cost, Error, Progress, StopReason};
+/// use temper_core::{Budget, Work, Error, Progress, StopReason};
 ///
 /// /// A solver that counts down, one step per unit of the counter.
 /// struct Countdown(u32);
@@ -108,8 +108,8 @@ impl From<StopReason> for Status {
 /// impl Countdown {
 ///     /// Takes as many steps as `budget` allows.
 ///     fn advance(&mut self, budget: &mut Budget) -> Result<Progress, Error> {
-///         let mut spent = Cost::ZERO;
-///         let step = Cost::new(1, 0, 1);
+///         let mut spent = Work::ZERO;
+///         let step = Work::new(1, 0, 1);
 ///
 ///         while self.0 > 0 {
 ///             if budget.charge(step).is_err() {
@@ -126,8 +126,8 @@ impl From<StopReason> for Status {
 ///
 /// let mut solver = Countdown(5);
 ///
-/// // Any `search_core::Budget<Cost>` works: here a closure.
-/// let per_frame = |spent: &Cost| spent.steps >= 3;
+/// // Any `search_core::Budget<Work>` works: here a closure.
+/// let per_frame = |spent: &Work| spent.steps >= 3;
 /// let progress = advance_under(per_frame, Budget::Steps(1), |unit| solver.advance(unit))?;
 /// assert_eq!((progress.spent.steps, progress.stop), (3, StopReason::BudgetExhausted));
 ///
@@ -141,9 +141,9 @@ pub fn advance_under<B, E>(
     mut slice: impl FnMut(&mut Budget) -> Result<Progress, E>,
 ) -> Result<Progress, E>
 where
-    B: search_core::Budget<Cost>,
+    B: search_core::Budget<Work>,
 {
-    let mut spent = Cost::ZERO;
+    let mut spent = Work::ZERO;
 
     loop {
         if budget.exhausted(&spent) {
@@ -156,7 +156,7 @@ where
         let progress = slice(&mut allowance)?;
         spent = spent.saturating_add(progress.spent);
 
-        if progress.is_finished() || progress.spent == Cost::ZERO {
+        if progress.is_finished() || progress.spent == Work::ZERO {
             return Ok(Progress::new(spent, progress.stop));
         }
     }
@@ -176,7 +176,7 @@ mod tests {
     use search_core::{Budget as _, Status, Unlimited};
 
     use super::advance_under;
-    use crate::{Budget, Cost, Error, Progress, StopReason};
+    use crate::{Budget, Error, Progress, StopReason, Work};
 
     /// A solver with `left` steps to go; step `i` costs `i % 3 + 1` work units.
     struct Stairs {
@@ -198,10 +198,10 @@ mod tests {
             reason = "has the signature of a real solver call, which can fail"
         )]
         fn advance(&mut self, budget: &mut Budget) -> Result<Progress, Error> {
-            let mut spent = Cost::ZERO;
+            let mut spent = Work::ZERO;
 
             while self.left > 0 {
-                let step = Cost::new(1, 1, u64::from(self.taken % 3) + 1);
+                let step = Work::new(1, 1, u64::from(self.taken % 3) + 1);
 
                 if budget.charge(step).is_err() {
                     return Ok(Progress::new(spent, StopReason::BudgetExhausted));
@@ -219,7 +219,7 @@ mod tests {
     /// Each variant compares its own counter with its limit and ignores the others.
     #[test]
     fn a_budget_is_exhausted_by_its_own_counter_only() {
-        let spent = Cost::new(2, 3, 5);
+        let spent = Work::new(2, 3, 5);
 
         assert!(Budget::Steps(2).exhausted(&spent));
         assert!(!Budget::Steps(3).exhausted(&spent));
@@ -227,7 +227,7 @@ mod tests {
         assert!(!Budget::Evaluations(4).exhausted(&spent));
         assert!(Budget::WorkUnits(5).exhausted(&spent));
         assert!(!Budget::WorkUnits(6).exhausted(&spent));
-        assert!(Budget::Steps(0).exhausted(&Cost::ZERO));
+        assert!(Budget::Steps(0).exhausted(&Work::ZERO));
     }
 
     /// Only a budget stop is `OutOfBudget`.
@@ -268,12 +268,12 @@ mod tests {
     fn an_exhausted_budget_reports_whether_the_run_is_finished() -> Result<(), Error> {
         let mut paused = Stairs::new(2);
         let mut finished = Stairs::new(0);
-        let none = |_: &Cost| true;
+        let none = |_: &Work| true;
 
         let progress = advance_under(none, Budget::Steps(1), |b| paused.advance(b))?;
         assert_eq!(
             progress,
-            Progress::new(Cost::ZERO, StopReason::BudgetExhausted)
+            Progress::new(Work::ZERO, StopReason::BudgetExhausted)
         );
         assert_eq!(paused.taken, 0);
 
@@ -290,7 +290,7 @@ mod tests {
         let mut solver = Stairs::new(9);
         let progress = advance_under(Unlimited, Budget::Steps(1), |b| solver.advance(b))?;
         assert_eq!(progress.stop, StopReason::Completed);
-        assert_eq!(progress.spent, Cost::new(9, 9, 18));
+        assert_eq!(progress.spent, Work::new(9, 9, 18));
 
         // Prices 1, 2, 3, 1, ...: the limit of 4 is first reached at 6.
         let mut solver = Stairs::new(9);
@@ -317,7 +317,7 @@ mod tests {
 
         assert_eq!(
             progress,
-            Progress::new(Cost::ZERO, StopReason::BudgetExhausted)
+            Progress::new(Work::ZERO, StopReason::BudgetExhausted)
         );
 
         Ok(())

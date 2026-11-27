@@ -10,7 +10,7 @@ use femto_core::boundary::DofMask;
 use femto_core::material::LinearIsotropic;
 use femto_core::mesh::MeshView;
 use femto_core::operator::{JacobianAction, ResidualOperator};
-use temper_core::{Budget, Cost, StopReason};
+use temper_core::{Budget, StopReason, Work};
 
 use super::{Newton, NewtonConfig, Preconditioning};
 use crate::material::StableNeoHookean;
@@ -54,11 +54,11 @@ fn minimize_sliced(
     config: NewtonConfig<f64>,
     x: &mut [f64],
     slice: u64,
-) -> Result<(Newton<f64>, StopReason, Cost), Error> {
+) -> Result<(Newton<f64>, StopReason, Work), Error> {
     let free = vec![false; x.len()];
     let mut workspace = vec![0.0; Newton::<f64>::workspace_len(problem)];
     let mut newton = Newton::new(config)?;
-    let mut total = Cost::ZERO;
+    let mut total = Work::ZERO;
 
     loop {
         let mut budget = Budget::WorkUnits(slice);
@@ -105,7 +105,7 @@ impl Hanging {
 
     /// Solves for the deformed shape, handing the solver `slice` work units per call.
     /// Returns the positions, the solver and the total cost.
-    fn solve(&self, slice: u64) -> (Vec<f64>, Newton<f64>, Cost) {
+    fn solve(&self, slice: u64) -> (Vec<f64>, Newton<f64>, Work) {
         let material =
             StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap())
                 .unwrap();
@@ -114,7 +114,7 @@ impl Hanging {
         let mut x = flatten(&self.nodes);
         let mut workspace = vec![0.0; Newton::<f64>::workspace_len(&problem)];
         let mut newton = Newton::new(NewtonConfig::new(1e-9)).unwrap();
-        let mut total = Cost::ZERO;
+        let mut total = Work::ZERO;
 
         loop {
             let progress = newton
@@ -287,7 +287,7 @@ fn finished_solve_is_idle_until_reset() {
 
     assert!(advance(&mut newton, &mut x).spent.work_units > 0);
     x[0] = 5.0;
-    assert_eq!(advance(&mut newton, &mut x).spent, Cost::ZERO);
+    assert_eq!(advance(&mut newton, &mut x).spent, Work::ZERO);
     assert!((x[0] - 5.0).abs() < f64::EPSILON);
 
     newton.reset();

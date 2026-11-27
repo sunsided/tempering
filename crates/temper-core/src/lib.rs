@@ -2,7 +2,7 @@
 //!
 //! This crate holds only what every solver needs regardless of the mathematics it implements:
 //!
-//! - [`Budget`] and [`Cost`]: deterministic limits on how much work one call may perform.
+//! - [`Budget`] and [`Work`]: deterministic limits on how much work one call may perform.
 //! - [`Progress`] and [`StopReason`]: what a budgeted call did and why it returned.
 //! - [`Error`]: a `Copy` error enum without heap-allocated payloads.
 //! - [`Workspace`] and [`Scratch`]: contracts for caller-provided scratch memory.
@@ -26,10 +26,10 @@
 //! # Examples
 //!
 //! ```
-//! use temper_core::{Budget, Cost};
+//! use temper_core::{Budget, Work};
 //!
 //! let mut budget = Budget::WorkUnits(10);
-//! let step = Cost::new(1, 1, 4);
+//! let step = Work::new(1, 1, 4);
 //!
 //! assert!(budget.charge(step).is_ok());
 //! assert!(budget.charge(step).is_ok());
@@ -47,7 +47,7 @@ mod scratch;
 #[cfg(feature = "search-core")]
 pub mod search;
 
-pub use budget::{Budget, Cost};
+pub use budget::{Budget, Work};
 pub use error::Error;
 pub use progress::{Progress, StopReason};
 pub use scratch::{Scratch, Workspace, ensure_capacity};

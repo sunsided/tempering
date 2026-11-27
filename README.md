@@ -43,7 +43,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 
 | Crate | Contents |
 |---|---|
-| [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Cost`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
+| [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
 | [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
 | [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections; optional, nothing else depends on it |
@@ -68,7 +68,7 @@ The integrations with the [planning-and-search](https://sunsided.github.io/plann
 crates are optional. No core crate depends on them in its default build.
 
 - **Budgets.** With the `search-core` feature of `temper-core`, a `Budget` is a
-  `search_core::Budget<Cost>`, and `temper_core::search::advance_under` runs a budgeted solver
+  `search_core::Budget<Work>`, and `temper_core::search::advance_under` runs a budgeted solver
   under any `search-core` budget.
   [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
   compares the two budget models.

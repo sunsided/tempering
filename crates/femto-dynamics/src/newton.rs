@@ -5,13 +5,13 @@ use femto_core::operator::{Constrained, split_scratch};
 use femto_core::{Error, Scalar, ensure_len};
 use femto_solve::preconditioner::{Identity, Preconditioner};
 use femto_solve::{ConjugateGradient, Criteria, LinearOperator, Workspace};
-use temper_core::{Budget, Cost, Progress, StopReason};
+use temper_core::{Budget, Progress, StopReason, Work};
 
 use crate::Objective;
 use crate::objective::Linearized;
 
 /// What one sweep over the elements costs: a gradient or a value of the objective.
-const SWEEP: Cost = Cost::new(0, 1, 1);
+const SWEEP: Work = Work::new(0, 1, 1);
 
 /// How the inner conjugate gradient solve of a [`Newton`] step is preconditioned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -323,7 +323,7 @@ impl<S: Scalar> Newton<S> {
         ensure_len(problem.dim(), constrained.len())?;
 
         let mut parts = split(workspace, problem.dim(), problem.scratch_len())?;
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         loop {
             let flow = match self.phase {
@@ -362,7 +362,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         if !charge(budget, spent, SWEEP) {
             return Ok(Flow::OutOfBudget);
@@ -413,7 +413,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         if !charge(budget, spent, SWEEP) {
             return Ok(Flow::OutOfBudget);
@@ -460,7 +460,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         let operator = Constrained::new(Linearized { problem, point: x }, constrained)?;
         let jacobi = self.config.preconditioning == Preconditioning::Jacobi;
@@ -492,7 +492,7 @@ impl<S: Scalar> Newton<S> {
             .stats
             .linear_iterations
             .saturating_add(self.linear.stats().iterations - before.0);
-        *spent = spent.saturating_add(Cost::new(
+        *spent = spent.saturating_add(Work::new(
             after.steps - before.1.steps,
             after.evaluations - before.1.evaluations,
             after.work_units - before.1.work_units,
@@ -531,7 +531,7 @@ impl<S: Scalar> Newton<S> {
         x: &mut [S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         let start = match search.start {
             Some(start) => start,
@@ -583,7 +583,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Verdict, Error> {
         let value = match search.pending {
             Some(value) => value,
@@ -659,7 +659,7 @@ fn trial_value<S: Scalar, P: Objective<S>>(
 
 /// Deducts `cost` from the budget and adds it to `spent`. Returns `false`, changing
 /// nothing, if it does not fit.
-fn charge(budget: &mut Budget, spent: &mut Cost, cost: Cost) -> bool {
+fn charge(budget: &mut Budget, spent: &mut Work, cost: Work) -> bool {
     if budget.charge(cost).is_err() {
         return false;
     }
