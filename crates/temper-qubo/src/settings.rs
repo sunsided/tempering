@@ -50,8 +50,10 @@ impl Settings {
 
     /// Creates settings with `sweeps` sweeps between two temperatures.
     ///
-    /// The temperatures are in energy units of the model; the inverse temperature `β` of
-    /// `planning-qubo` is `1 / temperature`. The two values may come in either order.
+    /// Both values are temperatures in energy units of the model: larger is hotter. They
+    /// may come in either order; the larger one is the hot end. Do not pass the inverse
+    /// temperatures `β` of `planning_qubo::Schedule::geometric` here: convert them with
+    /// `temperature = 1 / β` first.
     /// A `sweeps` value of 0 counts as 1.
     ///
     /// # Errors
