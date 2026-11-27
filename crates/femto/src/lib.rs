@@ -6,6 +6,7 @@
 //! |---|---|---|
 //! | `femto::*` | `femto-core` | scalars, quadrature, elements, materials, kernels, boundary masks, operator contracts |
 //! | [`solve`] | `femto-solve` | CSR views, assembly, matrix-free operators, budgeted CG and Jacobi-PCG |
+//! | [`dynamics`] | `femto-dynamics` | hyperelastic tetrahedra, Newton with line search, implicit Euler and Newmark |
 //!
 //! Depend on the layer crates directly to keep a build minimal; depend on `femto` for
 //! convenience. Either way nothing allocates, nothing needs the standard library, and there
@@ -33,4 +34,9 @@ pub use femto_core::*;
 /// Linear solves: sparse matrices, matrix-free operators and conjugate gradients.
 pub mod solve {
     pub use femto_solve::*;
+}
+
+/// Nonlinear solid dynamics: hyperelastic bodies, Newton's method and time integration.
+pub mod dynamics {
+    pub use femto_dynamics::*;
 }

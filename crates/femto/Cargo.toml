@@ -13,11 +13,12 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 [features]
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
-std = ["femto-core/std", "femto-solve/std"]
+std = ["femto-core/std", "femto-solve/std", "femto-dynamics/std"]
 
 [dependencies]
 femto-core.workspace = true
 femto-solve.workspace = true
+femto-dynamics.workspace = true
 
 [lints]
 workspace = true

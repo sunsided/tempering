@@ -180,6 +180,13 @@ impl<S: Scalar> ConjugateGradient<S> {
         &self.stats
     }
 
+    /// Returns `true` once the initial residual has been formed, until the next
+    /// [`reset`](Self::reset).
+    #[must_use]
+    pub fn is_started(&self) -> bool {
+        self.phase != Phase::Fresh
+    }
+
     /// Returns `true` if the solve ended with a residual below the tolerance.
     #[must_use]
     pub fn is_converged(&self) -> bool {

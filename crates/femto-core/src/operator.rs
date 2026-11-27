@@ -79,6 +79,20 @@ pub trait ResidualOperator<S> {
     fn residual(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error>;
 }
 
+impl<S, P: ResidualOperator<S> + ?Sized> ResidualOperator<S> for &P {
+    fn dim(&self) -> usize {
+        (**self).dim()
+    }
+
+    fn scratch_len(&self) -> usize {
+        (**self).scratch_len()
+    }
+
+    fn residual(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error> {
+        (**self).residual(x, out, scratch)
+    }
+}
+
 /// A [`ResidualOperator`] that can apply its Jacobian to a direction without forming it.
 pub trait JacobianAction<S>: ResidualOperator<S> {
     /// Writes `dR/dx(x) * direction` into `out`. `out` is overwritten.
@@ -95,6 +109,18 @@ pub trait JacobianAction<S>: ResidualOperator<S> {
         out: &mut [S],
         scratch: &mut [S],
     ) -> Result<(), Error>;
+}
+
+impl<S, P: JacobianAction<S> + ?Sized> JacobianAction<S> for &P {
+    fn apply_jacobian(
+        &self,
+        x: &[S],
+        direction: &[S],
+        out: &mut [S],
+        scratch: &mut [S],
+    ) -> Result<(), Error> {
+        (**self).apply_jacobian(x, direction, out, scratch)
+    }
 }
 
 /// Splits `len` entries off the front of a scratch slice.
