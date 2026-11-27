@@ -395,7 +395,7 @@ impl<S: Scalar> Newton<S> {
         let operator = Constrained::new(Linearized { problem, point: x }, constrained)?;
         let mut workspace =
             Workspace::new(parts.linear, operator.dim(), false, operator.scratch_len())?;
-        let before = (self.linear.stats().iterations, self.linear.is_started());
+        let before = (self.linear.stats().iterations, self.linear.spent());
         let outcome = self.linear.advance(
             &operator,
             &Identity,
@@ -404,21 +404,20 @@ impl<S: Scalar> Newton<S> {
             &mut workspace,
             budget,
         );
-        let iterations = self.linear.stats().iterations - before.0;
-        self.stats.linear_iterations += iterations;
+        let after = self.linear.spent();
+        self.stats.linear_iterations += self.linear.stats().iterations - before.0;
+        *spent = spent.saturating_add(Cost::new(
+            after.steps - before.1.steps,
+            after.evaluations - before.1.evaluations,
+            after.work_units - before.1.work_units,
+        ));
 
         match outcome {
-            Ok(progress) => {
-                *spent = spent.saturating_add(progress.spent);
-
-                if progress.stop == StopReason::BudgetExhausted {
-                    return Ok(Flow::OutOfBudget);
-                }
+            Ok(progress) if progress.stop == StopReason::BudgetExhausted => {
+                return Ok(Flow::OutOfBudget);
             }
+            Ok(_) => {}
             Err(Error::NotPositiveDefinite) => {
-                let sweeps = iterations + 1 + u32::from(!before.1);
-                *spent = spent.saturating_add(Cost::new(iterations + 1, sweeps, u64::from(sweeps)));
-
                 if self.linear.stats().iterations == 0 {
                     parts.step.copy_from_slice(parts.rhs);
                 }

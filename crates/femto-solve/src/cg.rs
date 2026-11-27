@@ -146,6 +146,8 @@ pub struct ConjugateGradient<S> {
     rho: S,
     /// Statistics gathered so far.
     stats: ResidualStats<S>,
+    /// Work charged to budgets since the solve began.
+    spent: Cost,
 }
 
 impl<S: Scalar> ConjugateGradient<S> {
@@ -165,6 +167,7 @@ impl<S: Scalar> ConjugateGradient<S> {
             phase: Phase::Fresh,
             rho: S::ZERO,
             stats: ResidualStats::new(),
+            spent: Cost::ZERO,
         })
     }
 
@@ -180,11 +183,14 @@ impl<S: Scalar> ConjugateGradient<S> {
         &self.stats
     }
 
-    /// Returns `true` once the initial residual has been formed, until the next
-    /// [`reset`](Self::reset).
+    /// The work charged to budgets since the solve began or was last
+    /// [`reset`](Self::reset), summed over all calls of [`advance`](Self::advance).
+    ///
+    /// Unlike the [`Progress`] of a call this is also available after a call that failed,
+    /// so a caller can account for the work done up to the error.
     #[must_use]
-    pub fn is_started(&self) -> bool {
-        self.phase != Phase::Fresh
+    pub const fn spent(&self) -> Cost {
+        self.spent
     }
 
     /// Returns `true` if the solve ended with a residual below the tolerance.
@@ -199,6 +205,7 @@ impl<S: Scalar> ConjugateGradient<S> {
         self.phase = Phase::Fresh;
         self.rho = S::ZERO;
         self.stats = ResidualStats::new();
+        self.spent = Cost::ZERO;
     }
 
     /// Runs the solve for as long as `budget` allows.
@@ -247,6 +254,7 @@ impl<S: Scalar> ConjugateGradient<S> {
             }
 
             spent = spent.saturating_add(START_COST);
+            self.spent = self.spent.saturating_add(START_COST);
             self.start(operator, preconditioner, rhs, x, workspace)?;
         }
 
@@ -260,6 +268,7 @@ impl<S: Scalar> ConjugateGradient<S> {
             }
 
             spent = spent.saturating_add(ITERATION_COST);
+            self.spent = self.spent.saturating_add(ITERATION_COST);
             self.iterate(operator, preconditioner, x, workspace)?;
         }
     }
