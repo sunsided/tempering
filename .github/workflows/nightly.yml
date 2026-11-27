@@ -1,0 +1,66 @@
+# Slow and cross-platform checks that would only add noise to a pull request.
+# Keep in sync with the `test:statistical`, `test:replay` and `test:prop` tasks in
+# Taskfile.dist.yaml.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  statistical:
+    name: statistical (100 seeds)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Success rates on the 20-city reference tour
+        run: cargo test --release -p temper-sa --test statistical -- --ignored
+
+  replay:
+    name: replay (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      # Float traces must match the recorded bit patterns, not only within tolerance.
+      TEMPER_REPLAY_STRICT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Replay fixtures, unoptimized
+        run: cargo test -p temper-sa --test it replay
+      - name: Replay fixtures, optimized
+        run: cargo test --release -p temper-sa --test it replay
+
+  proptest:
+    name: property tests (10000 cases)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PROPTEST_CASES: "10000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --release --workspace --all-targets --all-features

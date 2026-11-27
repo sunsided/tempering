@@ -12,7 +12,7 @@ use temper_sa::{
     Symmetric, fixed_geometric_ladder, geometric_ladder,
 };
 
-use crate::slotting::{SLOTS, Slotting, TASKS, UniformReassign, seeds};
+use crate::slotting::{MAX_WORK, SLOTS, Slotting, TASKS, UniformReassign, seeds};
 
 /// Number of replicas in the slotting runs.
 const REPLICAS: usize = 4;
@@ -464,7 +464,9 @@ proptest! {
             let mut budget = match kind {
                 0 => Budget::Steps(*amount),
                 1 => Budget::Evaluations(*amount),
-                _ => Budget::WorkUnits(u64::from(*amount)),
+                // A work budget below the cost of one proposal makes no progress, by
+                // contract, and a run sliced into nothing else would never finish.
+                _ => Budget::WorkUnits(u64::from(*amount).max(MAX_WORK)),
             };
             let before = budget.remaining();
 
