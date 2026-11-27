@@ -27,5 +27,10 @@ proptest.workspace = true
 name = "it"
 path = "tests/it/main.rs"
 
+# Success rates over 100 seeds. Every test in it is `#[ignore]`d; the nightly workflow runs them.
+[[test]]
+name = "statistical"
+path = "tests/statistical/main.rs"
+
 [lints]
 workspace = true
