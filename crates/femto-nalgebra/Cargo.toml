@@ -1,0 +1,28 @@
+[package]
+name = "femto-nalgebra"
+description = "nalgebra adapter for the femto finite element stack: element matrices, vertices and nodal vectors as statically sized nalgebra types, without allocation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["fem", "nalgebra", "linear-algebra", "no-std", "embedded"]
+categories = ["no-std::no-alloc", "mathematics", "science"]
+
+[features]
+default = []
+# Assembled matrices as heap-allocated `nalgebra::DMatrix`, for dense reference solves.
+alloc = ["nalgebra/alloc", "dep:femto-solve"]
+
+[dependencies]
+femto-core.workspace = true
+femto-solve = { workspace = true, optional = true }
+nalgebra = { version = ">=0.33.2, <0.35", default-features = false, features = ["libm"] }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true

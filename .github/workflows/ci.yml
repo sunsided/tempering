@@ -96,7 +96,8 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup target add "$TARGET"
-      - run: cargo build --workspace --target "$TARGET"
+      # femto-faer is a desktop adapter: faer needs the standard library.
+      - run: cargo build --workspace --exclude femto-faer --target "$TARGET"
 
   embedded:
     name: embedded (thumbv6m firmware)
