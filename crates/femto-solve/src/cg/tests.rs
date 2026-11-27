@@ -10,7 +10,7 @@ use femto_core::boundary::DofMask;
 use femto_core::mesh::MeshView;
 use femto_core::operator::{Constrained, LinearOperator};
 use proptest::prelude::*;
-use temper_core::{Budget, Cost, StopReason};
+use temper_core::{Budget, StopReason, Work};
 
 use super::{ConjugateGradient, Criteria};
 use crate::matrix_free::Diffusion;
@@ -138,7 +138,7 @@ fn slicing_the_budget_does_not_change_the_result() {
     let mut solver = ConjugateGradient::new(Criteria::relative(1e-12)).unwrap();
     let mut x = vec![0.0; 30];
     let mut calls = 0_u32;
-    let mut total = Cost::ZERO;
+    let mut total = Work::ZERO;
 
     let stop = loop {
         let mut budget = Budget::WorkUnits(1);
@@ -164,13 +164,57 @@ fn slicing_the_budget_does_not_change_the_result() {
     assert_eq!(solver.stats(), reference_solver.stats());
     assert_eq!(
         total,
-        Cost::new(
+        Work::new(
             solver.stats().iterations,
             solver.stats().iterations + 1,
             u64::from(solver.stats().iterations) + 1
         )
     );
     assert!(calls > solver.stats().iterations);
+}
+
+/// A solve written to a checkpoint and read back after every work unit converges to the
+/// same iterate, bit for bit, as an uninterrupted one. The workspace is the caller's and is
+/// kept as it is.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_solve_continues_bit_identically() {
+    let matrix = scaled_laplacian(30, |i| 1.0 + f64::from(u32::try_from(i).unwrap()));
+    let rhs = rhs(30);
+    let mut storage = vec![0.0; 30];
+    let jacobi = Jacobi::new(&matrix, &mut storage).unwrap();
+    let (reference, reference_solver) = solve(&matrix, &jacobi, &rhs, 1e-12);
+
+    let mut buffer = vec![0.0; 120];
+    let mut workspace = Workspace::for_solve(&mut buffer, &matrix, &jacobi).unwrap();
+    let mut solver = ConjugateGradient::new(Criteria::relative(1e-12)).unwrap();
+    let mut x = vec![0.0; 30];
+
+    loop {
+        let progress = solver
+            .advance(
+                &matrix,
+                &jacobi,
+                &rhs,
+                &mut x,
+                &mut workspace,
+                &mut Budget::WorkUnits(1),
+            )
+            .unwrap();
+        let mut bytes = [0_u8; 128];
+        let checkpoint = postcard::to_slice(&solver, &mut bytes).expect("a solver fits");
+        solver = postcard::from_bytes(checkpoint).expect("a checkpoint reads back");
+
+        if progress.is_finished() {
+            break;
+        }
+    }
+
+    assert_eq!(
+        x.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+        reference.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+    );
+    assert_eq!(solver, reference_solver);
 }
 
 /// An exhausted budget does no work, and a finished solve stays finished.
@@ -208,15 +252,15 @@ fn budget_and_finished_states_are_respected() {
 
     assert_eq!(
         (idle.spent, idle.stop),
-        (Cost::ZERO, StopReason::BudgetExhausted)
+        (Work::ZERO, StopReason::BudgetExhausted)
     );
     assert_eq!(
         (partial.spent, partial.stop),
-        (Cost::new(2, 3, 3), StopReason::BudgetExhausted)
+        (Work::new(2, 3, 3), StopReason::BudgetExhausted)
     );
     assert_eq!(
         (again.spent, again.stop),
-        (Cost::ZERO, StopReason::Converged)
+        (Work::ZERO, StopReason::Converged)
     );
     assert_eq!(plenty.remaining(), 100);
 }

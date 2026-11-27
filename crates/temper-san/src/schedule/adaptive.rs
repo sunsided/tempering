@@ -2,6 +2,9 @@
 
 use crate::{Decision, Error, Real, Schedule};
 
+#[cfg(feature = "serde")]
+mod persist;
+
 /// Adaptive cooling after Lam and Delosme, in the simplified form by Swartz.
 ///
 /// Instead of following a fixed curve, this schedule watches how many proposals are
@@ -49,6 +52,14 @@ use crate::{Decision, Error, Real, Schedule};
 /// # Ok::<(), temper_san::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::LamSwartzParts<S>",
+        bound(deserialize = "S: Real + serde::Deserialize<'de>")
+    )
+)]
 pub struct LamSwartz<S> {
     /// The current temperature. Finite and positive.
     temperature: S,

@@ -1,0 +1,25 @@
+[package]
+name = "kalman-stiffness"
+description = "Tracks the stiffness of two regions of a cantilever with an unscented Kalman filter from minikalman, a femto solve per sigma point."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+femto-core.workspace = true
+femto-solve.workspace = true
+fem-validation = { path = "../fem_validation" }
+minikalman = { version = "0.9.1", default-features = false, features = ["alloc", "libm"] }
+temper-san.workspace = true
+rand_core.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true

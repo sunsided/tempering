@@ -8,7 +8,9 @@ edition = "2024"
 rust-version = "1.85"
 authors = ["Markus Mayer"]
 repository = "https://github.com/sunsided/temper-spike"
-# Not published until the license and the final crate names are settled.
+# The one place the license is set; every member inherits it with `license.workspace = true`.
+license = "MIT OR Apache-2.0"
+# Not published until Markus decides to publish (see docs/release.md).
 publish = false
 
 [workspace.dependencies]
@@ -24,6 +26,8 @@ planning-qubo = "0.2.0"
 libm = { version = "0.2.16", default-features = false }
 rand_core = { version = "0.10.1", default-features = false }
 proptest = "1.12.0"
+serde = { version = "1.0.229", default-features = false, features = ["derive"] }
+postcard = { version = "1.2.0", default-features = false }
 
 [workspace.lints.rust]
 missing_docs = "warn"

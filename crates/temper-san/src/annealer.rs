@@ -4,7 +4,7 @@ use core::borrow::BorrowMut;
 use core::num::NonZeroU64;
 
 use rand_core::Rng;
-use temper_core::{Budget, Cost, Error, Progress, StopReason};
+use temper_core::{Budget, Error, Progress, StopReason, Work};
 
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{
@@ -18,6 +18,7 @@ type ProposedFor<P> = Proposed<<P as TransactionalProblem>::Move, LogProbability
 
 /// The observable position of an annealing run.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct AnnealState<E> {
     /// Number of proposals processed so far; also the index of the next proposal.
     pub step: u64,
@@ -70,6 +71,7 @@ pub struct StepReport<E: Energy> {
 
 /// The opt-in periodic re-evaluation of the tracked energy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 struct PeriodicResync {
     /// A resync happens after every step whose count is a multiple of this.
     interval: NonZeroU64,
@@ -114,11 +116,27 @@ struct PeriodicResync {
 /// [`hill_climbing`](Self::hill_climbing) create an annealer with the matching rule, and
 /// the aliases [`ThresholdAccepting`] and [`HillClimber`] name the resulting types.
 ///
+/// # Checkpoints
+///
+/// With the `serde` feature the annealer implements `Serialize` and `Deserialize`: its
+/// schedule, acceptance rule, best-state tracker, counters and any pending proposal. Save
+/// it together with the problem state and the generator; restoring all three continues the
+/// run bit-identically. Restored with a different problem state, call
+/// [`resync`](Self::resync) first.
+///
 /// # External changes to the problem
 ///
 /// The annealer assumes that nobody else changes the problem between calls. If the caller
 /// does change it (a player moved a room, a sensor value arrived), call
 /// [`resync`](Self::resync) before continuing.
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(bound(
+        serialize = "S: serde::Serialize, A: serde::Serialize, B: serde::Serialize, P::Energy: serde::Serialize, P::Move: serde::Serialize, LogProbabilityOf<P>: serde::Serialize",
+        deserialize = "S: serde::Deserialize<'de>, A: serde::Deserialize<'de>, B: serde::Deserialize<'de>, P::Energy: serde::Deserialize<'de>, P::Move: serde::Deserialize<'de>, LogProbabilityOf<P>: serde::Deserialize<'de>"
+    ))
+)]
 pub struct Annealer<P: TransactionalProblem, S, B = EnergyOnly, A = Metropolis> {
     /// The cooling schedule.
     schedule: S,
@@ -514,7 +532,7 @@ where
         R: Rng + ?Sized,
         O: Observer<P::Energy> + ?Sized,
     {
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         let stop = loop {
             if self.is_complete() {
@@ -553,12 +571,12 @@ where
     ///
     /// Whether a resync follows is read off the current step count, so both calls made for
     /// one proposal agree as long as deciding a proposal advances the count by exactly one.
-    fn cost_of_next(&self, work_units: u64) -> Cost {
-        let proposal = Cost::new(1, 1, work_units.max(1));
+    fn cost_of_next(&self, work_units: u64) -> Work {
+        let proposal = Work::new(1, 1, work_units.max(1));
 
         match self.periodic_resync {
             Some(resync) if self.resync_follows_next(resync) => {
-                proposal.saturating_add(Cost::new(0, 1, resync.work_units))
+                proposal.saturating_add(Work::new(0, 1, resync.work_units))
             }
             _ => proposal,
         }

@@ -4,7 +4,7 @@ use core::num::NonZeroU64;
 
 use proptest::prelude::{Strategy, prop_assert_eq, prop_oneof, proptest};
 use rand_core::Rng;
-use temper_core::{Budget, Cost, Error};
+use temper_core::{Budget, Error, Work};
 use temper_san::{Annealer, Evaluation, FromFn, Proposal, ReversibleProblem, Symmetric};
 
 use crate::rng::SplitMix64;
@@ -182,7 +182,7 @@ fn resync_is_charged_to_the_triggering_step() {
         .unwrap();
 
     // Ten proposals, and resyncs after steps 4 and 8.
-    assert_eq!(progress.spent, Cost::new(10, 12, 10 + 2 * FULL_EVALUATION));
+    assert_eq!(progress.spent, Work::new(10, 12, 10 + 2 * FULL_EVALUATION));
 }
 
 /// A work budget that covers the proposal but not the resync behind it stops before both.

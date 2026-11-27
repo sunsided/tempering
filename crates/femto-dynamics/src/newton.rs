@@ -4,17 +4,19 @@ use femto_core::boundary::DofMask;
 use femto_core::operator::{Constrained, split_scratch};
 use femto_core::{Error, Scalar, ensure_len};
 use femto_solve::preconditioner::{Identity, Preconditioner};
+use femto_solve::vector::dot;
 use femto_solve::{ConjugateGradient, Criteria, LinearOperator, Workspace};
-use temper_core::{Budget, Cost, Progress, StopReason};
+use temper_core::{Budget, Progress, StopReason, Work};
 
 use crate::Objective;
 use crate::objective::Linearized;
 
 /// What one sweep over the elements costs: a gradient or a value of the objective.
-const SWEEP: Cost = Cost::new(0, 1, 1);
+const SWEEP: Work = Work::new(0, 1, 1);
 
 /// How the inner conjugate gradient solve of a [`Newton`] step is preconditioned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Preconditioning {
     /// Plain conjugate gradients.
     None,
@@ -30,6 +32,7 @@ pub enum Preconditioning {
 
 /// Parameters of a [`Newton`] solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct NewtonConfig<S> {
     /// The solve converges when the Euclidean norm of the gradient on the free degrees of
     /// freedom is at most `max(absolute, relative * initial norm)`.
@@ -102,6 +105,7 @@ impl<S: Scalar> NewtonConfig<S> {
 
 /// Statistics of a [`Newton`] solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct NewtonStats<S> {
     /// Accepted steps.
     pub iterations: u32,
@@ -118,6 +122,7 @@ pub struct NewtonStats<S> {
 
 /// Where a solve stands between two calls of [`Newton::advance`].
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 enum Phase<S> {
     /// The gradient of the current iterate has to be evaluated.
     Gradient,
@@ -133,6 +138,7 @@ enum Phase<S> {
 
 /// The state of a line search.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 struct Search<S> {
     /// Objective value at the current iterate, once evaluated.
     start: Option<S>,
@@ -224,6 +230,14 @@ struct Parts<'w, S> {
 /// in the same phase; the iterates do not depend on how the budget is sliced. The
 /// workspace holds the state between calls and must be kept untouched.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::NewtonParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct Newton<S> {
     /// Parameters of the solve.
     config: NewtonConfig<S>,
@@ -323,7 +337,7 @@ impl<S: Scalar> Newton<S> {
         ensure_len(problem.dim(), constrained.len())?;
 
         let mut parts = split(workspace, problem.dim(), problem.scratch_len())?;
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         loop {
             let flow = match self.phase {
@@ -362,7 +376,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         if !charge(budget, spent, SWEEP) {
             return Ok(Flow::OutOfBudget);
@@ -413,7 +427,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         if !charge(budget, spent, SWEEP) {
             return Ok(Flow::OutOfBudget);
@@ -460,7 +474,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         let operator = Constrained::new(Linearized { problem, point: x }, constrained)?;
         let jacobi = self.config.preconditioning == Preconditioning::Jacobi;
@@ -492,7 +506,7 @@ impl<S: Scalar> Newton<S> {
             .stats
             .linear_iterations
             .saturating_add(self.linear.stats().iterations - before.0);
-        *spent = spent.saturating_add(Cost::new(
+        *spent = spent.saturating_add(Work::new(
             after.steps - before.1.steps,
             after.evaluations - before.1.evaluations,
             after.work_units - before.1.work_units,
@@ -531,7 +545,7 @@ impl<S: Scalar> Newton<S> {
         x: &mut [S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Flow, Error> {
         let start = match search.start {
             Some(start) => start,
@@ -583,7 +597,7 @@ impl<S: Scalar> Newton<S> {
         x: &[S],
         parts: &mut Parts<'_, S>,
         budget: &mut Budget,
-        spent: &mut Cost,
+        spent: &mut Work,
     ) -> Result<Verdict, Error> {
         let value = match search.pending {
             Some(value) => value,
@@ -659,7 +673,7 @@ fn trial_value<S: Scalar, P: Objective<S>>(
 
 /// Deducts `cost` from the budget and adds it to `spent`. Returns `false`, changing
 /// nothing, if it does not fit.
-fn charge(budget: &mut Budget, spent: &mut Cost, cost: Cost) -> bool {
+fn charge(budget: &mut Budget, spent: &mut Work, cost: Work) -> bool {
     if budget.charge(cost).is_err() {
         return false;
     }
@@ -667,13 +681,6 @@ fn charge(budget: &mut Budget, spent: &mut Cost, cost: Cost) -> bool {
     *spent = spent.saturating_add(cost);
 
     true
-}
-
-/// Returns `a . b`.
-fn dot<S: Scalar>(a: &[S], b: &[S]) -> S {
-    a.iter()
-        .zip(b)
-        .fold(S::ZERO, |sum, (&left, &right)| sum + left * right)
 }
 
 /// Returns the slope of the objective along the step, replacing the step by the steepest
@@ -715,3 +722,6 @@ fn split<S>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

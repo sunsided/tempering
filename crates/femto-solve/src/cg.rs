@@ -2,23 +2,24 @@
 
 use femto_core::operator::LinearOperator;
 use femto_core::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Cost, Progress, StopReason};
+use temper_core::{Budget, Progress, StopReason, Work};
 
 use crate::Workspace;
 use crate::preconditioner::Preconditioner;
 use crate::vector::{axpy, dot, norm, xpby};
 
 /// What the initial residual costs: one operator application, no iteration.
-const START_COST: Cost = Cost::new(0, 1, 1);
+const START_COST: Work = Work::new(0, 1, 1);
 
 /// What one iteration costs: one step and one operator application.
-const ITERATION_COST: Cost = Cost::new(1, 1, 1);
+const ITERATION_COST: Work = Work::new(1, 1, 1);
 
 /// When a solve counts as converged, and when it gives up.
 ///
 /// The solve converges once the Euclidean norm of the residual `b - A x` is at most
 /// `max(relative * |b|, absolute)`.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Criteria<S> {
     /// Tolerance relative to the norm of the right-hand side. Not negative.
     pub relative: S,
@@ -65,6 +66,7 @@ impl<S: Scalar> Criteria<S> {
 
 /// Residual statistics of a solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ResidualStats<S> {
     /// Iterations performed since the solve started.
     pub iterations: u32,
@@ -101,6 +103,7 @@ impl<S: Scalar> ResidualStats<S> {
 
 /// Where a solve stands between two calls of [`ConjugateGradient::advance`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 enum Phase {
     /// Nothing has been computed; the next call forms the initial residual.
     Fresh,
@@ -136,6 +139,14 @@ enum Phase {
 /// With [`Identity`](crate::preconditioner::Identity) this is the plain conjugate gradient
 /// method; with [`Jacobi`](crate::preconditioner::Jacobi) it is Jacobi-PCG.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::ConjugateGradientParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct ConjugateGradient<S> {
     /// When to stop.
     criteria: Criteria<S>,
@@ -147,7 +158,7 @@ pub struct ConjugateGradient<S> {
     /// Statistics gathered so far.
     stats: ResidualStats<S>,
     /// Work charged to budgets since the solve began.
-    spent: Cost,
+    spent: Work,
 }
 
 impl<S: Scalar> ConjugateGradient<S> {
@@ -167,7 +178,7 @@ impl<S: Scalar> ConjugateGradient<S> {
             phase: Phase::Fresh,
             rho: S::ZERO,
             stats: ResidualStats::new(),
-            spent: Cost::ZERO,
+            spent: Work::ZERO,
         })
     }
 
@@ -189,7 +200,7 @@ impl<S: Scalar> ConjugateGradient<S> {
     /// Unlike the [`Progress`] of a call this is also available after a call that failed,
     /// so a caller can account for the work done up to the error.
     #[must_use]
-    pub const fn spent(&self) -> Cost {
+    pub const fn spent(&self) -> Work {
         self.spent
     }
 
@@ -205,7 +216,7 @@ impl<S: Scalar> ConjugateGradient<S> {
         self.phase = Phase::Fresh;
         self.rho = S::ZERO;
         self.stats = ResidualStats::new();
-        self.spent = Cost::ZERO;
+        self.spent = Work::ZERO;
     }
 
     /// Runs the solve for as long as `budget` allows.
@@ -246,7 +257,7 @@ impl<S: Scalar> ConjugateGradient<S> {
     {
         check_shapes::<S, A, M>(operator, rhs, x, workspace)?;
 
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         if self.phase == Phase::Fresh {
             if budget.charge(START_COST).is_err() {
@@ -489,3 +500,6 @@ fn direction_and_preconditioned<'w, S>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

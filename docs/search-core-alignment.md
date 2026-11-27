@@ -2,18 +2,18 @@
 
 `temper-core` and [`search-core`](https://crates.io/crates/search-core) both let a solver stop
 early and continue later. This note compares the two models, records what was aligned, and
-lists what is left to decide. It describes `search-core` 0.3.2 and `planning-qubo` 0.2.0.
+lists the decisions that came out of it. It describes `search-core` 0.3.2 and `planning-qubo` 0.2.0.
 
 ## The two models
 
 | | `temper-core` | `search-core` |
 |---|---|---|
 | Budget | `enum Budget { Steps, Evaluations, WorkUnits }`, holding what is **left** | `trait Budget<T> { fn exhausted(&mut self, stats: &T) -> bool }`, a predicate over what was **done** |
-| Counters | the fixed struct `Cost { steps, evaluations, work_units }` | the algorithm's own statistics type `T` |
+| Counters | the fixed struct `Work { steps, evaluations, work_units }` | the algorithm's own statistics type `T` |
 | How it is passed | `&mut Budget`; the solver decrements it and the caller reads the remainder | by value; the counters restart from zero in every start or resume call |
 | When it is checked | a unit of work is charged before it is committed and refused if it does not fit | the budget is asked before each unit of work |
 | Overdraw | never | by up to one unit of work, if units have different prices |
-| Outcome | `Progress { spent: Cost, stop: StopReason }` with `BudgetExhausted`, `Completed`, `Converged` | `Status` with `Finished`, `OutOfBudget` (non-exhaustive) |
+| Outcome | `Progress { spent: Work, stop: StopReason }` with `BudgetExhausted`, `Completed`, `Converged` | `Status` with `Finished`, `OutOfBudget` (non-exhaustive) |
 | Wall-clock limits | deliberately absent: budgets are counters | possible as a budget adapter in a `std` crate |
 | "No limit" | a large number | `Unlimited` |
 | Requirements | `no_std`, no allocation, no dependencies | `no_std`, no allocation without the `alloc` feature, no dependencies |
@@ -21,13 +21,14 @@ lists what is left to decide. It describes `search-core` 0.3.2 and `planning-qub
 Both agree on what matters for time slicing: limits are deterministic counters, a run takes the
 same path however it is sliced, and resuming a finished run does no work.
 
-### Same word, different thing: `Cost`
+### Path cost and work done
 
 `search_core::Cost` is a **path cost**: a non-negative, totally ordered scalar that searches add
 up along a path and compare (`u32`, `Decimal`, `Lexicographic`, `NonNegF64`).
-`temper_core::Cost` is **work done**: three counters that a budget limits. The two never meet
-in one signature, but a crate that uses both families has to qualify the name. The counterpart
-of `search_core::Cost` on the annealing side is `temper_san::Energy`, not `temper_core::Cost`.
+`temper_core::Work` is **work done**: three counters that a budget limits. It was called `Cost`
+until the two families met in `temper-qubo`, and was renamed so that a crate using both does not
+have two unrelated types of one name. The counterpart of `search_core::Cost` on the annealing
+side is `temper_san::Energy`.
 
 ## Where they differ in effect
 
@@ -53,7 +54,7 @@ Nothing in `temper-core` changed shape. The optional feature `search-core` (off 
 
 | Direction | Conversion |
 |---|---|
-| `temper` budget used by a search | `impl search_core::Budget<Cost> for temper_core::Budget`: exhausted once the limited counter reaches the limit |
+| `temper` budget used by a search | `impl search_core::Budget<Work> for temper_core::Budget`: exhausted once the limited counter reaches the limit |
 | `search-core` budget used by a `temper` solver | `search::advance_under(budget, unit, \|b\| solver.advance(.., b))`: asks the budget before every `unit` of work (usually `Budget::Steps(1)`), sums the `Progress` |
 | Outcome | `impl From<StopReason> for search_core::Status`: `BudgetExhausted` is `OutOfBudget`, the rest is `Finished` |
 
@@ -62,15 +63,12 @@ costs no work and tells a finished run from a paused one, so resuming a finished
 `Finished` whatever the budget says, as the `search-core` conventions ask.
 
 `temper-qubo` is the first user: its samplers implement `planning_qubo::Sampler` with
-`Stats = temper_core::Cost`, so the same sampler call takes a closure, `Unlimited`, or
+`Stats = temper_core::Work`, so the same sampler call takes a closure, `Unlimited`, or
 `Budget::Steps(500)`.
 
-## Open decisions
+## Decisions
 
-1. **Rename `temper_core::Cost` to `Work`?** It removes the collision with
-   `search_core::Cost` and says what the type is. It is a breaking rename across `temper-san`,
-   `temper-factors`, the `femto` crates and the examples, and nothing is published yet.
-   Recommended, as its own change.
+1. **Rename `temper_core::Cost` to `Work`.** Decided and done.
 2. **Keep two budget models.** Recommended. The enum is what makes "never overdrawn" and a
    shared per-frame allowance possible on a microcontroller; the predicate is what makes
    deadlines and per-algorithm limits possible. The conversions above cover the crossing in

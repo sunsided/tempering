@@ -54,7 +54,20 @@ use crate::{Energy, Error};
 /// assert_eq!((cheap_but_infeasible - feasible_but_costly).0, [1, -8_988]);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Lexicographic<S, const N: usize>(pub [S; N]);
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        transparent,
+        bound(
+            serialize = "S: serde::Serialize",
+            deserialize = "S: serde::Deserialize<'de>"
+        )
+    )
+)]
+pub struct Lexicographic<S, const N: usize>(
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))] pub [S; N],
+);
 
 impl<S, const N: usize> Lexicographic<S, N> {
     /// Returns the levels, highest priority first.

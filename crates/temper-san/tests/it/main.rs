@@ -6,6 +6,8 @@
 mod apply_first;
 mod best;
 mod budget;
+#[cfg(feature = "serde")]
+mod checkpoint;
 mod contract;
 mod hastings;
 mod integer;

@@ -5,6 +5,7 @@
 /// All counters are cumulative and never reset. `accepted - uphill` is the number of
 /// accepted moves that did not worsen the energy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Stats {
     /// Proposals that were accepted and applied.
     pub accepted: u64,

@@ -6,9 +6,10 @@
 //!
 //! ```mermaid
 //! flowchart TD
-//!     M[mesh: caller-owned node and cell slices] --> E[element: Tri3, Tet4, Edge2, Face3]
+//!     M[mesh: caller-owned node and cell slices] --> E[element: simplices, quads, hexes, quadratic cells]
+//!     SH[element::shape: reference shape functions] --> E
 //!     Q[quadrature] --> K
-//!     E --> K[kernel: diffusion, elasticity, load, mass]
+//!     E --> K[kernel: closed-form and integrated]
 //!     MAT[material: LinearIsotropic] --> K
 //!     K --> O[operator: LinearOperator, ResidualOperator, JacobianAction]
 //!     B[boundary: DofMask] --> C[Constrained operator]
@@ -17,12 +18,18 @@
 //! ```
 //!
 //! - [`Scalar`]: the floating-point type, `f32` or `f64`.
-//! - [`quadrature`]: rules on the reference line, triangle and tetrahedron.
-//! - [`element`]: the affine cells [`Tri3`](element::Tri3), [`Tet4`](element::Tet4),
-//!   [`Edge2`](element::Edge2) and [`Face3`](element::Face3).
+//! - [`quadrature`]: rules on the reference line, triangle, tetrahedron, square and cube.
+//! - [`element`]: the affine cells [`Tri3`](element::Tri3) and [`Tet4`](element::Tet4),
+//!   the isoparametric [`Line2`](element::Line2), [`Quad4`](element::Quad4),
+//!   [`Quad8`](element::Quad8), [`Tri6`](element::Tri6), [`Hex8`](element::Hex8) and
+//!   [`Tet10`](element::Tet10), and the boundary cells [`Edge2`](element::Edge2),
+//!   [`Face3`](element::Face3), [`Edge3`](element::Edge3), [`Face4`](element::Face4) and
+//!   [`Face6`](element::Face6).
 //! - [`material`]: linear isotropic elasticity.
 //! - [`mesh`]: [`MeshView`](mesh::MeshView), a borrowed view of caller-owned nodes and cells.
-//! - [`kernel`]: element matrices and vectors, written into caller-provided arrays.
+//! - [`kernel`]: element matrices and vectors, written into caller-provided arrays: closed
+//!   forms for the linear simplices, quadrature-based ones in
+//!   [`kernel::integrated`] for every element.
 //! - [`boundary`]: the Dirichlet [`DofMask`](boundary::DofMask).
 //! - [`operator`]: the operator contracts solvers work against, and the
 //!   [`Constrained`](operator::Constrained) operator that applies a mask to any of them.
@@ -46,6 +53,10 @@
 //! assert_eq!(stiffness[1], [-0.5, 0.5, 0.0]);
 //! # Ok::<(), femto_core::Error>(())
 //! ```
+//!
+//! # Features
+//!
+//! - `serde`: `Serialize` and `Deserialize` for [`Error`].
 
 #![no_std]
 #![forbid(unsafe_code)]

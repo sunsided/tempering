@@ -43,6 +43,18 @@
 //! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. The optional
 //! `std` feature adds the threaded executor of parallel tempering and nothing else.
 //!
+//! # Checkpoints
+//!
+//! With the `serde` feature, an [`Annealer`], a [`ParallelTempering`] run, the schedules,
+//! the acceptance rules, [`Stats`] and the generators in [`rng`] implement `Serialize` and
+//! `Deserialize`. A checkpoint is the solver, the caller's problem state and generator, and
+//! the budget: restoring all of them continues the run bit-identically, as if it had never
+//! stopped. The problem state is the caller's to persist, as it is the caller's to own.
+//! Reading a checkpoint validates what the constructors validate, so a corrupted one is an
+//! error, not a run with broken invariants. Floating-point formats must round-trip exactly
+//! and represent infinities (a proposal's reverse log-probability may be negative
+//! infinity); binary formats such as `postcard` do, JSON does not.
+//!
 //! # Floating-point and integer energies
 //!
 //! With `f32` or `f64` energies, logarithms come from the pure-Rust `libm` on every target,
@@ -205,6 +217,8 @@ mod proposal;
 mod real;
 pub mod rng;
 mod schedule;
+#[cfg(feature = "serde")]
+mod serde_array;
 mod stats;
 mod tempering;
 mod transactional;
@@ -229,7 +243,7 @@ pub use schedule::{
     Constant, Decision, FixedGeometric, FromFn, Geometric, LamSwartz, Logarithmic, Schedule,
 };
 pub use stats::Stats;
-pub use temper_core::{Budget, Cost, Error, Progress, StopReason};
+pub use temper_core::{Budget, Error, Progress, StopReason, Work};
 pub use tempering::{
     ParallelTempering, SwapStats, accept_swap_integer, fixed_geometric_ladder, geometric_ladder,
     log_swap_acceptance,

@@ -8,7 +8,7 @@ use super::lane::Lane;
 use super::{Extent, Halt, ParallelTempering};
 use crate::proposal::TemperatureOf;
 use crate::{
-    BestTracker, Budget, Cost, Error, HastingsProposal, Progress, StopReason, TransactionalProblem,
+    BestTracker, Budget, Error, HastingsProposal, Progress, StopReason, TransactionalProblem, Work,
 };
 
 impl<P, const N: usize, B> ParallelTempering<P, N, B>
@@ -57,7 +57,7 @@ where
         R: Rng + Send,
         X: Rng + ?Sized,
     {
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         loop {
             if self.is_complete() {
@@ -112,7 +112,7 @@ where
         states: &mut [P; N],
         proposals: &mut [Q; N],
         rngs: &mut [R; N],
-    ) -> Result<Cost, Error>
+    ) -> Result<Work, Error>
     where
         Q: HastingsProposal<P> + Send,
         R: Rng + Send,
@@ -126,7 +126,7 @@ where
             .zip(self.replica_at.iter().zip(&self.ladder));
 
         thread::scope(|scope| {
-            let mut handles: [Option<ScopedJoinHandle<'_, Result<Cost, Error>>>; N] =
+            let mut handles: [Option<ScopedJoinHandle<'_, Result<Work, Error>>>; N] =
                 [const { None }; N];
             let workers = lanes.zip(proposals.iter_mut().zip(rngs.iter_mut()));
 
@@ -158,9 +158,9 @@ where
 ///
 /// Returns the error of the lowest failing rung, after all workers have finished.
 fn collect_in_rung_order<const N: usize>(
-    handles: [Option<ScopedJoinHandle<'_, Result<Cost, Error>>>; N],
-) -> Result<Cost, Error> {
-    let mut total = Ok(Cost::ZERO);
+    handles: [Option<ScopedJoinHandle<'_, Result<Work, Error>>>; N],
+) -> Result<Work, Error> {
+    let mut total = Ok(Work::ZERO);
 
     for handle in handles.into_iter().flatten() {
         let outcome = match handle.join() {

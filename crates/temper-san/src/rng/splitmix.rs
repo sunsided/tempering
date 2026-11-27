@@ -18,6 +18,11 @@ use rand_core::TryRng;
 /// - `fill_bytes`: successive `next_u64` values in little-endian byte order; a final partial
 ///   chunk uses the low-order bytes of one more value.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(transparent)
+)]
 pub struct SplitMix64 {
     /// The counter. Advanced before each output.
     state: u64,

@@ -28,9 +28,8 @@ confidence-threshold = 0.9
 unused-allowed-license = "allow"
 
 [licenses.private]
-# The workspace crates are unpublished and carry no license expression yet.
-# Remove this once the license is chosen and `publish = false` is dropped.
-ignore = true
+# The workspace crates are checked too: each inherits "MIT OR Apache-2.0" from the workspace.
+ignore = false
 
 [bans]
 multiple-versions = "warn"

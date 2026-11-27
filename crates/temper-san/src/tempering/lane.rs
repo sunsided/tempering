@@ -4,8 +4,8 @@ use rand_core::Rng;
 
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{
-    BestTracker, Cost, Energy, Error, Evaluation, HastingsProposal, Proposed, Stats,
-    TransactionalProblem,
+    BestTracker, Energy, Error, Evaluation, HastingsProposal, Proposed, Stats,
+    TransactionalProblem, Work,
 };
 
 /// A proposal drawn for problem `P`, with its log-probabilities.
@@ -13,6 +13,7 @@ pub(super) type ProposedFor<P> = Proposed<<P as TransactionalProblem>::Move, Log
 
 /// The bookkeeping of one rung.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub(super) struct RungBook<E> {
     /// Energy of the replica currently at this rung.
     pub energy: E,
@@ -122,19 +123,19 @@ where
         proposal: &mut Q,
         rng: &mut R,
         sweep: u32,
-    ) -> Result<Cost, Error>
+    ) -> Result<Work, Error>
     where
         Q: HastingsProposal<P>,
         R: Rng + ?Sized,
     {
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         while self.book.done < sweep {
             let proposed = proposal.propose_at(self.state, self.temperature, rng);
             let (trial, evaluation) = self.state.begin(&proposed.mv);
 
             self.conclude(proposed, trial, evaluation, rng)?;
-            spent = spent.saturating_add(Cost::new(1, 1, evaluation.work_units.max(1)));
+            spent = spent.saturating_add(Work::new(1, 1, evaluation.work_units.max(1)));
         }
 
         Ok(spent)

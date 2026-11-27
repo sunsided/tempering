@@ -3,10 +3,10 @@
 use planning_qubo::{Budget, Qubo, Run, Sample, Sampler};
 use rand_core::Rng;
 use temper_core::search::advance_under;
-use temper_san::{Annealer, Cost, Symmetric};
+use temper_san::{Annealer, Symmetric, Work};
 
 use crate::best::Best;
-use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
+use crate::{Groups, Model, Moves, QuboState, SampleError, Settings, Tempered};
 
 /// The annealer of a run over an owned model.
 type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
@@ -17,8 +17,8 @@ type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
 /// sweeps of its [`Settings`], cooling geometrically from the hot to the cold temperature
 /// with every proposal. It returns the lowest-energy assignment it visited.
 ///
-/// The unit of work is one flip proposal. The work counters are a [`Cost`]: every proposal
-/// is one step, one evaluation and one work unit. Any `search-core` budget over a `Cost`
+/// The unit of work is one flip proposal. The work counters are a [`Work`]: every proposal
+/// is one step, one evaluation and one work unit. Any `search-core` budget over a `Work`
 /// stops the run, including a plain [`temper_san::Budget`] such as `Budget::Steps(500)`,
 /// and a stopped run resumes at the same variable, temperature and random state. A run in
 /// slices therefore gives the same result as one run without a budget.
@@ -66,8 +66,10 @@ pub struct Annealing<R, T: Tempered> {
     settings: Settings,
     /// The current assignment, which owns the model copy of the run.
     state: QuboState<T>,
-    /// The flip proposal, with the position of the current sweep.
-    flips: Symmetric<Flips>,
+    /// The proposal, with the position of the current sweep.
+    flips: Symmetric<Moves>,
+    /// The exactly-one groups of the models this sampler is given; empty for flips only.
+    groups: Groups,
     /// The engine of the current run; `None` until the first [`Sampler::sample`] call.
     engine: Option<Engine<T>>,
     /// The lowest-energy assignment of the current run.
@@ -82,10 +84,28 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
             rng,
             settings,
             state: QuboState::new(Model::new()),
-            flips: Symmetric(Flips::new(settings.order())),
+            flips: Symmetric(Moves::new(settings.order())),
+            groups: Groups::new(),
             engine: None,
             best: Best::new(),
         }
+    }
+
+    /// Proposes group moves on the exactly-one `groups` of every model this sampler is
+    /// given, in addition to single-bit flips. See [`Moves`] for the cycle of moves.
+    ///
+    /// The groups must fit every model passed to [`Sampler::sample`]; a variable outside
+    /// the model fails the call with [`SampleError::Groups`].
+    #[must_use]
+    pub fn with_groups(mut self, groups: Groups) -> Self {
+        self.groups = groups;
+        self
+    }
+
+    /// Returns the exactly-one groups the sampler proposes group moves on.
+    #[must_use]
+    pub const fn groups(&self) -> &Groups {
+        &self.groups
     }
 
     /// Returns the settings of the sampler.
@@ -106,7 +126,11 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
     /// Resets the workspace for a new run on `qubo`, from a random assignment.
     fn start(&mut self, qubo: &Qubo<T>) -> Result<(), SampleError> {
         self.engine = None;
-        self.state.with_model(|model| model.rebuild(qubo));
+        let groups = &self.groups;
+        self.state.with_model(|model| {
+            model.rebuild(qubo);
+            model.set_groups(groups)
+        })?;
         self.state.randomize(&mut self.rng);
         self.flips.0.restart();
 
@@ -139,7 +163,7 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
     }
 
     /// Runs the remaining proposals until the run finishes or `budget` is exhausted.
-    fn run<B: Budget<Cost>>(&mut self, budget: B) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    fn run<B: Budget<Work>>(&mut self, budget: B) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         let Self {
             rng,
             state,
@@ -171,7 +195,7 @@ pub(crate) fn total_steps(sweeps: u32, variables: usize) -> u64 {
 }
 
 impl<R: Rng, T: Tempered> Sampler<Qubo<T>> for Annealing<R, T> {
-    type Stats = Cost;
+    type Stats = Work;
     type Sample<'a>
         = Sample<'a, T>
     where
@@ -183,12 +207,13 @@ impl<R: Rng, T: Tempered> Sampler<Qubo<T>> for Annealing<R, T> {
     /// # Errors
     ///
     /// Returns [`SampleError::Engine`] if the temperature range of the run or an energy of
-    /// the model is not representable, see there.
-    fn sample<B: Budget<Cost>>(
+    /// the model is not representable, see there, and [`SampleError::Groups`] if the
+    /// groups of the sampler do not fit the model.
+    fn sample<B: Budget<Work>>(
         &mut self,
         model: &Qubo<T>,
         budget: B,
-    ) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    ) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         self.start(model)?;
 
         self.run(budget)
@@ -200,10 +225,10 @@ impl<R: Rng, T: Tempered> Sampler<Qubo<T>> for Annealing<R, T> {
     ///
     /// Returns [`SampleError::NothingToResume`] if no run exists yet, and
     /// [`SampleError::Engine`] as [`sample`](Self::sample) does.
-    fn resume<B: Budget<Cost>>(
+    fn resume<B: Budget<Work>>(
         &mut self,
         budget: B,
-    ) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    ) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         self.run(budget)
     }
 }

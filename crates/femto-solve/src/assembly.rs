@@ -3,9 +3,14 @@
 //! The pattern comes from [`build_pattern`](crate::csr::build_pattern) with one component
 //! per node for [`diffusion`] and `D` components for [`elasticity`]. Assembly adds to
 //! whatever the matrix holds; call [`CsrMut::clear`] first unless the sum is intended.
+//!
+//! Every function works with any element the node count selects through
+//! [`ElementNodes`]: triangles and tetrahedra, quadrilaterals and hexahedra, and the
+//! quadratic cells. The element matrices come from
+//! [`femto_core::kernel::integrated`].
 
-use femto_core::element::SimplexVertices;
-use femto_core::kernel;
+use femto_core::element::ElementNodes;
+use femto_core::kernel::integrated as kernel;
 use femto_core::material::LinearIsotropic;
 use femto_core::mesh::MeshView;
 use femto_core::{Error, Index, Scalar, ensure_len};
@@ -19,7 +24,8 @@ use crate::CsrMut;
 /// # Errors
 ///
 /// Returns [`Error::DimensionMismatch`] if the matrix does not have one row per node,
-/// [`Error::DegenerateElement`] for a degenerate cell, and [`Error::InvalidStructure`] if
+/// [`Error::DegenerateElement`] for a degenerate cell, [`Error::InvertedElement`] for
+/// one that folds over at a quadrature point, and [`Error::InvalidStructure`] if
 /// the pattern lacks an entry the mesh needs. The matrix may be partially assembled when an
 /// error is returned.
 pub fn diffusion<S, I, J, const D: usize, const N: usize>(
@@ -31,14 +37,14 @@ where
     S: Scalar,
     I: Index,
     J: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     ensure_len(mesh.node_count(), matrix.rows())?;
 
     let mut local = [[S::ZERO; N]; N];
 
     for cell in 0..mesh.cell_count() {
-        kernel::diffusion::stiffness(&mesh.cell(cell)?, conductivity, &mut local);
+        kernel::diffusion::stiffness(&mesh.element(cell)?, conductivity, &mut local)?;
         scatter_scalar(&mesh.cell_nodes(cell), &local, matrix)?;
     }
 
@@ -59,14 +65,14 @@ where
     S: Scalar,
     I: Index,
     J: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     ensure_len(mesh.node_count(), matrix.rows())?;
 
     let mut local = [[S::ZERO; N]; N];
 
     for cell in 0..mesh.cell_count() {
-        kernel::mass::consistent(&mesh.cell(cell)?, density, &mut local);
+        kernel::mass::consistent(&mesh.element(cell)?, density, &mut local)?;
         scatter_scalar(&mesh.cell_nodes(cell), &local, matrix)?;
     }
 
@@ -80,7 +86,8 @@ where
 /// # Errors
 ///
 /// Returns [`Error::DimensionMismatch`] if the matrix does not have `D` rows per node,
-/// [`Error::DegenerateElement`] for a degenerate cell, and [`Error::InvalidStructure`] if
+/// [`Error::DegenerateElement`] for a degenerate cell, [`Error::InvertedElement`] for
+/// one that folds over at a quadrature point, and [`Error::InvalidStructure`] if
 /// the pattern lacks an entry the mesh needs. The matrix may be partially assembled when an
 /// error is returned.
 pub fn elasticity<S, I, J, const D: usize, const N: usize>(
@@ -92,14 +99,14 @@ where
     S: Scalar,
     I: Index,
     J: Index,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: ElementNodes<S, D, N>,
 {
     ensure_len(mesh.node_count() * D, matrix.rows())?;
 
     let mut local = [[[[S::ZERO; D]; D]; N]; N];
 
     for cell in 0..mesh.cell_count() {
-        kernel::elasticity::stiffness(&mesh.cell(cell)?, material, &mut local);
+        kernel::elasticity::stiffness(&mesh.element(cell)?, material, &mut local)?;
         scatter_blocks(&mesh.cell_nodes(cell), &local, matrix)?;
     }
 
