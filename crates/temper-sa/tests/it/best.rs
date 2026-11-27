@@ -97,3 +97,32 @@ fn resync_adopts_external_changes() {
     assert!(annealer.state().best_energy < stacked_energy);
     assert_eq!(annealer.best_snapshot(), &spread);
 }
+
+/// A lent buffer is valid checkpoint storage and receives the best state.
+#[test]
+fn checkpoint_writes_into_a_borrowed_buffer() {
+    let mut problem = Slotting::stacked();
+    let mut rng = SplitMix64::new(4);
+    let mut buffer = [9_u8; TASKS];
+
+    let best_energy = {
+        let mut annealer = Annealer::with_checkpoint(hot(), &problem, &mut buffer).unwrap();
+
+        annealer
+            .advance(
+                &mut problem,
+                &mut Symmetric(UniformReassign),
+                &mut rng,
+                &mut Budget::Steps(200),
+            )
+            .unwrap();
+        annealer.restore_best(&mut problem);
+
+        assert_eq!(annealer.best_snapshot(), problem.assignment());
+
+        annealer.state().best_energy
+    };
+
+    assert_eq!(&buffer, problem.assignment());
+    assert_eq!(problem.energy().to_bits(), best_energy.to_bits());
+}

@@ -1,5 +1,9 @@
 //! Cooling schedules: the temperature as a function of the step index.
 
+mod fixed_point;
+
+pub use fixed_point::FixedGeometric;
+
 use crate::{Error, Real};
 
 /// A cooling schedule.
@@ -7,14 +11,19 @@ use crate::{Error, Real};
 /// A schedule is a pure function of the step index. It holds no position of its own, which
 /// keeps the annealer resumable and lets callers inspect any point of the curve.
 ///
-/// Returned temperatures must be finite and non-negative. The annealer checks this on every
-/// step and reports [`Error::InvalidTemperature`] otherwise. A temperature of exactly zero
-/// is valid and means greedy descent.
+/// `T` is the temperature type of the energy being annealed, see
+/// [`Energy::Temperature`](crate::Energy::Temperature): the energy type itself for
+/// floating-point energies and [`FixedTemperature`](crate::FixedTemperature) for integer
+/// energies.
+///
+/// Floating-point temperatures must be finite and non-negative. The annealer checks this on
+/// every step and reports [`Error::InvalidTemperature`] otherwise. A temperature of exactly
+/// zero is valid and means greedy descent.
 ///
 /// Implement this trait for a schedule with parameters, or wrap a closure in [`FromFn`].
-pub trait Schedule<S: Real> {
+pub trait Schedule<T> {
     /// Returns the temperature for the proposal with index `step`, counted from zero.
-    fn temperature(&self, step: u64) -> S;
+    fn temperature(&self, step: u64) -> T;
 }
 
 /// Exponential cooling: `T(k) = initial · ratio^k`.
@@ -109,8 +118,8 @@ impl<S: Real> Schedule<S> for Logarithmic<S> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FromFn<F>(pub F);
 
-impl<S: Real, F: Fn(u64) -> S> Schedule<S> for FromFn<F> {
-    fn temperature(&self, step: u64) -> S {
+impl<T, F: Fn(u64) -> T> Schedule<T> for FromFn<F> {
+    fn temperature(&self, step: u64) -> T {
         (self.0)(step)
     }
 }
@@ -144,10 +153,13 @@ mod tests {
     /// Powers of two are exact, so repeated squaring must reproduce them bit for bit.
     #[test]
     fn integer_power_is_exact_for_powers_of_two() {
-        assert_eq!(integer_power(0.5_f64, 0), 1.0);
-        assert_eq!(integer_power(0.5_f64, 1), 0.5);
-        assert_eq!(integer_power(0.5_f64, 10), 1.0 / 1024.0);
-        assert_eq!(integer_power(2.0_f32, 13), 8192.0);
+        assert_eq!(integer_power(0.5_f64, 0).to_bits(), 1.0_f64.to_bits());
+        assert_eq!(integer_power(0.5_f64, 1).to_bits(), 0.5_f64.to_bits());
+        assert_eq!(
+            integer_power(0.5_f64, 10).to_bits(),
+            (1.0_f64 / 1024.0).to_bits()
+        );
+        assert_eq!(integer_power(2.0_f32, 13).to_bits(), 8192.0_f32.to_bits());
     }
 
     /// The geometric schedule starts at `initial` and shrinks by `ratio` per step.
@@ -155,9 +167,9 @@ mod tests {
     fn geometric_follows_its_formula() {
         let schedule = Geometric::new(8.0_f64, 0.5).unwrap();
 
-        assert_eq!(schedule.temperature(0), 8.0);
-        assert_eq!(schedule.temperature(3), 1.0);
-        assert_eq!(schedule.temperature(u64::MAX), 0.0);
+        assert_eq!(schedule.temperature(0).to_bits(), 8.0_f64.to_bits());
+        assert_eq!(schedule.temperature(3).to_bits(), 1.0_f64.to_bits());
+        assert_eq!(schedule.temperature(u64::MAX).to_bits(), 0.0_f64.to_bits());
     }
 
     /// Parameters outside the documented ranges are refused.
@@ -191,7 +203,7 @@ mod tests {
     fn from_fn_forwards_the_step() {
         let schedule = FromFn(|step: u64| if step < 2 { 1.0_f32 } else { 0.0 });
 
-        assert_eq!(schedule.temperature(1), 1.0);
-        assert_eq!(schedule.temperature(2), 0.0);
+        assert_eq!(schedule.temperature(1).to_bits(), 1.0_f32.to_bits());
+        assert_eq!(schedule.temperature(2).to_bits(), 0.0_f32.to_bits());
     }
 }

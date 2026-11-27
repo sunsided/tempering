@@ -3,10 +3,13 @@
 //! All tests share one fixture, [`slotting::Slotting`], whose energies are integer-valued so
 //! that incremental and full evaluation can be compared exactly.
 
+mod apply_first;
 mod best;
 mod budget;
 mod contract;
 mod hastings;
+mod integer;
+mod resync;
 mod rng;
 mod slotting;
 mod trace;

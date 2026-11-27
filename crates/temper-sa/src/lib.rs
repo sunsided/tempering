@@ -5,21 +5,35 @@
 //! describes a small [`Move`](ReversibleProblem::Move), and the engine asks what the move
 //! would change before anything is touched.
 //!
-//! - [`ReversibleProblem`]: `delta_energy` on the untouched state, then `apply` in place, with
+//! - [`ReversibleProblem`]: `evaluate` on the untouched state, then `apply` in place, with
 //!   `undo` as the exact inverse. The problem type is never cloned.
+//! - [`TransactionalProblem`]: the protocol the annealer actually drives, `begin` then
+//!   `commit` or `rollback`. Every `ReversibleProblem` implements it for free; implement it
+//!   directly for problems that must make a move before they can score it.
+//! - [`Evaluation`]: the energy change of a move together with the work it took to compute,
+//!   which is what [`Budget::WorkUnits`] is charged.
+//! - [`Energy`]: `f32` and `f64`, or `i32` and `i64` for an acceptance test without any
+//!   floating-point operation, driven by a [`FixedTemperature`].
 //! - [`Proposal`] and [`HastingsProposal`]: symmetric and asymmetric move generators. The
 //!   asymmetric path carries the log-probabilities needed for the Metropolis-Hastings
 //!   correction; [`Symmetric`] adapts the simple case.
-//! - [`Schedule`]: [`Geometric`], [`Logarithmic`], or any function of the step index through
-//!   [`FromFn`].
+//! - [`Schedule`]: [`Geometric`], [`Logarithmic`], [`FixedGeometric`], or any function of the
+//!   step index through [`FromFn`].
 //! - [`Annealer`]: a state machine with [`step`](Annealer::step) for exactly one proposal and
 //!   [`advance`](Annealer::advance) for as many proposals as a [`Budget`] allows.
 //! - [`EnergyOnly`] and [`Checkpoint`]: remember the best energy only, or also copy the best
 //!   state into caller-provided storage through [`Snapshot`].
 //!
-//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. Logarithms come
-//! from the pure-Rust `libm`, on every target, so that the same software routine decides
-//! acceptance on a desktop and on a microcontroller.
+//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code.
+//!
+//! # Floating-point and integer energies
+//!
+//! With `f32` or `f64` energies, logarithms come from the pure-Rust `libm` on every target,
+//! so that the same software routine decides acceptance on a desktop and on a
+//! microcontroller. With `i32` or `i64` energies the whole acceptance test is integer
+//! arithmetic, see [`accept_integer`]: nothing is left to the platform, and a core without a
+//! floating-point unit links no software floating point. Integer energies support symmetric
+//! proposals only.
 //!
 //! # Determinism
 //!
@@ -31,8 +45,9 @@
 //! next call, see [`Annealer::advance`].
 //!
 //! Bit-identical results across targets additionally need a random number generator with a
-//! portable output stream and energies whose arithmetic is exact (for example integer-valued
-//! floats), or identical floating-point behavior on both targets.
+//! portable output stream, and either integer energies or floating-point energies whose
+//! arithmetic is exact (for example integer-valued floats) or behaves identically on both
+//! targets.
 //!
 //! # Examples
 //!
@@ -41,7 +56,7 @@
 //! ```
 //! use rand_core::Rng;
 //! use temper_core::{Budget, Error, StopReason};
-//! use temper_sa::{Annealer, Geometric, Proposal, ReversibleProblem, Symmetric};
+//! use temper_sa::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
 //!
 //! /// Eight values; the energy counts adjacent pairs that are out of order.
 //! struct Line([u8; 8]);
@@ -67,13 +82,15 @@
 //!         (0..7).map(|pair| self.penalty(pair)).sum()
 //!     }
 //!
-//!     fn delta_energy(&self, &left: &usize) -> f32 {
+//!     fn evaluate(&self, &left: &usize) -> Evaluation<f32> {
 //!         let mut swapped = Line(self.0);
 //!         swapped.0.swap(left, left + 1);
-//!         swapped.local(left) - self.local(left)
+//!
+//!         // Three pairs before and three after: six energy terms visited.
+//!         Evaluation::with_work(swapped.local(left) - self.local(left), 6)
 //!     }
 //!
-//!     fn apply(&mut self, &left: &usize) -> usize {
+//!     fn apply(&mut self, &left: &usize, _delta: f32) -> usize {
 //!         self.0.swap(left, left + 1);
 //!         left
 //!     }
@@ -135,18 +152,28 @@ mod accept;
 mod annealer;
 mod best;
 pub mod contract;
+mod energy;
+mod evaluation;
+mod fixed;
+mod integer;
 mod problem;
 mod proposal;
 mod real;
 mod schedule;
 mod stats;
+mod transactional;
 
 pub use accept::{decide, log_acceptance};
 pub use annealer::{AnnealState, Annealer, StepReport};
 pub use best::{BestTracker, Checkpoint, EnergyOnly};
+pub use energy::{Energy, LogProbability, Uncorrected};
+pub use evaluation::Evaluation;
+pub use fixed::FixedTemperature;
+pub use integer::accept_integer;
 pub use problem::{ReversibleProblem, Snapshot};
-pub use proposal::{HastingsProposal, Proposal, Proposed, Symmetric};
+pub use proposal::{HastingsProposal, LogProbabilityOf, Proposal, Proposed, Symmetric};
 pub use real::Real;
-pub use schedule::{FromFn, Geometric, Logarithmic, Schedule};
+pub use schedule::{FixedGeometric, FromFn, Geometric, Logarithmic, Schedule};
 pub use stats::Stats;
 pub use temper_core::{Budget, Cost, Error, Progress, StopReason};
+pub use transactional::TransactionalProblem;

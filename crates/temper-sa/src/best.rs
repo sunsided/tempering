@@ -1,5 +1,7 @@
 //! Strategies for remembering the best state seen during a run.
 
+use core::borrow::BorrowMut;
+
 use crate::Snapshot;
 
 /// A hook the annealer calls whenever the current state becomes the best seen so far.
@@ -29,6 +31,8 @@ impl<P: ?Sized> BestTracker<P> for EnergyOnly {
 ///
 /// Every new best costs one [`Snapshot::snapshot_into`]. Early in a run new bests are
 /// frequent, so the snapshot should be cheap, ideally a fixed-size copy.
+///
+/// `T` is whatever the caller handed over: the storage itself, or a mutable borrow of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Checkpoint<T> {
     /// The saved best state. Valid from construction on.
@@ -41,7 +45,7 @@ impl<T> Checkpoint<T> {
         Self { snapshot: storage }
     }
 
-    /// Returns the saved best state.
+    /// Returns the storage as the caller handed it over, holding the saved best state.
     #[must_use]
     pub const fn snapshot(&self) -> &T {
         &self.snapshot
@@ -54,8 +58,12 @@ impl<T> Checkpoint<T> {
     }
 }
 
-impl<P: Snapshot + ?Sized> BestTracker<P> for Checkpoint<P::Snapshot> {
+impl<P, T> BestTracker<P> for Checkpoint<T>
+where
+    P: Snapshot + ?Sized,
+    T: BorrowMut<P::Snapshot>,
+{
     fn record(&mut self, problem: &P) {
-        problem.snapshot_into(&mut self.snapshot);
+        problem.snapshot_into(self.snapshot.borrow_mut());
     }
 }
