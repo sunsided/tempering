@@ -7,7 +7,7 @@
 
 use fem_validation::Path;
 use fem_validation::heat::{Row, observed_rate, study};
-use temper_fem_core::Error;
+use femto_core::Error;
 
 /// Grid intervals per side of the meshes in the study.
 const LEVELS: [usize; 6] = [4, 8, 16, 32, 64, 128];

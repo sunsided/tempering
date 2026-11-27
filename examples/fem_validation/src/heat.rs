@@ -14,11 +14,11 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 
-use temper_fem_core::Error;
-use temper_fem_core::element::{AffineCell, LinearSimplex, shape_functions};
-use temper_fem_core::kernel::load;
-use temper_fem_core::quadrature::triangle;
-use temper_fem_solve::matrix_free::Diffusion;
+use femto_core::Error;
+use femto_core::element::{AffineCell, LinearSimplex, shape_functions};
+use femto_core::kernel::load;
+use femto_core::quadrature::triangle;
+use femto_solve::matrix_free::Diffusion;
 
 use crate::Path;
 use crate::grid::{Mesh, count, rectangle};

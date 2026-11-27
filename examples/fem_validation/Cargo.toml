@@ -1,6 +1,6 @@
 [package]
 name = "fem-validation"
-description = "Validation suite and examples for the temper finite element crates: patch tests, a manufactured heat problem and a cantilever."
+description = "Validation suite and examples for the femto finite element crates: patch tests, a manufactured heat problem and a cantilever."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -15,8 +15,8 @@ std = []
 
 [dependencies]
 temper-core.workspace = true
-temper-fem-core.workspace = true
-temper-fem-solve.workspace = true
+femto-core.workspace = true
+femto-solve.workspace = true
 libm.workspace = true
 
 [[bin]]

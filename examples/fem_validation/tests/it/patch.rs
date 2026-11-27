@@ -4,7 +4,7 @@ use fem_validation::Path;
 use fem_validation::patch::{
     Tension, displacement_patch, tetrahedron_patch, traction_patch, triangle_patch,
 };
-use temper_fem_core::material::LinearIsotropic;
+use femto_core::material::LinearIsotropic;
 
 /// Young's modulus of the patch material.
 const YOUNG: f64 = 1000.0;

@@ -7,7 +7,7 @@
 
 use fem_validation::Path;
 use fem_validation::cantilever::{Beam, row};
-use temper_fem_core::Error;
+use femto_core::Error;
 
 /// Grid squares through the height of the meshes in the study.
 const LEVELS: [usize; 5] = [2, 4, 8, 16, 32];

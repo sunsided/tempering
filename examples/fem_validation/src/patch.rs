@@ -16,13 +16,13 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use temper_fem_core::Error;
-use temper_fem_core::element::{Edge2, SimplexVertices};
-use temper_fem_core::kernel::{elasticity, load};
-use temper_fem_core::material::{LinearIsotropic, small_strain};
-use temper_fem_core::mesh::MeshView;
-use temper_fem_core::quadrature::line;
-use temper_fem_solve::matrix_free::Elasticity;
+use femto_core::Error;
+use femto_core::element::{Edge2, SimplexVertices};
+use femto_core::kernel::{elasticity, load};
+use femto_core::material::{LinearIsotropic, small_strain};
+use femto_core::mesh::MeshView;
+use femto_core::quadrature::line;
+use femto_solve::matrix_free::Elasticity;
 
 use crate::Path;
 use crate::grid::{Mesh, rectangle, right_edges, unit_cube};

@@ -5,7 +5,7 @@
 
 use alloc::vec::Vec;
 
-use temper_fem_core::mesh::MeshView;
+use femto_core::mesh::MeshView;
 
 /// A mesh with owned storage: `D`-dimensional nodes and cells of `N` nodes.
 #[derive(Debug, Clone, PartialEq)]

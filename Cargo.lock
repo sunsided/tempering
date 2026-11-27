@@ -318,10 +318,36 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 name = "fem-validation"
 version = "0.1.0"
 dependencies = [
+ "femto-core",
+ "femto-solve",
  "libm",
  "temper-core",
- "temper-fem-core",
- "temper-fem-solve",
+]
+
+[[package]]
+name = "femto"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-solve",
+]
+
+[[package]]
+name = "femto-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "temper-core",
+]
+
+[[package]]
+name = "femto-solve"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "proptest",
+ "temper-core",
 ]
 
 [[package]]
@@ -689,24 +715,6 @@ dependencies = [
 [[package]]
 name = "temper-core"
 version = "0.1.0"
-
-[[package]]
-name = "temper-fem-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "proptest",
- "temper-core",
-]
-
-[[package]]
-name = "temper-fem-solve"
-version = "0.1.0"
-dependencies = [
- "proptest",
- "temper-core",
- "temper-fem-core",
-]
 
 [[package]]
 name = "temper-sa"

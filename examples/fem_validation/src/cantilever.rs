@@ -28,9 +28,9 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use temper_fem_core::Error;
-use temper_fem_core::material::LinearIsotropic;
-use temper_fem_solve::matrix_free::Elasticity;
+use femto_core::Error;
+use femto_core::material::LinearIsotropic;
+use femto_solve::matrix_free::Elasticity;
 
 use crate::Path;
 use crate::grid::{Mesh, rectangle, right_edges};

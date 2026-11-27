@@ -34,8 +34,9 @@ scratch. Here the caller owns one state and the problem describes small reversib
 |---|---|
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Cost`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
 | [`temper-sa`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-sa) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
-| [`temper-fem-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-fem-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
-| [`temper-fem-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-fem-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
+| [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve`, `femto-solve` |
+| [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
+| [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
 
 ## A frame-budgeted run
 

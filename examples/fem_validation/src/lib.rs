@@ -1,4 +1,4 @@
-//! Validation suite for the `temper` finite element crates.
+//! Validation suite for the `femto` finite element crates.
 //!
 //! The crate solves problems with known answers through both operator paths, assembled CSR
 //! and matrix-free, and measures how far the discrete solution is from the truth:
