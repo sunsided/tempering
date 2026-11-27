@@ -108,7 +108,7 @@ mod partition;
 mod selection;
 mod sequence;
 
-pub use continuous::{Kernel, Nudge, Nudges, Point, Shift, Shifts, Step, Temperature};
+pub use continuous::{Kernel, Nudge, Nudges, Point, Shift, Shifts, Step, Temperature, reflect};
 pub use float::Float;
 pub use graph::{Edge, EdgeList, EdgeSwap, EdgeSwaps, Rewire, Rewirings};
 pub use mix::Mix;

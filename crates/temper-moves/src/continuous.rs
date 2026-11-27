@@ -114,7 +114,7 @@ impl<F: Float> Bounds<'_, F> {
             Self::PerCoordinate(intervals) => intervals[index],
         };
 
-        reflect_into(value, low, high)
+        reflect(value, low, high)
     }
 }
 
@@ -122,7 +122,7 @@ impl<F: Float> Bounds<'_, F> {
 ///
 /// The reflection is periodic with period twice the width, which gives the same result as
 /// bouncing off the walls any number of times. A degenerate interval yields `low`.
-fn reflect_into<F: Float>(value: F, low: F, high: F) -> F {
+pub fn reflect<F: Float>(value: F, low: F, high: F) -> F {
     let width = high - low;
 
     if width.is_nan() || width <= F::ZERO {
@@ -361,16 +361,16 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::reflect_into;
+    use super::reflect;
 
     /// Values inside stay, values outside bounce off the nearer wall, far values fold.
     #[test]
     fn reflection_folds_into_the_interval() {
-        assert_eq!(reflect_into(0.5, 0.0, 1.0), 0.5);
-        assert_eq!(reflect_into(1.25, 0.0, 1.0), 0.75);
-        assert_eq!(reflect_into(-0.25, 0.0, 1.0), 0.25);
-        assert_eq!(reflect_into(2.25, 0.0, 1.0), 0.25);
-        assert_eq!(reflect_into(-1.75, 0.0, 1.0), 0.25);
-        assert_eq!(reflect_into(3.0, 2.0, 2.0), 2.0);
+        assert_eq!(reflect(0.5, 0.0, 1.0), 0.5);
+        assert_eq!(reflect(1.25, 0.0, 1.0), 0.75);
+        assert_eq!(reflect(-0.25, 0.0, 1.0), 0.25);
+        assert_eq!(reflect(2.25, 0.0, 1.0), 0.25);
+        assert_eq!(reflect(-1.75, 0.0, 1.0), 0.25);
+        assert_eq!(reflect(3.0, 2.0, 2.0), 2.0);
     }
 }

@@ -763,6 +763,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "temper-methods"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "rand_core",
+ "temper-core",
+ "temper-moves",
+ "temper-san",
+]
+
+[[package]]
 name = "temper-moves"
 version = "0.1.0"
 dependencies = [
