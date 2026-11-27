@@ -3,7 +3,7 @@
 use embedded_fixed::{
     GOLDEN_512, GOLDEN_1024, SEED, TASKS, Timetable, UniformReassign, XorShift32, anneal,
 };
-use temper_sa::{Annealer, Geometric, Symmetric};
+use temper_sa::{Annealer, FixedGeometric, Symmetric};
 
 /// Energy of a conflict-free timetable with a load of 28 in every slot; nothing can be lower.
 const OPTIMUM: i32 = 4 * 28 * 28;
@@ -67,7 +67,7 @@ fn single_stepping_reaches_the_same_final_state_as_ticks() {
     let mut timetable = Timetable::stacked(&mut state);
     let mut rng = XorShift32::new(SEED);
     let mut proposal = Symmetric(UniformReassign);
-    let schedule = Geometric::new(150.0_f32, 0.993).expect("valid schedule");
+    let schedule = FixedGeometric::from_f64(150.0, 0.993).expect("valid schedule");
     let mut annealer = Annealer::new(schedule, &timetable).expect("finite energy");
 
     for _ in 0..1024 {
@@ -79,7 +79,7 @@ fn single_stepping_reaches_the_same_final_state_as_ticks() {
     let tracked = annealer.state();
 
     assert_eq!(timetable.full_energy(), GOLDEN_1024.final_energy);
-    assert_eq!(tracked.energy.to_bits(), 3136.0_f32.to_bits());
+    assert_eq!(tracked.energy, GOLDEN_1024.final_energy);
     assert_eq!(tracked.best_step, GOLDEN_1024.best_step);
     assert_eq!(tracked.stats.accepted, GOLDEN_1024.accepted);
     assert_eq!(tracked.stats.uphill, GOLDEN_1024.uphill);

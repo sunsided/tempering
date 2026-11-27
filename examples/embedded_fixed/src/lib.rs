@@ -32,11 +32,12 @@
 //!
 //! # Determinism across targets
 //!
-//! Energies are integer-valued `f32`, the random number generator is pure 32-bit integer
-//! arithmetic, and the logarithm of the acceptance test comes from the pure-Rust `libm` on
-//! every target. The only floating-point operations left to the platform are IEEE 754
-//! single-precision multiplication, division, comparison and conversion, which a soft-float
-//! Cortex-M0 and an x86-64 or 64-bit ARM host round identically.
+//! Nothing in this example is floating point. Energies are `i32`, the temperature is fixed
+//! point, the random number generator is 32-bit integer arithmetic, and the acceptance test
+//! of the annealer consists of integer multiplications and a table lookup. A
+//! Cortex-M0 without a floating-point unit and a 64-bit host therefore compute the same run
+//! by construction, and the
+//! firmware links no floating-point routine at all.
 
 #![no_std]
 #![forbid(unsafe_code)]
@@ -53,6 +54,6 @@ pub use digest::Fnv1a;
 pub use golden::{GOLDEN_512, GOLDEN_1024};
 pub use proposal::UniformReassign;
 pub use rng::XorShift32;
-pub use run::{Outcome, SEED, TICK_STEPS, anneal};
+pub use run::{Outcome, SCHEDULE, SEED, TICK_STEPS, anneal};
 pub use tasks::{CONFLICT_MASK, CONFLICT_PAIRS, CONFLICT_PENALTY, CONFLICTS, LOAD, SLOTS, TASKS};
 pub use timetable::{Reassign, Restore, Timetable};

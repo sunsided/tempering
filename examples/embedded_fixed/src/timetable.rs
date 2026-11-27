@@ -1,6 +1,6 @@
 //! The schedule being optimized: which task runs in which slot, with incremental caches.
 
-use temper_sa::{ReversibleProblem, Snapshot};
+use temper_sa::{Evaluation, ReversibleProblem, Snapshot};
 
 use crate::tasks::{CONFLICT_MASK, CONFLICT_PAIRS, CONFLICT_PENALTY, LOAD, SLOTS, TASKS};
 
@@ -12,13 +12,13 @@ use crate::tasks::{CONFLICT_MASK, CONFLICT_PAIRS, CONFLICT_PENALTY, LOAD, SLOTS,
 ///
 /// The sum of squared slot loads is minimal when the load is spread evenly, so it penalizes
 /// peaks; `conflicts` counts the pairs of [`CONFLICT_PAIRS`] that share a slot. Every term is
-/// a small integer. The values are handed to the annealer as `f32`, where they and all their
-/// sums and differences stay far below 2^24 and are therefore exact.
+/// a small integer, and the annealer works with the energy as the `i32` it is: no value of
+/// this problem is ever converted to floating point.
 ///
 /// # Caches
 ///
-/// The per-slot loads and member sets make [`delta_energy`](ReversibleProblem::delta_energy)
-/// a constant-time computation: two loads, two bit-set intersections and two population
+/// The per-slot loads and member sets make [`evaluate`](ReversibleProblem::evaluate) a
+/// constant-time computation: two loads, two bit-set intersections and two population
 /// counts, independent of the number of tasks. [`energy`](ReversibleProblem::energy)
 /// deliberately ignores the caches and recomputes from the assignment, which makes it an
 /// independent oracle for the incremental path.
@@ -254,17 +254,17 @@ const fn slot_index_of(slot: usize) -> usize {
 impl ReversibleProblem for Timetable<'_> {
     type Move = Reassign;
     type Undo = Restore;
-    type Energy = f32;
+    type Energy = i32;
 
-    fn energy(&self) -> f32 {
-        exact(self.full_energy())
+    fn energy(&self) -> i32 {
+        self.full_energy()
     }
 
-    fn delta_energy(&self, mv: &Reassign) -> f32 {
-        exact(self.delta(mv))
+    fn evaluate(&self, mv: &Reassign) -> Evaluation<i32> {
+        Evaluation::new(self.delta(mv))
     }
 
-    fn apply(&mut self, mv: &Reassign) -> Restore {
+    fn apply(&mut self, mv: &Reassign, _delta: i32) -> Restore {
         Restore {
             task: mv.task,
             from: self.relocate(mv.task, mv.to),
@@ -276,31 +276,16 @@ impl ReversibleProblem for Timetable<'_> {
     }
 }
 
-impl<'a> Snapshot for Timetable<'a> {
-    /// A second caller-provided buffer of the same shape as the state.
-    type Snapshot = &'a mut [u8; TASKS];
+impl Snapshot for Timetable<'_> {
+    /// A second buffer of the same shape as the state. The caller may lend it.
+    type Snapshot = [u8; TASKS];
 
-    #[expect(
-        clippy::mut_mut,
-        reason = "the trait passes `&mut Self::Snapshot`, and the snapshot is a borrowed buffer"
-    )]
-    fn snapshot_into(&self, out: &mut &'a mut [u8; TASKS]) {
-        **out = *self.slot_of;
+    fn snapshot_into(&self, out: &mut [u8; TASKS]) {
+        *out = *self.slot_of;
     }
 
-    fn restore_from(&mut self, snapshot: &&'a mut [u8; TASKS]) {
-        *self.slot_of = **snapshot;
+    fn restore_from(&mut self, snapshot: &[u8; TASKS]) {
+        *self.slot_of = *snapshot;
         self.rebuild_caches();
     }
-}
-
-/// Converts an integer energy to the `f32` the annealer computes with.
-///
-/// Energies of this problem stay below 2^16 in magnitude, so the conversion is exact.
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "energies of this instance are far below 2^24 and exactly representable"
-)]
-const fn exact(energy: i32) -> f32 {
-    energy as f32
 }

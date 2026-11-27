@@ -6,7 +6,7 @@ use embedded_fixed::{
 };
 use proptest::prelude::{Strategy, any, prop_assert, prop_assert_eq, proptest};
 use temper_sa::contract::delta_residual;
-use temper_sa::{Annealer, Geometric, Proposal, ReversibleProblem};
+use temper_sa::{Annealer, FixedGeometric, Proposal, ReversibleProblem};
 
 /// Returns a proptest strategy for arbitrary valid assignments.
 fn assignments() -> impl Strategy<Value = [u8; TASKS]> {
@@ -34,9 +34,9 @@ proptest! {
         let before = timetable.full_energy();
         let predicted = timetable.delta(&mv);
 
-        prop_assert_eq!(delta_residual(&mut timetable, &mv).to_bits(), 0.0_f32.to_bits());
+        prop_assert_eq!(delta_residual(&mut timetable, &mv), 0);
 
-        let _undo = timetable.apply(&mv);
+        let _undo = timetable.apply(&mv, predicted);
 
         prop_assert_eq!(timetable.full_energy() - before, predicted);
     }
@@ -47,7 +47,7 @@ proptest! {
         let original = slots;
         let mut timetable = Timetable::from_assignment(&mut slots).expect("slots are valid");
 
-        let undo = timetable.apply(&mv);
+        let undo = timetable.apply(&mv, timetable.delta(&mv));
         prop_assert!(caches_are_fresh(&timetable));
 
         timetable.undo(undo);
@@ -64,8 +64,9 @@ proptest! {
 
         for _ in 0..256 {
             let mv = UniformReassign.propose(&timetable, &mut rng);
-            energy += timetable.delta(&mv);
-            let _undo = timetable.apply(&mv);
+            let delta = timetable.delta(&mv);
+            energy += delta;
+            let _undo = timetable.apply(&mv, delta);
         }
 
         prop_assert!(caches_are_fresh(&timetable));
@@ -79,12 +80,12 @@ proptest! {
     fn snapshot_round_trips(mut slots in assignments(), mut other in assignments()) {
         let expected = slots;
         let mut storage = [0; TASKS];
-        let schedule = Geometric::new(1.0_f32, 0.5).expect("valid schedule");
+        let schedule = FixedGeometric::from_f64(1.0, 0.5).expect("valid schedule");
 
         let saved = Timetable::from_assignment(&mut slots).expect("slots are valid");
         let mut annealer =
             Annealer::with_checkpoint(schedule, &saved, &mut storage).expect("finite energy");
-        prop_assert_eq!(&**annealer.best_snapshot(), &expected);
+        prop_assert_eq!(annealer.best_snapshot(), &expected);
 
         let mut timetable = Timetable::from_assignment(&mut other).expect("slots are valid");
         annealer.restore_best(&mut timetable);
