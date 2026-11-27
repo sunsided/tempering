@@ -12,7 +12,7 @@ categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development", 
 
 [features]
 default = []
-# Reserved for future standard-library integration; enables nothing yet.
+# Enables the threaded executor of parallel tempering, `ParallelTempering::advance_parallel`.
 std = ["temper-core/std"]
 
 [dependencies]

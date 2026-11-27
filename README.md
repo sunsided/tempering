@@ -30,6 +30,9 @@ scratch. Here the caller owns one state and the problem describes small reversib
 - **More than annealing.** The acceptance rule is pluggable: threshold accepting and hill
   climbing run on the same state machine, with the same budgets and reproducibility. An
   adaptive schedule (Lam-Swartz) tunes the temperature from the observed acceptance rate.
+- **Parallel tempering.** A fixed number of replicas on a temperature ladder, over a
+  caller-provided array. The sequential run is the reference; an optional threaded executor
+  (`std` feature) reproduces it bit for bit.
 - **Observable without allocation.** A callback or a recorder over a caller-provided slice
   sees every decided proposal.
 - **Portable generators included.** `temper_sa::rng` ships xoshiro256++, xoshiro128++ and

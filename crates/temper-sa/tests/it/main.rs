@@ -17,4 +17,5 @@ mod resync;
 mod rng;
 mod slotting;
 mod temperature_aware;
+mod tempering;
 mod trace;

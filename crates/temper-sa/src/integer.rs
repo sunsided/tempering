@@ -120,7 +120,7 @@ const fn below_threshold(delta: u64, temperature: FixedTemperature, sample: u32)
 /// `u = n / 2^31` with `n` taken from the upper 31 bits of one `next_u32`. The result lies
 /// in `[0, 31 · ln 2]`, so it is below `2^21`, and it is within `2^-13` of the exact value:
 /// interpolation and rounding put `log2 n` at most `6 · 10^-5` below its exact value.
-fn neg_ln_unit_sample<R: Rng + ?Sized>(rng: &mut R) -> u32 {
+pub(crate) fn neg_ln_unit_sample<R: Rng + ?Sized>(rng: &mut R) -> u32 {
     let numerator = (rng.next_u32() >> (u32::BITS - SAMPLE_BITS)) + 1;
     let deficit = (SAMPLE_BITS << 16) - log2_q16(numerator);
 

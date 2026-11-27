@@ -141,6 +141,32 @@ impl<S: Energy, const N: usize> Energy for Lexicographic<S, N> {
             .is_none_or(|(delta, level_threshold)| delta.within_threshold(level_threshold))
     }
 
+    fn accept_swap<R: Rng + ?Sized>(
+        difference: Self,
+        temperature_a: Self::Temperature,
+        temperature_b: Self::Temperature,
+        rng: &mut R,
+    ) -> Result<bool, Error> {
+        if difference.is_nan() {
+            return Err(Error::NonFiniteEnergy);
+        }
+
+        let Some(level) = difference.deciding_level() else {
+            return Ok(true);
+        };
+
+        match (
+            difference.0.get(level),
+            temperature_a.get(level),
+            temperature_b.get(level),
+        ) {
+            (Some(&level_difference), Some(&level_a), Some(&level_b)) => {
+                S::accept_swap(level_difference, level_a, level_b, rng)
+            }
+            _ => Ok(true),
+        }
+    }
+
     fn accept<R: Rng + ?Sized>(
         delta: Self,
         temperature: Self::Temperature,
@@ -254,6 +280,30 @@ mod tests {
             Lexicographic::<f64, 2>::check_temperature([0.0, 3.0]),
             Ok(())
         );
+    }
+
+    /// Replicas exchange by the first level in which they differ.
+    #[test]
+    fn exchange_is_decided_by_the_first_differing_level() {
+        let mut rng = Fixed::new(u32::MAX);
+        let cold = [1_u32, 1].map(FixedTemperature::from_integer);
+        let hot = [4_u32, 4].map(FixedTemperature::from_integer);
+
+        // The cold replica has more violations: it takes the other state, whatever the cost.
+        assert_eq!(
+            Lexicographic::accept_swap(Lexicographic([1, -500]), cold, hot, &mut rng),
+            Ok(true)
+        );
+        // Equal violations, cold replica cheaper: the unlucky sample keeps it.
+        assert_eq!(
+            Lexicographic::accept_swap(Lexicographic([0, -500]), cold, hot, &mut rng),
+            Ok(false)
+        );
+        assert_eq!(
+            Lexicographic::accept_swap(Lexicographic([0, 0]), cold, hot, &mut rng),
+            Ok(true)
+        );
+        assert_eq!(rng.draws, 1);
     }
 
     /// With no levels there is nothing to decide.

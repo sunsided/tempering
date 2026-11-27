@@ -128,6 +128,22 @@ impl Xoshiro128PlusPlus {
         self.state = jumped;
     }
 
+    /// Splits this generator into `N` generators with non-overlapping streams.
+    ///
+    /// Stream zero continues from the current state and each following stream is one
+    /// [`jump`](Self::jump) further, 2^64 steps apart. This is how every rung of a
+    /// [`ParallelTempering`](crate::ParallelTempering) run gets a stream of its own from a
+    /// single seed.
+    #[must_use]
+    pub fn streams<const N: usize>(mut self) -> [Self; N] {
+        core::array::from_fn(|_| {
+            let stream = self.clone();
+            self.jump();
+
+            stream
+        })
+    }
+
     /// Applies the linear state transition once.
     const fn advance(&mut self) {
         let [mut s0, mut s1, mut s2, mut s3] = self.state;

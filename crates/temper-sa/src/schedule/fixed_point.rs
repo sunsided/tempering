@@ -136,6 +136,12 @@ impl FixedGeometric {
         Self::new(initial, slowest_ratio_reaching(initial, last, steps))
     }
 
+    /// Returns the temperature at `step`, like [`Schedule::temperature`], in a `const fn`.
+    #[must_use]
+    pub const fn at(&self, step: u64) -> FixedTemperature {
+        cooled(self.initial, self.ratio, step)
+    }
+
     /// Returns the temperature at step zero.
     #[must_use]
     pub const fn initial(&self) -> FixedTemperature {
@@ -151,7 +157,7 @@ impl FixedGeometric {
 
 impl Schedule<FixedTemperature> for FixedGeometric {
     fn temperature(&self, step: u64) -> FixedTemperature {
-        cooled(self.initial, self.ratio, step)
+        self.at(step)
     }
 }
 

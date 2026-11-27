@@ -34,10 +34,14 @@
 //!   climbing, see [`Annealer::threshold_accepting`] and [`Annealer::hill_climbing`].
 //! - [`LamSwartz`]: adaptive cooling that steers the temperature by the observed acceptance
 //!   rate, so the temperature range does not have to be tuned by hand.
+//! - [`ParallelTempering`]: a fixed number of replicas on a temperature ladder that exchange
+//!   states, over a caller-provided array and without a heap. The sequential run is the
+//!   reference; with the `std` feature a threaded executor reproduces it bit for bit.
 //! - [`Observer`]: a callback or a [`Recorder`] over a caller-provided slice that sees every
 //!   decided proposal of [`Annealer::advance_with`].
 //!
-//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code.
+//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. The optional
+//! `std` feature adds the threaded executor of parallel tempering and nothing else.
 //!
 //! # Floating-point and integer energies
 //!
@@ -179,6 +183,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "std")]
+extern crate std;
+
 mod accept;
 mod acceptance;
 mod annealer;
@@ -197,6 +204,7 @@ mod real;
 pub mod rng;
 mod schedule;
 mod stats;
+mod tempering;
 mod transactional;
 
 pub use accept::{decide, log_acceptance};
@@ -220,4 +228,8 @@ pub use schedule::{
 };
 pub use stats::Stats;
 pub use temper_core::{Budget, Cost, Error, Progress, StopReason};
+pub use tempering::{
+    ParallelTempering, SwapStats, accept_swap_integer, fixed_geometric_ladder, geometric_ladder,
+    log_swap_acceptance,
+};
 pub use transactional::TransactionalProblem;

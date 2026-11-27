@@ -4,8 +4,10 @@ use core::ops::Sub;
 
 use rand_core::Rng;
 
+use crate::tempering::accept_swap_real;
 use crate::{
-    Error, FixedLogProbability, FixedTemperature, accept_integer_hastings, decide, log_acceptance,
+    Error, FixedLogProbability, FixedTemperature, accept_integer_hastings, accept_swap_integer,
+    decide, log_acceptance,
 };
 
 /// The logarithm of a proposal probability, in the representation an energy type uses.
@@ -91,6 +93,28 @@ pub trait Energy: Copy + PartialOrd + Sub<Output = Self> {
     #[must_use]
     fn within_threshold(self, threshold: Self::Temperature) -> bool;
 
+    /// Decides whether two replicas at different temperatures exchange their states.
+    ///
+    /// `difference` is the energy of replica `a` minus that of replica `b`. The exchange is
+    /// accepted with probability `min(1, exp((1 / T_a - 1 / T_b) · difference))`, the ratio
+    /// that keeps the joint distribution of [`ParallelTempering`](crate::ParallelTempering)
+    /// invariant. See [`log_swap_acceptance`](crate::log_swap_acceptance) for floating-point
+    /// and [`accept_swap_integer`] for integer energies; a
+    /// [`Lexicographic`](crate::Lexicographic) energy decides on the first level in which
+    /// the two replicas differ, with the temperatures of that level.
+    ///
+    /// # Errors
+    ///
+    /// Floating-point energies report [`Error::NonFiniteEnergy`] for a NaN difference and
+    /// [`Error::InvalidTemperature`] for a temperature that is NaN, negative or infinite.
+    /// Integer energies never fail.
+    fn accept_swap<R: Rng + ?Sized>(
+        difference: Self,
+        temperature_a: Self::Temperature,
+        temperature_b: Self::Temperature,
+        rng: &mut R,
+    ) -> Result<bool, Error>;
+
     /// Decides whether a move with energy change `delta` is accepted at `temperature`.
     ///
     /// Draws from `rng` only if the outcome is open; the exact consumption is documented at
@@ -140,6 +164,15 @@ macro_rules! impl_float_energy {
                 Ok(())
             }
 
+            fn accept_swap<R: Rng + ?Sized>(
+                difference: Self,
+                temperature_a: Self,
+                temperature_b: Self,
+                rng: &mut R,
+            ) -> Result<bool, Error> {
+                accept_swap_real(difference, temperature_a, temperature_b, rng)
+            }
+
             fn accept<R: Rng + ?Sized>(
                 delta: Self,
                 temperature: Self,
@@ -184,6 +217,22 @@ macro_rules! impl_integer_energy {
 
             fn check_temperature(_temperature: FixedTemperature) -> Result<(), Error> {
                 Ok(())
+            }
+
+            fn accept_swap<R: Rng + ?Sized>(
+                difference: Self,
+                temperature_a: FixedTemperature,
+                temperature_b: FixedTemperature,
+                rng: &mut R,
+            ) -> Result<bool, Error> {
+                let difference = i64::from(difference);
+
+                Ok(accept_swap_integer(
+                    difference,
+                    temperature_a,
+                    temperature_b,
+                    rng,
+                ))
             }
 
             fn accept<R: Rng + ?Sized>(
