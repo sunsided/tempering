@@ -281,6 +281,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rectangle-packing"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "rand_core",
+ "stats_alloc",
+ "temper-sa",
+]
+
+[[package]]
 name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -340,6 +351,12 @@ dependencies = [
  "quote",
  "syn",
 ]
+
+[[package]]
+name = "stats_alloc"
+version = "0.1.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec"
 
 [[package]]
 name = "syn"
