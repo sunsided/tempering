@@ -768,6 +768,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tactical-formation"
+version = "0.1.0"
+dependencies = [
+ "rand_core",
+ "temper-methods",
+ "temper-moves",
+ "temper-san",
+]
+
+[[package]]
 name = "temper-core"
 version = "0.1.0"
 dependencies = [
