@@ -7,7 +7,7 @@ use planning_qubo::{Budget, Qubo, Run, Sample, Sampler};
 use rand_core::Rng;
 use temper_core::search::advance_under;
 use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Cost, ParallelTempering, SwapStats, Symmetric};
+use temper_san::{ParallelTempering, SwapStats, Symmetric, Work};
 
 use crate::best::Best;
 use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
@@ -30,7 +30,7 @@ type Engine<T, const N: usize> = ParallelTempering<Replica<T>, N>;
 ///
 /// The unit of work is one flip proposal of one replica; a run has `N · sweeps · variables`
 /// of them. Budgets, statistics, resumption and reproducibility are those of
-/// [`Annealing`](crate::Annealing): the counters are a [`Cost`], any `search-core` budget
+/// [`Annealing`](crate::Annealing): the counters are a [`Work`], any `search-core` budget
 /// over it stops the run, and a run in slices gives the same result as one run.
 ///
 /// Every rung draws from its own generator and the exchanges from one more, so that what
@@ -200,7 +200,7 @@ impl<R: Rng, T: Tempered, const N: usize> Tempering<R, T, N> {
     }
 
     /// Runs the remaining proposals until the run finishes or `budget` is exhausted.
-    fn run<B: Budget<Cost>>(&mut self, budget: B) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    fn run<B: Budget<Work>>(&mut self, budget: B) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         let Self {
             rngs,
             swap_rng,
@@ -243,7 +243,7 @@ fn note_best<T: Tempered, const N: usize>(
 }
 
 impl<R: Rng, T: Tempered, const N: usize> Sampler<Qubo<T>> for Tempering<R, T, N> {
-    type Stats = Cost;
+    type Stats = Work;
     type Sample<'a>
         = Sample<'a, T>
     where
@@ -256,11 +256,11 @@ impl<R: Rng, T: Tempered, const N: usize> Sampler<Qubo<T>> for Tempering<R, T, N
     ///
     /// Returns [`SampleError::Engine`] if `N` is zero, or if the temperature range of the
     /// run or an energy of the model is not representable, see there.
-    fn sample<B: Budget<Cost>>(
+    fn sample<B: Budget<Work>>(
         &mut self,
         model: &Qubo<T>,
         budget: B,
-    ) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    ) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         self.start(model)?;
 
         self.run(budget)
@@ -272,10 +272,10 @@ impl<R: Rng, T: Tempered, const N: usize> Sampler<Qubo<T>> for Tempering<R, T, N
     ///
     /// Returns [`SampleError::NothingToResume`] if no run exists yet, and
     /// [`SampleError::Engine`] as [`sample`](Self::sample) does.
-    fn resume<B: Budget<Cost>>(
+    fn resume<B: Budget<Work>>(
         &mut self,
         budget: B,
-    ) -> Result<Run<Sample<'_, T>, Cost>, SampleError> {
+    ) -> Result<Run<Sample<'_, T>, Work>, SampleError> {
         self.run(budget)
     }
 }

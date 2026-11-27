@@ -36,7 +36,7 @@
 //!
 //! # Budgets
 //!
-//! Both samplers count their work as a [`Cost`](temper_core::Cost) and stop on any
+//! Both samplers count their work as a [`Work`](temper_core::Work) and stop on any
 //! `search-core` budget over it, as the sampler interface asks: a closure, `Unlimited`, or
 //! a plain [`temper_core::Budget`], which implements the `search-core` trait. The budget
 //! is asked before every flip proposal, so a limit of `n` stops after exactly `n`.

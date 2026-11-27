@@ -4,7 +4,7 @@ use core::borrow::BorrowMut;
 use core::num::NonZeroU64;
 
 use rand_core::Rng;
-use temper_core::{Budget, Cost, Error, Progress, StopReason};
+use temper_core::{Budget, Error, Progress, StopReason, Work};
 
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{
@@ -514,7 +514,7 @@ where
         R: Rng + ?Sized,
         O: Observer<P::Energy> + ?Sized,
     {
-        let mut spent = Cost::ZERO;
+        let mut spent = Work::ZERO;
 
         let stop = loop {
             if self.is_complete() {
@@ -553,12 +553,12 @@ where
     ///
     /// Whether a resync follows is read off the current step count, so both calls made for
     /// one proposal agree as long as deciding a proposal advances the count by exactly one.
-    fn cost_of_next(&self, work_units: u64) -> Cost {
-        let proposal = Cost::new(1, 1, work_units.max(1));
+    fn cost_of_next(&self, work_units: u64) -> Work {
+        let proposal = Work::new(1, 1, work_units.max(1));
 
         match self.periodic_resync {
             Some(resync) if self.resync_follows_next(resync) => {
-                proposal.saturating_add(Cost::new(0, 1, resync.work_units))
+                proposal.saturating_add(Work::new(0, 1, resync.work_units))
             }
             _ => proposal,
         }

@@ -10,7 +10,7 @@ use femto_core::boundary::DofMask;
 use femto_core::mesh::MeshView;
 use femto_core::operator::{Constrained, LinearOperator};
 use proptest::prelude::*;
-use temper_core::{Budget, Cost, StopReason};
+use temper_core::{Budget, StopReason, Work};
 
 use super::{ConjugateGradient, Criteria};
 use crate::matrix_free::Diffusion;
@@ -138,7 +138,7 @@ fn slicing_the_budget_does_not_change_the_result() {
     let mut solver = ConjugateGradient::new(Criteria::relative(1e-12)).unwrap();
     let mut x = vec![0.0; 30];
     let mut calls = 0_u32;
-    let mut total = Cost::ZERO;
+    let mut total = Work::ZERO;
 
     let stop = loop {
         let mut budget = Budget::WorkUnits(1);
@@ -164,7 +164,7 @@ fn slicing_the_budget_does_not_change_the_result() {
     assert_eq!(solver.stats(), reference_solver.stats());
     assert_eq!(
         total,
-        Cost::new(
+        Work::new(
             solver.stats().iterations,
             solver.stats().iterations + 1,
             u64::from(solver.stats().iterations) + 1
@@ -208,15 +208,15 @@ fn budget_and_finished_states_are_respected() {
 
     assert_eq!(
         (idle.spent, idle.stop),
-        (Cost::ZERO, StopReason::BudgetExhausted)
+        (Work::ZERO, StopReason::BudgetExhausted)
     );
     assert_eq!(
         (partial.spent, partial.stop),
-        (Cost::new(2, 3, 3), StopReason::BudgetExhausted)
+        (Work::new(2, 3, 3), StopReason::BudgetExhausted)
     );
     assert_eq!(
         (again.spent, again.stop),
-        (Cost::ZERO, StopReason::Converged)
+        (Work::ZERO, StopReason::Converged)
     );
     assert_eq!(plenty.remaining(), 100);
 }
