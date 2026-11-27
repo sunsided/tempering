@@ -203,7 +203,7 @@ mod tests {
     /// The stable Neo-Hookean material is consistent and frame indifferent.
     #[test]
     fn stable_neo_hookean_is_consistent() {
-        assert_consistent(&StableNeoHookean::new(&linear()));
+        assert_consistent(&StableNeoHookean::new(&linear()).unwrap());
     }
 
     /// The corotational material rejects an inverted element; the stable Neo-Hookean one
@@ -213,7 +213,7 @@ mod tests {
     fn inversion_is_rejected_or_survived() {
         let inverted = [[-0.6, 0.1, 0.0], [0.0, 1.1, 0.2], [0.1, 0.0, 0.9]];
         let corotational = Corotational::new(&linear());
-        let neo_hookean = StableNeoHookean::new(&linear());
+        let neo_hookean = StableNeoHookean::new(&linear()).unwrap();
 
         assert_eq!(
             corotational.energy_density(&inverted),
@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn stable_neo_hookean_survives_a_flattened_element() {
         let flat = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]];
-        let neo_hookean = StableNeoHookean::new(&linear());
+        let neo_hookean = StableNeoHookean::new(&linear()).unwrap();
 
         assert!(neo_hookean.energy_density(&flat).unwrap().is_finite());
         assert!(
@@ -253,5 +253,19 @@ mod tests {
                 .flatten()
                 .all(|p| p.is_finite())
         );
+    }
+
+    /// A material so auxetic that the model would divide by a non-positive number is
+    /// rejected.
+    #[test]
+    fn stable_neo_hookean_rejects_strongly_auxetic_materials() {
+        let auxetic = LinearIsotropic::from_lame(-0.9, 1.0).unwrap();
+        let limit = LinearIsotropic::from_lame(-0.8, 1.0).unwrap();
+
+        assert_eq!(
+            StableNeoHookean::new(&auxetic).err(),
+            Some(Error::InvalidMaterial)
+        );
+        assert!(StableNeoHookean::new(&limit).is_ok());
     }
 }

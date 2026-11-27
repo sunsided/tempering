@@ -19,11 +19,26 @@ pub trait Objective<S>: JacobianAction<S> {
     /// `scratch` is too small, and [`Error::InvertedElement`] if the function cannot be
     /// evaluated at `x`. The line search treats the last as a rejected step.
     fn value(&self, x: &[S], scratch: &mut [S]) -> Result<S, Error>;
+
+    /// Writes the main diagonal of the Hessian at `x` into `out`. `out` is overwritten.
+    ///
+    /// [`Newton`](crate::Newton) builds its Jacobi preconditioner from it and charges it as
+    /// one sweep, like a gradient. Entries may be zero or negative where the function is
+    /// not convex; the solver replaces those.
+    ///
+    /// # Errors
+    ///
+    /// The same as [`apply_jacobian`](JacobianAction::apply_jacobian).
+    fn hessian_diagonal(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error>;
 }
 
 impl<S, P: Objective<S> + ?Sized> Objective<S> for &P {
     fn value(&self, x: &[S], scratch: &mut [S]) -> Result<S, Error> {
         (**self).value(x, scratch)
+    }
+
+    fn hessian_diagonal(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error> {
+        (**self).hessian_diagonal(x, out, scratch)
     }
 }
 
@@ -95,6 +110,10 @@ impl<S: Scalar, E: Objective<S>> Objective<S> for StaticProblem<'_, S, E> {
             .fold(S::ZERO, |sum, (&position, &force)| sum + position * force);
 
         Ok(stored - work)
+    }
+
+    fn hessian_diagonal(&self, x: &[S], out: &mut [S], scratch: &mut [S]) -> Result<(), Error> {
+        self.energy.hessian_diagonal(x, out, scratch)
     }
 }
 

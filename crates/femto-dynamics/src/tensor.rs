@@ -115,7 +115,8 @@ pub fn inverse<S: Scalar>(a: &Mat3<S>) -> Option<Mat3<S>> {
 }
 
 /// Returns the rotation `R` of the polar decomposition `f = R S`, with `S` symmetric
-/// positive definite, or `None` if `f` does not have a positive, finite determinant.
+/// positive definite, or `None` if `f` does not have a positive, finite determinant or is
+/// so close to singular that the iteration leaves the finite numbers.
 ///
 /// Uses Higham's Newton iteration `R <- (R + R^-T) / 2`, which converges quadratically and
 /// needs neither an eigensolver nor trigonometry. For a deformation gradient close to a
@@ -144,7 +145,11 @@ pub fn polar_rotation<S: Scalar>(f: &Mat3<S>) -> Option<Mat3<S>> {
         }
     }
 
-    Some(rotation)
+    rotation
+        .iter()
+        .flatten()
+        .all(|entry| entry.is_finite())
+        .then_some(rotation)
 }
 
 /// Returns the skew tensor `W` with `W x = w x x` (cross product) for every `x`.
@@ -179,6 +184,15 @@ mod tests {
         assert_tensor_close(&product, &super::scale(&identity(), det), 1e-14);
         assert_tensor_close(&mul(&GENERAL, &inverse), &identity(), 1e-14);
         assert!(super::inverse(&[[1.0, 2.0, 3.0], [2.0, 4.0, 6.0], [0.0, 1.0, 0.0]]).is_none());
+    }
+
+    /// A tensor whose determinant underflows has no usable rotation.
+    #[test]
+    fn nearly_singular_tensors_have_no_rotation() {
+        let tiny = f64::MIN_POSITIVE;
+        let squashed = [[tiny, 0.0, 0.0], [0.0, tiny, 0.0], [0.0, 0.0, 1e300]];
+
+        assert!(polar_rotation(&squashed).is_none());
     }
 
     /// The cofactor differential matches a central finite difference.

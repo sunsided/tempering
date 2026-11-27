@@ -56,11 +56,21 @@ pub struct StableNeoHookean<S> {
 
 impl<S: Scalar> StableNeoHookean<S> {
     /// Creates the material whose small-strain behavior matches `linear`.
-    #[must_use]
-    pub fn new(linear: &LinearIsotropic<S>) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidMaterial`] if `lambda_L + 5 / 6 * mu_L` is not positive. The
+    /// model divides by it, which rules out strongly auxetic materials (a Poisson's ratio
+    /// below about `-0.7`).
+    pub fn new(linear: &LinearIsotropic<S>) -> Result<Self, Error> {
         let mu = S::from_f64(4.0 / 3.0) * linear.mu();
         let lambda = linear.lambda() + S::from_f64(5.0 / 6.0) * linear.mu();
         let alpha = S::ONE + S::from_f64(0.75) * mu / lambda;
+
+        if !(lambda > S::ZERO && alpha.is_finite()) {
+            return Err(Error::InvalidMaterial);
+        }
+
         let mut material = Self {
             mu,
             lambda,
@@ -69,7 +79,7 @@ impl<S: Scalar> StableNeoHookean<S> {
         };
         material.rest_energy = material.raw_energy(&tensor::identity());
 
-        material
+        Ok(material)
     }
 
     /// Evaluates the energy of the paper, without the constant that zeroes the rest state.

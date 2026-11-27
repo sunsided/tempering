@@ -9,10 +9,10 @@ use femto_core::Error;
 use femto_core::boundary::DofMask;
 use femto_core::material::LinearIsotropic;
 use femto_core::mesh::MeshView;
-use femto_core::operator::ResidualOperator;
+use femto_core::operator::{JacobianAction, ResidualOperator};
 use temper_core::{Budget, Cost, StopReason};
 
-use super::{Newton, NewtonConfig};
+use super::{Newton, NewtonConfig, Preconditioning};
 use crate::material::StableNeoHookean;
 use crate::testing::{Separable, assert_all_close, bar, flatten, springs};
 use crate::{ElasticBody, Objective, StaticProblem, gravity_load, lumped_mass};
@@ -107,7 +107,8 @@ impl Hanging {
     /// Returns the positions, the solver and the total cost.
     fn solve(&self, slice: u64) -> (Vec<f64>, Newton<f64>, Cost) {
         let material =
-            StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap());
+            StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap())
+                .unwrap();
         let body = ElasticBody::new(MeshView::new(&self.nodes, &self.cells).unwrap(), material);
         let problem = StaticProblem::new(body, &self.load).unwrap();
         let mut x = flatten(&self.nodes);
@@ -235,7 +236,8 @@ fn hanging_bar_reaches_equilibrium() {
     assert!(x[tip] < rest[tip] - 0.05, "tip moved to {}", x[tip]);
 
     let mesh = MeshView::new(&hanging.nodes, &hanging.cells).unwrap();
-    let material = StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap());
+    let material =
+        StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap()).unwrap();
     let body = ElasticBody::new(mesh, material);
     let mut force = vec![0.0; x.len()];
     body.residual(&x, &mut force, &mut []).unwrap();
@@ -269,7 +271,7 @@ fn budget_slicing_does_not_change_the_result() {
 fn finished_solve_is_idle_until_reset() {
     let mut x = [2.0];
     let problem = springs(1);
-    let mut workspace = [0.0; 7];
+    let mut workspace = [0.0; 9];
     let mut newton = Newton::new(NewtonConfig::new(1e-10)).unwrap();
     let mut advance = |newton: &mut Newton<f64>, x: &mut [f64]| {
         newton
@@ -309,11 +311,129 @@ fn invalid_input_is_rejected() {
     let free = DofMask::new(&[false; 2]);
 
     assert!(matches!(
-        newton.advance(&problem, free, &mut [0.0; 2], &mut [0.0; 13], &mut budget),
+        newton.advance(&problem, free, &mut [0.0; 2], &mut [0.0; 17], &mut budget),
         Err(Error::Core(temper_core::Error::WorkspaceTooSmall { .. }))
     ));
     assert!(matches!(
-        newton.advance(&problem, free, &mut [0.0; 3], &mut [0.0; 14], &mut budget),
+        newton.advance(&problem, free, &mut [0.0; 3], &mut [0.0; 18], &mut budget),
         Err(Error::DimensionMismatch { .. })
     ));
+}
+
+/// The quadratic `sum_i 10^i * x_i^2 / 2`: a diagonal Hessian with entries a factor of
+/// ten apart.
+struct Scaled;
+
+impl Scaled {
+    /// Number of unknowns.
+    const DIM: usize = 6;
+
+    /// Returns the stiffness of unknown `index`.
+    fn stiffness(index: usize) -> f64 {
+        10.0_f64.powi(i32::try_from(index).unwrap())
+    }
+}
+
+impl ResidualOperator<f64> for Scaled {
+    fn dim(&self) -> usize {
+        Self::DIM
+    }
+
+    fn residual(&self, x: &[f64], out: &mut [f64], _scratch: &mut [f64]) -> Result<(), Error> {
+        for (index, (entry, &position)) in out.iter_mut().zip(x).enumerate() {
+            *entry = Self::stiffness(index) * position;
+        }
+
+        Ok(())
+    }
+}
+
+impl JacobianAction<f64> for Scaled {
+    fn apply_jacobian(
+        &self,
+        _x: &[f64],
+        direction: &[f64],
+        out: &mut [f64],
+        scratch: &mut [f64],
+    ) -> Result<(), Error> {
+        self.residual(direction, out, scratch)
+    }
+}
+
+impl Objective<f64> for Scaled {
+    fn value(&self, x: &[f64], _scratch: &mut [f64]) -> Result<f64, Error> {
+        Ok(x.iter()
+            .enumerate()
+            .map(|(index, position)| 0.5 * Self::stiffness(index) * position * position)
+            .sum())
+    }
+
+    fn hessian_diagonal(
+        &self,
+        _x: &[f64],
+        out: &mut [f64],
+        _scratch: &mut [f64],
+    ) -> Result<(), Error> {
+        for (index, entry) in out.iter_mut().enumerate() {
+            *entry = Self::stiffness(index);
+        }
+
+        Ok(())
+    }
+}
+
+/// Jacobi preconditioning reaches the same minimum as plain conjugate gradients. On a
+/// diagonal Hessian it needs one inner iteration where the plain method needs one per
+/// distinct entry.
+#[test]
+fn jacobi_preconditioning_saves_inner_iterations() {
+    let solve = |preconditioning| {
+        let config = NewtonConfig {
+            preconditioning,
+            ..NewtonConfig::new(1e-9)
+        };
+        let mut x = [1.0; Scaled::DIM];
+        let (newton, stop) = minimize(&Scaled, config, &mut x).unwrap();
+
+        assert_eq!(stop, StopReason::Converged);
+        assert_all_close(&x, &[0.0; Scaled::DIM], 1e-9);
+
+        newton.stats().linear_iterations
+    };
+
+    assert_eq!(solve(Preconditioning::Jacobi), 1);
+    assert!(solve(Preconditioning::None) >= 5);
+}
+
+/// Without preconditioning the hanging bar reaches the same equilibrium.
+#[test]
+fn preconditioning_does_not_change_the_equilibrium() {
+    let hanging = Hanging::new();
+    let (reference, _, _) = hanging.solve(u64::MAX);
+    let material =
+        StableNeoHookean::new(&LinearIsotropic::from_young_poisson(60.0, 0.3).unwrap()).unwrap();
+    let body = ElasticBody::new(
+        MeshView::new(&hanging.nodes, &hanging.cells).unwrap(),
+        material,
+    );
+    let problem = StaticProblem::new(body, &hanging.load).unwrap();
+    let config = NewtonConfig {
+        preconditioning: Preconditioning::None,
+        ..NewtonConfig::new(1e-9)
+    };
+    let mut x = flatten(&hanging.nodes);
+    let mut workspace = vec![0.0; Newton::<f64>::workspace_len(&problem)];
+    let progress = Newton::new(config)
+        .unwrap()
+        .advance(
+            &problem,
+            DofMask::new(&hanging.clamped),
+            &mut x,
+            &mut workspace,
+            &mut AMPLE.clone(),
+        )
+        .unwrap();
+
+    assert_eq!(progress.stop, StopReason::Converged);
+    assert_all_close(&x, &reference, 1e-8);
 }
