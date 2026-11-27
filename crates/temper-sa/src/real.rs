@@ -9,7 +9,7 @@ use rand_core::Rng;
 /// Implemented for `f32` and `f64`. Pick `f32` on targets without a double-precision
 /// floating-point unit; pick `f64` when energies span many orders of magnitude.
 ///
-/// Logarithms are computed by the pure-Rust `libm` on every target, never by a platform
+/// Logarithms and exponentials are computed by the pure-Rust `libm` on every target, never by a platform
 /// intrinsic, so the same inputs take the same code path everywhere.
 pub trait Real:
     Copy
@@ -40,6 +40,10 @@ pub trait Real:
     /// Returns the natural logarithm.
     #[must_use]
     fn ln(self) -> Self;
+
+    /// Returns `e` raised to the power of `self`.
+    #[must_use]
+    fn exp(self) -> Self;
 
     /// Converts a step count to the nearest representable value.
     ///
@@ -73,6 +77,10 @@ impl Real for f32 {
 
     fn ln(self) -> Self {
         libm::logf(self)
+    }
+
+    fn exp(self) -> Self {
+        libm::expf(self)
     }
 
     #[expect(
@@ -112,6 +120,10 @@ impl Real for f64 {
 
     fn ln(self) -> Self {
         libm::log(self)
+    }
+
+    fn exp(self) -> Self {
+        libm::exp(self)
     }
 
     #[expect(

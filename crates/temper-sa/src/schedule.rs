@@ -59,6 +59,54 @@ impl<S: Real> Geometric<S> {
 
         Ok(Self { initial, ratio })
     }
+
+    /// Creates the geometric schedule that cools from `initial` to `last` in `steps` steps.
+    ///
+    /// The ratio is `(last / initial)^(1 / steps)`, so that `T(0) = initial` and
+    /// `T(steps) = last` up to floating-point rounding. It is computed once, here, with the
+    /// `libm` logarithm and exponential; reading the schedule afterwards still needs
+    /// multiplications only. After `steps` the schedule keeps cooling at the same rate.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidParameter`] unless `initial` is finite and positive, `last`
+    /// is positive and not above `initial`, and `steps` is not zero. A `last` so far below
+    /// `initial` that their quotient underflows to zero is refused as well.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use temper_sa::{Geometric, Schedule};
+    ///
+    /// let cooling = Geometric::between(10.0_f64, 0.01, 5_000)?;
+    ///
+    /// assert_eq!(cooling.temperature(0), 10.0);
+    /// assert!((cooling.temperature(5_000) - 0.01).abs() < 1.0e-9);
+    /// # Ok::<(), temper_sa::Error>(())
+    /// ```
+    pub fn between(initial: S, last: S, steps: u64) -> Result<Self, Error> {
+        let range_ok = initial.is_finite() && last > S::ZERO && last <= initial;
+
+        if !range_ok || steps == 0 {
+            return Err(Error::InvalidParameter);
+        }
+
+        let ratio = ((last / initial).ln() / S::from_count(steps)).exp();
+
+        Self::new(initial, ratio)
+    }
+
+    /// Returns the temperature at step zero.
+    #[must_use]
+    pub const fn initial(&self) -> S {
+        self.initial
+    }
+
+    /// Returns the factor applied per step.
+    #[must_use]
+    pub const fn ratio(&self) -> S {
+        self.ratio
+    }
 }
 
 impl<S: Real> Schedule<S> for Geometric<S> {
@@ -184,6 +232,44 @@ mod tests {
             Err(Error::InvalidParameter)
         );
         assert!(Geometric::new(1.0_f32, 1.0).is_ok());
+    }
+
+    /// A schedule between two temperatures starts at the first and reaches the second.
+    #[test]
+    fn geometric_between_hits_both_ends() {
+        let schedule = Geometric::between(8.0_f64, 1.0, 3).unwrap();
+
+        assert_eq!(schedule.temperature(0).to_bits(), 8.0_f64.to_bits());
+        assert!((schedule.ratio() - 0.5).abs() < 1.0e-15);
+        assert!((schedule.temperature(3) - 1.0).abs() < 1.0e-12);
+
+        let single = Geometric::between(250.0_f32, 0.5, 20_000).unwrap();
+        assert!((single.temperature(20_000) - 0.5).abs() < 1.0e-2);
+        assert!(single.temperature(10_000) > single.temperature(10_001));
+    }
+
+    /// A constant schedule is a valid special case; reversed or empty ranges are not.
+    #[test]
+    fn geometric_between_validates_its_range() {
+        let flat = Geometric::between(2.0_f64, 2.0, 10).unwrap();
+        assert_eq!(flat.ratio().to_bits(), 1.0_f64.to_bits());
+
+        for (initial, last, steps) in [
+            (1.0, 2.0, 10),
+            (1.0, 0.0, 10),
+            (1.0, -1.0, 10),
+            (1.0, 0.5, 0),
+            (f64::INFINITY, 0.5, 10),
+            (f64::NAN, 0.5, 10),
+            (1.0, f64::NAN, 10),
+            (1.0e300, 1.0e-300, 10),
+        ] {
+            assert_eq!(
+                Geometric::between(initial, last, steps),
+                Err(Error::InvalidParameter),
+                "{initial} to {last} in {steps}"
+            );
+        }
     }
 
     /// The logarithmic schedule is finite at step zero and decreases monotonically.

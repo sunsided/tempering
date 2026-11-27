@@ -89,6 +89,53 @@ impl FixedGeometric {
         Self::new(initial, ratio)
     }
 
+    /// Creates the geometric schedule that cools from `initial` to about `last` in `steps`
+    /// steps.
+    ///
+    /// The counterpart of [`Geometric::between`](crate::Geometric::between), without a
+    /// logarithm: the ratio is found by bisection over its 32 bits, using the schedule's own
+    /// integer arithmetic. The result is the fastest cooling whose temperature at `steps` is
+    /// still at least `last`, so `T(steps)` is `last` or the smallest reachable value above
+    /// it. This is a `const fn` and costs about two thousand multiplications when it does
+    /// run on the target.
+    ///
+    /// If even the slowest representable ratio, `1 - 2^-32`, falls below `last` within
+    /// `steps`, that ratio is used.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidParameter`] if `initial`, `last` or `steps` is zero, or if
+    /// `last` is above `initial`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use temper_sa::{FixedGeometric, FixedTemperature, Schedule};
+    ///
+    /// const COOLING: FixedGeometric = match FixedGeometric::between(
+    ///     FixedTemperature::from_integer(64),
+    ///     FixedTemperature::from_integer(1),
+    ///     6,
+    /// ) {
+    ///     Ok(schedule) => schedule,
+    ///     Err(_) => panic!("valid schedule parameters"),
+    /// };
+    ///
+    /// assert_eq!(COOLING.temperature(6), FixedTemperature::from_integer(1));
+    /// assert!(COOLING.temperature(7) < FixedTemperature::from_integer(1));
+    /// ```
+    pub const fn between(
+        initial: FixedTemperature,
+        last: FixedTemperature,
+        steps: u64,
+    ) -> Result<Self, Error> {
+        if last.is_zero() || last.to_bits() > initial.to_bits() || steps == 0 {
+            return Err(Error::InvalidParameter);
+        }
+
+        Self::new(initial, slowest_ratio_reaching(initial, last, steps))
+    }
+
     /// Returns the temperature at step zero.
     #[must_use]
     pub const fn initial(&self) -> FixedTemperature {
@@ -104,21 +151,54 @@ impl FixedGeometric {
 
 impl Schedule<FixedTemperature> for FixedGeometric {
     fn temperature(&self, step: u64) -> FixedTemperature {
-        let mut temperature = self.initial;
-        let mut square = self.ratio;
-        let mut remaining = step;
+        cooled(self.initial, self.ratio, step)
+    }
+}
 
-        while remaining > 0 && !temperature.is_zero() {
-            if remaining & 1 == 1 {
-                temperature = temperature.scaled(square);
-            }
+/// Returns `initial · (ratio / 2^32)^step` by repeated squaring, every product rounded down.
+///
+/// The result does not decrease when `ratio` increases, because every operation involved
+/// is monotone; [`slowest_ratio_reaching`] relies on that.
+const fn cooled(initial: FixedTemperature, ratio: u32, step: u64) -> FixedTemperature {
+    let mut temperature = initial;
+    let mut square = ratio;
+    let mut remaining = step;
 
-            square = squared(square);
-            remaining >>= 1;
+    while remaining > 0 && !temperature.is_zero() {
+        if remaining & 1 == 1 {
+            temperature = temperature.scaled(square);
         }
 
-        temperature
+        square = squared(square);
+        remaining >>= 1;
     }
+
+    temperature
+}
+
+/// Returns the smallest ratio that keeps the temperature at `steps` at or above `last`.
+///
+/// Bisects the 32 bits of the ratio. Returns `u32::MAX`, the slowest cooling there is, if
+/// no ratio satisfies the condition.
+const fn slowest_ratio_reaching(
+    initial: FixedTemperature,
+    last: FixedTemperature,
+    steps: u64,
+) -> u32 {
+    let mut low = 1_u32;
+    let mut high = u32::MAX;
+
+    while low < high {
+        let middle = low + (high - low) / 2;
+
+        if cooled(initial, middle, steps).to_bits() >= last.to_bits() {
+            high = middle;
+        } else {
+            low = middle + 1;
+        }
+    }
+
+    low
 }
 
 /// Returns the square of a fraction with 32 fractional bits, rounded down.
@@ -217,6 +297,50 @@ mod tests {
 
         assert_eq!(
             FixedGeometric::from_f64(1.0, 1.0).unwrap().ratio_bits(),
+            u32::MAX
+        );
+    }
+
+    /// The bisected ratio reaches the end temperature and no faster ratio does.
+    #[test]
+    fn between_finds_the_fastest_ratio_that_reaches_the_end() {
+        let start = FixedTemperature::from_integer(150);
+        let end = FixedTemperature::from_f64(0.25).unwrap();
+        let schedule = FixedGeometric::between(start, end, 4_000).unwrap();
+
+        assert_eq!(schedule.temperature(0), start);
+        assert!(schedule.temperature(4_000) >= end);
+        assert!(to_f64(schedule.temperature(4_000)) - 0.25 < 1.0e-3);
+
+        let faster = FixedGeometric::new(start, schedule.ratio_bits() - 1).unwrap();
+        assert!(faster.temperature(4_000) < end);
+
+        let ratio = f64::from(schedule.ratio_bits()) / 4_294_967_296.0;
+        assert!((ratio - (0.25_f64 / 150.0).powf(1.0 / 4_000.0)).abs() < 1.0e-8);
+    }
+
+    /// Reversed and empty ranges are refused; an unreachable end uses the slowest ratio.
+    #[test]
+    fn between_validates_its_range() {
+        let one = FixedTemperature::from_integer(1);
+        let two = FixedTemperature::from_integer(2);
+
+        assert_eq!(
+            FixedGeometric::between(one, two, 10),
+            Err(Error::InvalidParameter)
+        );
+        assert_eq!(
+            FixedGeometric::between(two, FixedTemperature::ZERO, 10),
+            Err(Error::InvalidParameter)
+        );
+        assert_eq!(
+            FixedGeometric::between(two, one, 0),
+            Err(Error::InvalidParameter)
+        );
+        assert_eq!(
+            FixedGeometric::between(two, two, 1 << 40)
+                .unwrap()
+                .ratio_bits(),
             u32::MAX
         );
     }

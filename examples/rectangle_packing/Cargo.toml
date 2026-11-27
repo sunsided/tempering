@@ -15,7 +15,6 @@ std = []
 
 [dependencies]
 temper-sa = { path = "../../crates/temper-sa" }
-libm.workspace = true
 rand_core.workspace = true
 
 [dev-dependencies]

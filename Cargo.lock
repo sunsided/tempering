@@ -523,7 +523,6 @@ dependencies = [
 name = "rectangle-packing"
 version = "0.1.0"
 dependencies = [
- "libm",
  "proptest",
  "rand_core",
  "stats_alloc",
