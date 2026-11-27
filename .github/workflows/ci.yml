@@ -54,6 +54,8 @@ jobs:
             echo "split the file into modules instead of using separator comments"
             exit 1
           fi
+      - name: Every crate inherits the workspace license
+        run: scripts/check-license-inheritance.sh
 
   doc:
     name: doc

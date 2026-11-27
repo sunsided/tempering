@@ -8,7 +8,9 @@ edition = "2024"
 rust-version = "1.85"
 authors = ["Markus Mayer"]
 repository = "https://github.com/sunsided/temper-spike"
-# Not published until the license and the final crate names are settled.
+# The one place the license is set; every member inherits it with `license.workspace = true`.
+license = "MIT OR Apache-2.0"
+# Not published until Markus decides to publish (see docs/release.md).
 publish = false
 
 [workspace.dependencies]

@@ -117,8 +117,20 @@ cargo build --workspace --target wasm32-unknown-unknown
 
 With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs.
 
-The minimum supported Rust version is 1.85.
+The minimum supported Rust version is 1.85; [docs/msrv.md](docs/msrv.md) says when it may
+change. Design decisions are recorded in [docs/adr](docs/adr/README.md), and the (inactive)
+release process in [docs/release.md](docs/release.md).
 
 ## License
 
-Not chosen yet. The crates are marked `publish = false` until it is.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option. The crates are not published yet (`publish = false`).
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion
+in this work by you, as defined in the Apache-2.0 license, shall be dual licensed as above,
+without any additional terms or conditions.

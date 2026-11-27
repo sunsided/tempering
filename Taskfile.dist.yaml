@@ -71,6 +71,7 @@ tasks:
     cmds:
       - task: lint:clippy
       - task: lint:separators
+      - task: lint:license
       - task: lint:typos
       - task: lint:actions
 
@@ -83,6 +84,11 @@ tasks:
     desc: Fail on `// ----` style separator comments (split the file into modules instead)
     cmds:
       - "! grep -rnE --include='*.rs' --exclude-dir=target --exclude-dir=.git '^[[:space:]]*//+[[:space:]]*[-=*#~_/]{4,}' ."
+
+  lint:license:
+    desc: Fail when a crate does not inherit the workspace license (`license.workspace = true`)
+    cmds:
+      - scripts/check-license-inheritance.sh
 
   lint:typos:
     desc: Spell-check code and docs
