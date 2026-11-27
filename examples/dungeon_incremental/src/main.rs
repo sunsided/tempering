@@ -67,7 +67,7 @@ fn print_outcome(outcome: &Outcome, seconds: f64) {
     println!("{terms:.1} energy terms per proposal; a full evaluation visits {FULL_TERMS}");
     println!(
         "{:.0} ns per proposal, layout is {}",
-        seconds * 1e9 / ratio(outcome.steps, 1),
+        seconds * 1e9 / ratio(outcome.steps.max(1), 1),
         if outcome.best.is_valid() {
             "valid"
         } else {
