@@ -7,11 +7,11 @@ summary: Keep task ci, ci.yml and hooks in sync; pinned, least-privilege workflo
 # CI, Taskfile and hooks stay in sync
 
 - The `ci` task in `Taskfile.dist.yaml` mirrors the jobs in `.github/workflows/ci.yml`
-  (`branch`, `fmt`, `clippy`, `style`, `doc`, `test`, `coverage`, `cross`, `embedded`,
-  `msrv`, `deny`, `fuzz`). A change that adds, removes or renames a job, or changes its
+  (`branch`, `fmt`, `clippy`, `style`, `doc`, `test`, `cross`, `embedded`, `msrv`, `deny`,
+  `fuzz`). A change that adds, removes or renames a job, or changes its
   flags, makes the same change to `task ci` and the task it calls, and the other way round.
-- CI-only by design, with no `task ci` mirror: the `coverage` and `arrayfire` jobs in
-  `ci.yml`, all of `security.yml`, `replay.yml`, `nightly.yml`, `demos.yml` (mirrored by
+- CI-only by design, with no `task ci` mirror: the `coverage` job (`task coverage` runs it
+  locally) and the `arrayfire` job in `ci.yml`, all of `security.yml`, `replay.yml`, `nightly.yml`, `demos.yml` (mirrored by
   `task demos:check`), `release-plz.yml` and `publish-crates-io.yml`.
 - nextest cannot list `harness = false` test binaries. The `no_alloc` test of
   `rectangle-packing` is excluded with `-E 'not binary(no_alloc)'` and run by `cargo test`;
