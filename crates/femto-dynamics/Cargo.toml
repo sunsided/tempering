@@ -4,6 +4,7 @@ description = "Allocation-free nonlinear solid dynamics: corotational and stable
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
@@ -17,12 +18,21 @@ std = ["temper-core/std", "femto-core/std", "femto-solve/std"]
 # `AsDifferentiable`: objectives as `temper-gradient` functions, for finite-difference
 # checks and gradient-only minimizers.
 gradient = ["dep:temper-gradient"]
+# `Serialize` and `Deserialize` for Newton solves and integrators, so a simulation can be
+# checkpointed together with its workspace and resumed bit-identically.
+serde = ["dep:serde", "temper-core/serde", "femto-core/serde", "femto-solve/serde"]
+# Lane-parallel reductions in the Newton solver and its inner solves, see `femto-solve`.
+simd = ["femto-solve/simd"]
 
 [dependencies]
 temper-core.workspace = true
 femto-core.workspace = true
 femto-solve.workspace = true
 temper-gradient = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+postcard.workspace = true
 
 [lints]
 workspace = true

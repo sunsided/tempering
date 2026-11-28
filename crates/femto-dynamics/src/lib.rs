@@ -26,6 +26,12 @@
 //! Like its siblings the crate is `#![no_std]`, never allocates and contains no `unsafe`
 //! code. All state lives in caller-provided slices, and every solver runs against a
 //! [`temper_core::Budget`] in units of sweeps over the elements.
+//!
+//! # Checkpoints
+//!
+//! With the `serde` feature, [`Newton`] and [`Integrator`] implement `Serialize` and
+//! `Deserialize`. Saved together with the caller's workspace and motion state, a restored
+//! solver continues bit-identically. Reading validates what the constructors validate.
 
 #![no_std]
 #![forbid(unsafe_code)]

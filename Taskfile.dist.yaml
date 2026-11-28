@@ -21,7 +21,9 @@ tasks:
     desc: Build the libraries for the bare-metal and WebAssembly targets
     cmds:
       - for: { var: CROSS_TARGETS }
-        cmd: cargo build --workspace --target {{.ITEM}}
+        cmd: cargo build --workspace --target {{.ITEM}} --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+      - for: { var: CROSS_TARGETS }
+        cmd: cargo build --target {{.ITEM}} -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
   check:embedded:
     desc: Check the thumbv6m firmware for allocator/fmt/panic symbols, then run it in QEMU
@@ -34,6 +36,8 @@ tasks:
     cmds:
       - cargo test --workspace --all-targets --all-features {{.CLI_ARGS}}
       - cargo test --workspace --all-features --doc
+      # --all-features turns on `simd`; the sequential reference sums need their own run.
+      - cargo test -p femto-solve -p femto-dynamics --all-targets
 
   test:prop:
     desc: Run property tests with a high case count (PROPTEST_CASES, default 10000)
@@ -71,6 +75,7 @@ tasks:
     cmds:
       - task: lint:clippy
       - task: lint:separators
+      - task: lint:license
       - task: lint:typos
       - task: lint:actions
 
@@ -83,6 +88,11 @@ tasks:
     desc: Fail on `// ----` style separator comments (split the file into modules instead)
     cmds:
       - "! grep -rnE --include='*.rs' --exclude-dir=target --exclude-dir=.git '^[[:space:]]*//+[[:space:]]*[-=*#~_/]{4,}' ."
+
+  lint:license:
+    desc: Fail when a crate does not inherit the workspace license (`license.workspace = true`)
+    cmds:
+      - scripts/check-license-inheritance.sh
 
   lint:typos:
     desc: Spell-check code and docs
@@ -125,8 +135,9 @@ tasks:
       MSRV:
         sh: sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
     cmds:
-      # Library targets only: dev-dependencies are free to need a newer compiler.
-      - cargo +{{.MSRV}} check --workspace --all-features
+      # Library targets only: dev-dependencies are free to need a newer compiler. Examples
+      # whose dependencies need a newer compiler set their own rust-version and are left out.
+      - cargo +{{.MSRV}} check --workspace --all-features --exclude uncertain-loads --exclude width-vs-annealing
 
   ci:
     desc: Run the CI checks locally (mirrors .github/workflows/ci.yml)

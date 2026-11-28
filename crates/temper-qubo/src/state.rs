@@ -8,11 +8,12 @@ use planning_qubo::Coefficient;
 use rand_core::Rng;
 use temper_san::{Energy, Evaluation, ReversibleProblem, Snapshot};
 
-use crate::Model;
+use crate::{Model, Move};
 
 /// One assignment of the variables of a [`Model`], with a cached local field per variable.
 ///
-/// The state is a [`ReversibleProblem`] whose move is the index of the bit to flip, so the
+/// The state is a [`ReversibleProblem`] whose move is a [`Move`]: one bit to flip, or up to
+/// four at once, so the
 /// [`Annealer`](temper_san::Annealer) and
 /// [`ParallelTempering`](temper_san::ParallelTempering) run on it as they are.
 ///
@@ -22,8 +23,12 @@ use crate::Model;
 /// state keeps that field for every variable. Evaluating a flip is then one lookup, and
 /// only an *accepted* flip walks the row of its variable to update the neighbors' fields.
 /// Late in an annealing run most proposals are rejected, and a rejected proposal costs the
-/// same whether the variable has two neighbors or two thousand. Every evaluation therefore
-/// reports one work unit.
+/// same whether the variable has two neighbors or two thousand. The evaluation of a
+/// single flip therefore reports one work unit.
+///
+/// A move of several variables also needs the pair coefficient of every two of them,
+/// which is looked up in the shorter of their two rows. Its evaluation reports one work
+/// unit per variable and one per row entry it looked at.
 ///
 /// # Sharing the model
 ///
@@ -173,35 +178,34 @@ impl<T: Coefficient> QuboState<T> {
     }
 }
 
-impl<T: Coefficient + Energy, M: Borrow<Model<T>>> ReversibleProblem for QuboState<T, M> {
-    /// The index of the variable to flip.
-    type Move = usize;
-    /// The index of the variable that was flipped; flipping it again restores the state.
-    type Undo = usize;
-    type Energy = T;
-
-    /// Evaluates the model for the current assignment from scratch.
-    fn energy(&self) -> T {
-        self.model.borrow().energy(&self.bits)
-    }
-
-    /// Reads the energy change of flipping variable `variable` from its cached field.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `variable` is not a variable of the model.
-    fn evaluate(&self, &variable: &usize) -> Evaluation<T> {
+impl<T: Coefficient, M: Borrow<Model<T>>> QuboState<T, M> {
+    /// Returns the energy change of flipping `variable` alone, from its cached field.
+    #[inline]
+    fn flip_delta(&self, variable: usize) -> T {
         let field = self.fields[variable];
 
-        Evaluation::new(if self.bits[variable] {
+        if self.bits[variable] {
             <T as Coefficient>::ZERO.minus(field)
         } else {
             field
-        })
+        }
     }
 
-    /// Flips variable `variable` and updates the fields of its neighbors.
-    fn apply(&mut self, &variable: &usize, _delta: T) -> usize {
+    /// Returns what flipping `first` and `second` together changes beyond their two
+    /// single flips: their pair coefficient, added if both move in the same direction and
+    /// removed otherwise. The second value is the number of row entries looked at.
+    fn joint_delta(&self, first: usize, second: usize) -> (T, u64) {
+        let (weight, scanned) = self.model.borrow().pair(first, second);
+
+        if self.bits[first] == self.bits[second] {
+            (weight, scanned)
+        } else {
+            (<T as Coefficient>::ZERO.minus(weight), scanned)
+        }
+    }
+
+    /// Flips `variable` and updates the fields of its neighbors.
+    fn flip(&mut self, variable: usize) {
         let set = !self.bits[variable];
         self.bits[variable] = set;
 
@@ -214,12 +218,65 @@ impl<T: Coefficient + Energy, M: Borrow<Model<T>>> ReversibleProblem for QuboSta
                 field.minus(weight)
             };
         }
+    }
+}
 
-        variable
+impl<T: Coefficient + Energy, M: Borrow<Model<T>>> ReversibleProblem for QuboState<T, M> {
+    /// The variables to flip.
+    type Move = Move;
+    /// The variables that were flipped; flipping them again restores the state.
+    type Undo = Move;
+    type Energy = T;
+
+    /// Evaluates the model for the current assignment from scratch.
+    fn energy(&self) -> T {
+        self.model.borrow().energy(&self.bits)
     }
 
-    fn undo(&mut self, variable: usize) {
-        let _redo = self.apply(&variable, <T as Coefficient>::ZERO);
+    /// Returns the energy change of flipping the variables of `change` together.
+    ///
+    /// For one variable this reads its cached field. For more, the pair coefficient of
+    /// every two of them is looked up as well.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `change` names a variable outside the model.
+    fn evaluate(&self, change: &Move) -> Evaluation<T> {
+        let variables = change.variables();
+
+        if let &[variable] = variables {
+            return Evaluation::new(self.flip_delta(variable));
+        }
+
+        let mut delta = <T as Coefficient>::ZERO;
+        let mut work_units = 0_u64;
+
+        for (index, &variable) in variables.iter().enumerate() {
+            delta = delta.plus(self.flip_delta(variable));
+            work_units += 1;
+
+            for &earlier in &variables[..index] {
+                let (joint, scanned) = self.joint_delta(earlier, variable);
+                delta = delta.plus(joint);
+                work_units = work_units.saturating_add(scanned);
+            }
+        }
+
+        Evaluation::with_work(delta, work_units.max(1))
+    }
+
+    /// Flips the variables of `change` and updates the fields of their neighbors.
+    #[inline]
+    fn apply(&mut self, change: &Move, _delta: T) -> Move {
+        for &variable in change.variables() {
+            self.flip(variable);
+        }
+
+        *change
+    }
+
+    fn undo(&mut self, change: Move) {
+        let _redo = self.apply(&change, <T as Coefficient>::ZERO);
     }
 }
 

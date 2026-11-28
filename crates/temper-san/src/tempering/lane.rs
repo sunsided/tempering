@@ -13,6 +13,7 @@ pub(super) type ProposedFor<P> = Proposed<<P as TransactionalProblem>::Move, Log
 
 /// The bookkeeping of one rung.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub(super) struct RungBook<E> {
     /// Energy of the replica currently at this rung.
     pub energy: E,

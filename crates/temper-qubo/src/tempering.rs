@@ -10,7 +10,7 @@ use temper_san::rng::Xoshiro256PlusPlus;
 use temper_san::{ParallelTempering, SwapStats, Symmetric, Work};
 
 use crate::best::Best;
-use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
+use crate::{Groups, Model, Moves, QuboState, SampleError, Settings, Tempered};
 
 /// A replica: an assignment that shares the model of the run.
 type Replica<T> = QuboState<T, Arc<Model<T>>>;
@@ -75,8 +75,10 @@ pub struct Tempering<R, T: Tempered, const N: usize> {
     spare: Arc<Model<T>>,
     /// The assignment of each replica.
     replicas: [Replica<T>; N],
-    /// The flip proposal of each rung, with the position of its current sweep.
-    flips: [Symmetric<Flips>; N],
+    /// The proposal of each rung, with the position of its current sweep.
+    flips: [Symmetric<Moves>; N],
+    /// The exactly-one groups of the models this sampler is given; empty for flips only.
+    groups: Groups,
     /// The engine of the current run; `None` until the first [`Sampler::sample`] call.
     engine: Option<Engine<T, N>>,
     /// The lowest-energy assignment of the current run.
@@ -114,10 +116,28 @@ impl<R: Rng, T: Tempered, const N: usize> Tempering<R, T, N> {
             replicas: core::array::from_fn(|_| QuboState::new(Arc::clone(&model))),
             model,
             spare: Arc::new(Model::new()),
-            flips: [Symmetric(Flips::new(settings.order())); N],
+            flips: [Symmetric(Moves::new(settings.order())); N],
+            groups: Groups::new(),
             engine: None,
             best: Best::new(),
         }
+    }
+
+    /// Proposes group moves on the exactly-one `groups` of every model this sampler is
+    /// given, in addition to single-bit flips. See [`Moves`] for the cycle of moves.
+    ///
+    /// The groups must fit every model passed to [`Sampler::sample`]; a variable outside
+    /// the model fails the call with [`SampleError::Groups`].
+    #[must_use]
+    pub fn with_groups(mut self, groups: Groups) -> Self {
+        self.groups = groups;
+        self
+    }
+
+    /// Returns the exactly-one groups the sampler proposes group moves on.
+    #[must_use]
+    pub const fn groups(&self) -> &Groups {
+        &self.groups
     }
 
     /// Returns the settings of the sampler.
@@ -143,7 +163,7 @@ impl<R: Rng, T: Tempered, const N: usize> Tempering<R, T, N> {
     /// Resets the workspace for a new run on `qubo`, from random assignments.
     fn start(&mut self, qubo: &Qubo<T>) -> Result<(), SampleError> {
         self.engine = None;
-        self.load(qubo);
+        self.load(qubo)?;
 
         for ((replica, rng), flips) in self
             .replicas
@@ -168,13 +188,17 @@ impl<R: Rng, T: Tempered, const N: usize> Tempering<R, T, N> {
     ///
     /// The replicas then hold the only other references to the new model, and the model
     /// of the previous run becomes the spare.
-    fn load(&mut self, qubo: &Qubo<T>) {
-        Arc::make_mut(&mut self.spare).rebuild(qubo);
+    fn load(&mut self, qubo: &Qubo<T>) -> Result<(), SampleError> {
+        let spare = Arc::make_mut(&mut self.spare);
+        spare.rebuild(qubo);
+        spare.set_groups(&self.groups)?;
         core::mem::swap(&mut self.model, &mut self.spare);
 
         for replica in &mut self.replicas {
             drop(replica.rebind(Arc::clone(&self.model)));
         }
+
+        Ok(())
     }
 
     /// Creates the engine for a run on the current model: the ladder, one sweep per rung
@@ -255,7 +279,8 @@ impl<R: Rng, T: Tempered, const N: usize> Sampler<Qubo<T>> for Tempering<R, T, N
     /// # Errors
     ///
     /// Returns [`SampleError::Engine`] if `N` is zero, or if the temperature range of the
-    /// run or an energy of the model is not representable, see there.
+    /// run or an energy of the model is not representable, see there, and
+    /// [`SampleError::Groups`] if the groups of the sampler do not fit the model.
     fn sample<B: Budget<Work>>(
         &mut self,
         model: &Qubo<T>,

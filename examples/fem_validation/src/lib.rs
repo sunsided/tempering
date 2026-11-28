@@ -5,8 +5,8 @@
 //!
 //! | Module | Problem | What it validates |
 //! |---|---|---|
-//! | [`patch`] | constant strain on distorted meshes | consistency of elements, assembly and boundary handling |
-//! | [`heat`] | Poisson with a manufactured solution | convergence rates in the L2 norm and the energy norm |
+//! | [`patch`] | constant strain on distorted meshes | consistency of every element, assembly and boundary handling |
+//! | [`heat`] | Poisson with a manufactured solution | convergence rates of every element in the L2 norm and the energy norm |
 //! | [`cantilever`] | end-loaded beam in plane stress | linear elasticity against beam theory |
 //!
 //! The integration tests in `tests/it` assert the expected behavior. The binaries

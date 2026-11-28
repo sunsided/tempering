@@ -6,7 +6,7 @@ use temper_core::search::advance_under;
 use temper_san::{Annealer, Symmetric, Work};
 
 use crate::best::Best;
-use crate::{Flips, Model, QuboState, SampleError, Settings, Tempered};
+use crate::{Groups, Model, Moves, QuboState, SampleError, Settings, Tempered};
 
 /// The annealer of a run over an owned model.
 type Engine<T> = Annealer<QuboState<T>, <T as Tempered>::Cooling>;
@@ -66,8 +66,10 @@ pub struct Annealing<R, T: Tempered> {
     settings: Settings,
     /// The current assignment, which owns the model copy of the run.
     state: QuboState<T>,
-    /// The flip proposal, with the position of the current sweep.
-    flips: Symmetric<Flips>,
+    /// The proposal, with the position of the current sweep.
+    flips: Symmetric<Moves>,
+    /// The exactly-one groups of the models this sampler is given; empty for flips only.
+    groups: Groups,
     /// The engine of the current run; `None` until the first [`Sampler::sample`] call.
     engine: Option<Engine<T>>,
     /// The lowest-energy assignment of the current run.
@@ -82,10 +84,28 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
             rng,
             settings,
             state: QuboState::new(Model::new()),
-            flips: Symmetric(Flips::new(settings.order())),
+            flips: Symmetric(Moves::new(settings.order())),
+            groups: Groups::new(),
             engine: None,
             best: Best::new(),
         }
+    }
+
+    /// Proposes group moves on the exactly-one `groups` of every model this sampler is
+    /// given, in addition to single-bit flips. See [`Moves`] for the cycle of moves.
+    ///
+    /// The groups must fit every model passed to [`Sampler::sample`]; a variable outside
+    /// the model fails the call with [`SampleError::Groups`].
+    #[must_use]
+    pub fn with_groups(mut self, groups: Groups) -> Self {
+        self.groups = groups;
+        self
+    }
+
+    /// Returns the exactly-one groups the sampler proposes group moves on.
+    #[must_use]
+    pub const fn groups(&self) -> &Groups {
+        &self.groups
     }
 
     /// Returns the settings of the sampler.
@@ -106,7 +126,11 @@ impl<R: Rng, T: Tempered> Annealing<R, T> {
     /// Resets the workspace for a new run on `qubo`, from a random assignment.
     fn start(&mut self, qubo: &Qubo<T>) -> Result<(), SampleError> {
         self.engine = None;
-        self.state.with_model(|model| model.rebuild(qubo));
+        let groups = &self.groups;
+        self.state.with_model(|model| {
+            model.rebuild(qubo);
+            model.set_groups(groups)
+        })?;
         self.state.randomize(&mut self.rng);
         self.flips.0.restart();
 
@@ -183,7 +207,8 @@ impl<R: Rng, T: Tempered> Sampler<Qubo<T>> for Annealing<R, T> {
     /// # Errors
     ///
     /// Returns [`SampleError::Engine`] if the temperature range of the run or an energy of
-    /// the model is not representable, see there.
+    /// the model is not representable, see there, and [`SampleError::Groups`] if the
+    /// groups of the sampler do not fit the model.
     fn sample<B: Budget<Work>>(
         &mut self,
         model: &Qubo<T>,

@@ -6,6 +6,7 @@ use crate::Work;
 ///
 /// The enum is `#[non_exhaustive]`: solvers added later may introduce further reasons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum StopReason {
     /// The next unit of work did not fit into the budget. Call again with a fresh budget to
@@ -27,6 +28,7 @@ impl StopReason {
 
 /// What one budgeted solver call did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Progress {
     /// Work performed during this call only, not since the solver was created.
     pub spent: Work,

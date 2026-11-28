@@ -4,6 +4,7 @@ description = "Small finite elements for games, browsers and microcontrollers: a
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
@@ -14,6 +15,10 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["femto-core/std", "femto-solve/std", "femto-dynamics/std"]
+# Checkpoints of solver and integrator state, see the member crates.
+serde = ["femto-core/serde", "femto-solve/serde", "femto-dynamics/serde"]
+# Lane-parallel reductions in the solvers, see `femto_solve::vector`.
+simd = ["femto-solve/simd", "femto-dynamics/simd"]
 
 [dependencies]
 femto-core.workspace = true

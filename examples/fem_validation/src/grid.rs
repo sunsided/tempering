@@ -1,7 +1,16 @@
-//! Structured simplicial meshes of boxes.
+//! Structured meshes of boxes.
 //!
 //! These generators exist to feed the validation problems. They are not a mesher: they
-//! produce regular grids of rectangles and cuboids, split into simplices, and nothing else.
+//! produce regular grids of rectangles and cuboids, split into simplices or kept as
+//! quadrilaterals and hexahedra, and the quadratic versions of those, and nothing else.
+
+mod elevate;
+mod structured;
+
+pub use elevate::{
+    quadratic_lines, quadratic_tetrahedra, quadratic_triangles, serendipity_quadrilaterals,
+};
+pub use structured::{hexahedra, interval, quadrilaterals};
 
 use alloc::vec::Vec;
 
