@@ -301,3 +301,88 @@ impl<T: Coefficient, M: Borrow<Model<T>>> Snapshot for QuboState<T, M> {
         self.set_bits(snapshot);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use planning_qubo::Qubo;
+    use temper_san::rng::SplitMix64;
+    use temper_san::{ReversibleProblem, contract};
+
+    use super::QuboState;
+    use crate::{Model, Move};
+
+    /// Number of variables: more than one 64-bit word, and not a multiple of one.
+    const VARIABLES: usize = 70;
+
+    /// A chain of `VARIABLES` variables with distinct linear and pair coefficients.
+    fn chain() -> Model<i64> {
+        let mut qubo = Qubo::new(VARIABLES);
+
+        for i in 0..VARIABLES {
+            qubo.add_linear(i, i64::try_from(i).unwrap() - 30);
+        }
+
+        for i in 1..VARIABLES {
+            qubo.add_quadratic(i - 1, i, 7 - i64::try_from(i % 5).unwrap());
+        }
+
+        Model::from(&qubo)
+    }
+
+    /// Randomizing takes bit `i % 64` of one generator word per 64 variables, in order.
+    #[test]
+    fn randomize_spends_one_word_per_64_variables() {
+        let mut state = QuboState::new(chain());
+        let mut reference = SplitMix64::new(11);
+        let words = [reference.next(), reference.next()];
+
+        state.randomize(&mut SplitMix64::new(11));
+
+        for (index, &bit) in state.bits().iter().enumerate() {
+            assert_eq!(
+                bit,
+                words[index / 64] >> (index % 64) & 1 == 1,
+                "bit {index}"
+            );
+        }
+
+        assert!(state.bits().iter().any(|&bit| bit));
+        assert!(state.bits().iter().any(|&bit| !bit));
+    }
+
+    /// The fields follow a randomized assignment, so deltas stay exact afterwards.
+    #[test]
+    fn randomize_refreshes_the_fields() {
+        let mut state = QuboState::new(chain());
+        state.randomize(&mut SplitMix64::new(3));
+
+        for variable in 0..VARIABLES {
+            assert_eq!(
+                contract::delta_residual(&mut state, &Move::flip(variable)),
+                0
+            );
+        }
+
+        assert_eq!(
+            ReversibleProblem::energy(&state),
+            state.model().energy(state.bits())
+        );
+    }
+
+    /// A move of several variables is charged one unit per variable plus every row entry
+    /// it scans for their pair coefficients.
+    #[test]
+    fn multi_flips_charge_each_variable_and_every_scan() {
+        let state = QuboState::new(chain());
+        let change = Move::of(&[0, 2, 5]).unwrap();
+        let scanned: u64 = [(0, 2), (0, 5), (2, 5)]
+            .iter()
+            .map(|&(first, second)| state.model().pair(first, second).1)
+            .sum();
+
+        assert_eq!(
+            ReversibleProblem::evaluate(&state, &change).work_units,
+            3 + scanned
+        );
+    }
+}

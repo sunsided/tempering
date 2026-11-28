@@ -125,4 +125,15 @@ mod tests {
             1e-15,
         );
     }
+
+    /// Tangents that are not orthogonal span the parallelogram their Gram determinant
+    /// gives: here a base of one and a height of one.
+    #[test]
+    fn gram_density_handles_oblique_tangents() {
+        assert_close(
+            gram_density(&[[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]]),
+            1.0,
+            1e-15,
+        );
+    }
 }

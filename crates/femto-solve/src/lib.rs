@@ -86,6 +86,8 @@ pub mod csr;
 pub mod matrix_free;
 mod operator;
 pub mod preconditioner;
+#[cfg(kani)]
+mod proofs;
 #[cfg(test)]
 mod testing;
 pub mod vector;

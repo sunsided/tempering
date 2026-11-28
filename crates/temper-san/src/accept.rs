@@ -22,6 +22,9 @@ use crate::{Error, Real};
 ///   for `delta == 0` and `-∞` for `delta > 0`.
 /// - `delta == +∞` (a hard-forbidden state) and `log_q_reverse == -∞` (an irreversible
 ///   move) give `-∞`, so the move is never accepted, whatever the other terms are.
+/// - An energy term that is infinite, at zero temperature or because `delta / T`
+///   overflowed, decides on its own. Adding a proposal correction that overflowed the other
+///   way would otherwise give NaN.
 ///
 /// # Errors
 ///
@@ -41,7 +44,13 @@ pub fn log_acceptance<S: Real>(
         return Ok(S::NEG_INFINITY);
     }
 
-    Ok(energy_term(delta, temperature) + (log_q_reverse - log_q_forward))
+    let energy = energy_term(delta, temperature);
+
+    if !energy.is_finite() {
+        return Ok(energy);
+    }
+
+    Ok(energy + (log_q_reverse - log_q_forward))
 }
 
 /// Decides acceptance for a log acceptance ratio, drawing from `rng` only if necessary.
@@ -114,7 +123,7 @@ mod tests {
     use rand_core::TryRng;
 
     use super::{decide, log_acceptance};
-    use crate::Error;
+    use crate::{Error, Real};
 
     /// A generator that returns one fixed word and counts how often it was asked.
     struct Fixed {
@@ -193,6 +202,20 @@ mod tests {
         assert!(!decide(forbidden, &mut Fixed::new(u64::MAX)));
     }
 
+    /// An infinite energy term is not cancelled by a correction that overflowed the other
+    /// way. Found by the `acceptance` fuzz target, which got NaN from `-∞ + ∞` here.
+    #[test]
+    fn overflowing_terms_do_not_cancel_to_nan() {
+        let huge = f64::MAX;
+        let worsening = log_acceptance(1.0e300_f64, 1.0e-300, -huge, huge).unwrap();
+        let improving = log_acceptance(-1.0_f32, 0.0, f32::MAX, -f32::MAX).unwrap();
+        let both_finite = log_acceptance(1.0_f64, 1.0, -huge, huge).unwrap();
+
+        assert_eq!(worsening.to_bits(), f64::NEG_INFINITY.to_bits());
+        assert_eq!(improving.to_bits(), f32::INFINITY.to_bits());
+        assert_eq!(both_finite.to_bits(), f64::INFINITY.to_bits());
+    }
+
     /// Every class of invalid input maps to its own error.
     #[test]
     fn invalid_inputs_are_reported() {
@@ -254,5 +277,19 @@ mod tests {
         assert!(!decide(-1.0_f64, &mut Fixed::new(u64::MAX)));
         assert!(decide(-1.0_f32, &mut Fixed::new(0)));
         assert!(!decide(-1.0_f32, &mut Fixed::new(u64::MAX)));
+    }
+
+    /// The comparison is strict: a sample that equals the ratio rejects, and the next
+    /// larger ratio accepts. Otherwise `u = 1` would accept a move of probability one half
+    /// of a unit in the last place too often to notice and too rarely to test for.
+    #[test]
+    fn decide_rejects_a_sample_equal_to_the_ratio() {
+        let word = 1_u64 << 63;
+        let sample = f64::ln_unit_sample(&mut Fixed::new(word));
+        let just_above = f64::from_bits(sample.to_bits() - 1);
+
+        assert!(sample < 0.0 && just_above > sample);
+        assert!(!decide(sample, &mut Fixed::new(word)));
+        assert!(decide(just_above, &mut Fixed::new(word)));
     }
 }

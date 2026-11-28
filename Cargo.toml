@@ -17,10 +17,15 @@ publish = false
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
 temper-san = { path = "crates/temper-san", version = "0.1.0" }
 temper-factors = { path = "crates/temper-factors", version = "0.1.0" }
+temper-moves = { path = "crates/temper-moves", version = "0.1.0" }
+temper-methods = { path = "crates/temper-methods", version = "0.1.0" }
+temper-gradient = { path = "crates/temper-gradient", version = "0.1.0" }
 femto = { path = "crates/femto", version = "0.1.0" }
 femto-core = { path = "crates/femto-core", version = "0.1.0" }
 femto-solve = { path = "crates/femto-solve", version = "0.1.0" }
 femto-dynamics = { path = "crates/femto-dynamics", version = "0.1.0" }
+femto-xpbd = { path = "crates/femto-xpbd", version = "0.1.0" }
+femto-pd = { path = "crates/femto-pd", version = "0.1.0" }
 search-core = { version = "0.3.2", default-features = false }
 planning-qubo = "0.2.0"
 libm = { version = "0.2.16", default-features = false }
@@ -32,6 +37,8 @@ postcard = { version = "1.2.0", default-features = false }
 [workspace.lints.rust]
 missing_docs = "warn"
 unsafe_code = "forbid"
+# `cargo kani` sets this for the proof harnesses in each crate's `proofs` module.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }

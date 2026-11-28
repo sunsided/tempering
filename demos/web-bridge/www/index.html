@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Truss Bridge</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Live truss bridge</h1>
+    <p>Simulated annealing decides which of 56 candidate members exist, what each is made of and
+      where the upper joints sit. Every candidate design is scored by a static finite element
+      solve: mass, plus compliance, plus penalties for overstress and loose joints. All of it
+      runs in WebAssembly, a few milliseconds per animation frame.</p>
+  </header>
+
+  <section class="controls" aria-label="Run controls">
+    <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="2026"></label>
+    <label>Proposals
+      <select id="steps">
+        <option value="10000">10 000</option>
+        <option value="40000" selected>40 000</option>
+        <option value="200000">200 000</option>
+      </select>
+    </label>
+    <label>Solver time per frame <input id="target" type="range" min="0" max="5" step="1" value="3">
+      <output id="target-label">4 ms</output></label>
+    <label>Show
+      <select id="which">
+        <option value="current" selected>current design</option>
+        <option value="best">best design so far</option>
+      </select>
+    </label>
+    <button id="pause" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+    <button id="next" type="button">Next seed</button>
+  </section>
+
+  <main>
+    <div class="views">
+      <figure>
+        <canvas id="structure" width="840" height="330" aria-label="Structure"></canvas>
+        <figcaption>Structure: <span class="key steel"></span>steel
+          <span class="key aluminium"></span>aluminium, line width by cross-section;
+          pin on the left, roller on the right, arrows are the deck loads.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="stress" width="840" height="330" aria-label="Stress and deformation"></canvas>
+        <figcaption>FEM result: <span class="key tension"></span>tension
+          <span class="key compression"></span>compression, opacity by utilization, a halo
+          marks overstress; dashed is the deformed shape, exaggerated <output id="exaggeration">40</output> times.</figcaption>
+      </figure>
+    </div>
+    <section class="hud" aria-label="Run figures">
+      <dl id="figures"></dl>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <canvas id="history" width="480" height="160" aria-label="Energy and temperature over time"></canvas>
+      <p class="legend"><span class="swatch energy"></span>energy
+        <span class="swatch best"></span>best energy
+        <span class="swatch temperature"></span>temperature (log scale)</p>
+    </section>
+  </main>
+
+  <p id="error" role="alert" hidden></p>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

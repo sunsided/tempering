@@ -382,4 +382,19 @@ mod tests {
             }
         }
     }
+
+    /// A determinant is admitted only if it is finite, has the cell's sign and is strictly
+    /// larger in magnitude than the threshold.
+    #[test]
+    fn admitted_determinants_are_finite_signed_and_beyond_the_threshold() {
+        let cell = Quad4::new(QUAD).unwrap();
+        let mirrored = Quad4::new([QUAD[0], QUAD[3], QUAD[2], QUAD[1]]).unwrap();
+
+        assert!(cell.admits(1.0));
+        assert!(mirrored.admits(-1.0));
+        assert!(!cell.admits(-1.0));
+        assert!(!cell.admits(cell.threshold));
+        assert!(!cell.admits(f64::INFINITY));
+        assert!(!cell.admits(f64::NAN));
+    }
 }

@@ -46,6 +46,8 @@
 mod budget;
 mod error;
 mod progress;
+#[cfg(kani)]
+mod proofs;
 mod scratch;
 #[cfg(feature = "search-core")]
 pub mod search;

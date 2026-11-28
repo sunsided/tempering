@@ -1,6 +1,6 @@
 # Slow and cross-platform checks that would only add noise to a pull request.
-# Keep in sync with the `test:statistical`, `test:replay` and `test:prop` tasks in
-# Taskfile.dist.yaml.
+# Keep in sync with the `test:statistical`, `test:replay`, `test:prop`, `verify:kani`,
+# `verify:miri`, `test:mutants`, `fuzz` and `bench:regression` tasks in Taskfile.dist.yaml.
 name: Nightly
 
 on:
@@ -17,6 +17,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
+  KANI_VERSION: "0.68.0"
+  CARGO_FUZZ_VERSION: "0.13.2"
+  CARGO_MUTANTS_VERSION: "27.1.0"
 
 jobs:
   statistical:
@@ -64,3 +67,103 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --release --workspace --all-targets --all-features
+
+  kani:
+    name: kani (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [temper-core, temper-san, temper-factors, femto-core, femto-solve]
+    env:
+      CRATE: ${{ matrix.crate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Kani
+        run: |
+          cargo install --locked kani-verifier --version "$KANI_VERSION"
+          cargo kani setup
+      - name: Prove the harnesses
+        run: cargo kani -p "$CRATE"
+
+  miri:
+    name: miri
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PROPTEST_CASES: "4"
+      # proptest asks for the working directory to persist failures.
+      MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-strict-provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      - name: Library unit tests under Miri
+        run: >-
+          cargo +nightly miri test --lib
+          -p temper-core -p temper-san -p temper-factors -p femto-core -p femto-solve
+
+  mutants:
+    name: mutants
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo install --locked cargo-mutants --version "$CARGO_MUTANTS_VERSION"
+      - name: Mutation-test acceptance logic, delta energies and element matrices
+        run: cargo mutants --jobs 2
+      - name: Keep the list of surviving mutants
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants.out
+          path: mutants.out
+
+  fuzz:
+    name: fuzz (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [acceptance, annealer, csr, element, mesh, pattern]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install --locked cargo-fuzz --version "$CARGO_FUZZ_VERSION"
+      - name: Fuzz for ten minutes
+        run: cargo +nightly fuzz run -O "$TARGET" -- -max_total_time=600
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}
+
+  bench:
+    name: benchmark regressions (24 hours)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The base commit of the comparison must be in the clone.
+          fetch-depth: 0
+      - name: Compare with the last commit older than 24 hours
+        run: scripts/bench-regression.sh

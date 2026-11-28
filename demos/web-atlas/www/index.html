@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Texture Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Live texture atlas</h1>
+    <p>64 rectangles packed into a 1024 × 1024 atlas by simulated annealing, a few milliseconds
+      per animation frame, in WebAssembly. Red rectangles overlap another one, orange ones stick
+      out of the atlas.</p>
+  </header>
+
+  <section class="controls" aria-label="Run controls">
+    <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="2026"></label>
+    <label>Proposals
+      <select id="steps">
+        <option value="300000">300 000</option>
+        <option value="2000000" selected>2 000 000</option>
+        <option value="10000000">10 000 000</option>
+      </select>
+    </label>
+    <label>Solver time per frame <input id="target" type="range" min="0" max="5" step="1" value="3">
+      <output id="target-label">4 ms</output></label>
+    <button id="pause" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+    <button id="next" type="button">Next seed</button>
+  </section>
+
+  <main>
+    <figure>
+      <canvas id="current" width="512" height="512" aria-label="Current layout"></canvas>
+      <figcaption>Current layout</figcaption>
+    </figure>
+    <figure>
+      <canvas id="best" width="512" height="512" aria-label="Best layout so far"></canvas>
+      <figcaption>Best layout so far</figcaption>
+    </figure>
+    <section class="hud" aria-label="Run figures">
+      <dl id="figures"></dl>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <canvas id="history" width="480" height="180" aria-label="Energy and temperature over time"></canvas>
+      <p class="legend"><span class="swatch energy"></span>energy
+        <span class="swatch best"></span>best energy
+        <span class="swatch temperature"></span>temperature (log scale, each normalized)</p>
+    </section>
+  </main>
+
+  <p id="error" role="alert" hidden></p>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
