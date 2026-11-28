@@ -31,12 +31,20 @@ pub struct Replicas {
 
 impl Replicas {
     /// Creates `count` replicas of `variables` variables, every variable cleared.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `variables · count` overflows `usize`.
     #[must_use]
     pub fn new(variables: usize, count: usize) -> Self {
+        let entries = variables
+            .checked_mul(count)
+            .expect("the batch size overflows usize");
+
         Self {
             variables,
             count,
-            values: vec![0.0; variables * count],
+            values: vec![0.0; entries],
         }
     }
 

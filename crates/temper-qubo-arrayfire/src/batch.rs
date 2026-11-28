@@ -12,8 +12,11 @@ use crate::Replicas;
 ///   `(1 − 2 Xᵢᵣ) Hᵢᵣ`;
 /// - the energies `Eᵣ = c + Σᵢ Xᵢᵣ (aᵢ + ½ (B X)ᵢᵣ)`.
 ///
-/// Results are `f32`, the type GPUs are fast at. They equal the exact energies of an
-/// integer model as long as every partial sum stays below 2²⁴ in magnitude.
+/// Results are `f32`, the type GPUs are fast at. For an integer model they are exact as
+/// long as every partial sum stays below 2²⁴ in magnitude. The device sums twice the
+/// energy before it halves it, so a model whose coefficients satisfy
+/// `|c| + 2 (Σᵢ |aᵢ| + Σ_{i<j} |bᵢⱼ|) ≤ 2²⁴` is exact for every assignment; for the fields
+/// alone, `|aᵢ| + Σⱼ |bᵢⱼ| ≤ 2²⁴` for every variable `i` is enough.
 pub trait BatchEnergy {
     /// Returns the number of variables of the model.
     fn variables(&self) -> usize;

@@ -36,8 +36,10 @@ use crate::{BatchEnergy, Replicas};
 ///
 /// # Panics
 ///
-/// ArrayFire reports errors, such as running out of device memory, through its error
-/// handler, which panics by default. Every method can therefore panic on a device error.
+/// The [`BatchEnergy`] methods panic on replicas or buffers that do not fit the model, as
+/// that trait documents. ArrayFire also reports device errors, such as running out of
+/// device memory, through its error handler, which panics by default, with ArrayFire's
+/// own message. Every method can therefore also panic on a device error.
 pub struct ArrayFire {
     /// The number of variables `n` of the model.
     variables: usize,
