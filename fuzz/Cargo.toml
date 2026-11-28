@@ -1,0 +1,75 @@
+[package]
+name = "temper-fuzz"
+description = "cargo-fuzz targets for the temper and femto crates."
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = { version = "1.4.2", features = ["derive"] }
+libfuzzer-sys = "0.4.12"
+rand_core = { version = "0.10.1", default-features = false }
+temper-san = { path = "../crates/temper-san" }
+femto-core = { path = "../crates/femto-core" }
+femto-solve = { path = "../crates/femto-solve" }
+
+# The fuzz crate needs a nightly compiler and a sanitizer runtime, so it is a workspace of
+# its own and `cargo build --workspace` at the repository root never sees it.
+[workspace]
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_docs_in_private_items = "warn"
+
+[profile.release]
+debug = true
+
+[[bin]]
+name = "acceptance"
+path = "fuzz_targets/acceptance.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "annealer"
+path = "fuzz_targets/annealer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "csr"
+path = "fuzz_targets/csr.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "element"
+path = "fuzz_targets/element.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mesh"
+path = "fuzz_targets/mesh.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pattern"
+path = "fuzz_targets/pattern.rs"
+test = false
+doc = false
+bench = false

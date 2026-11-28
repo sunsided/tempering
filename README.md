@@ -145,6 +145,10 @@ cargo build --workspace --target wasm32-unknown-unknown
 
 With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs.
 
+Slower checks run nightly, and each has a task: [docs/verification.md](docs/verification.md)
+lists what the Kani proofs, fuzz targets, mutation tests, Miri and the benchmark comparison
+cover.
+
 The minimum supported Rust version is 1.85; [docs/msrv.md](docs/msrv.md) says when it may
 change. Design decisions are recorded in [docs/adr](docs/adr/README.md), and the (inactive)
 release process in [docs/release.md](docs/release.md).

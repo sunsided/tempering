@@ -1,0 +1,42 @@
+# cargo-mutants: mutation testing of the code where a silently wrong answer is the failure
+# mode. A mutant that survives means no test noticed a flipped sign, a swapped comparison or
+# a replaced return value in that spot. Run with `task test:mutants`; the nightly workflow
+# runs it too.
+
+# Acceptance logic, delta energies and element matrices. Everything else is covered by
+# ordinary tests and would only make the run longer.
+examine_globs = [
+    "crates/temper-san/src/accept.rs",
+    "crates/temper-san/src/acceptance.rs",
+    "crates/temper-san/src/energy.rs",
+    "crates/temper-san/src/integer.rs",
+    "crates/temper-san/src/integer/hastings.rs",
+    "crates/temper-factors/src/graph.rs",
+    "crates/temper-factors/src/incidence.rs",
+    "crates/temper-qubo/src/state.rs",
+    "crates/femto-core/src/element.rs",
+    "crates/femto-core/src/element/*.rs",
+    "crates/femto-core/src/kernel/*.rs",
+    "crates/femto-core/src/material.rs",
+    "crates/femto-core/src/material/*.rs",
+]
+
+# Mutants that cannot change behavior, each checked by hand. Anything else that survives is a
+# gap in the tests and gets a test, not an entry here.
+exclude_re = [
+    # A cell with a determinant of zero is rejected as degenerate before it has an orientation.
+    "replace > with >= in <impl LinearSimplex<.*> for \\w+<S>>::orientation",
+    # `u32::BITS - SAMPLE_BITS` and `u32::BITS / SAMPLE_BITS` are both one.
+    "replace - with / in neg_ln_unit_sample",
+    # One more turn of the loop writes the last table entry, which is overwritten right after.
+    "replace < with <= in build_log2_table",
+    # Clamping a magnitude that already equals the bound changes nothing.
+    "replace > with >= in compare_to_product",
+]
+
+# The tests of the mutated crate decide; other crates only add build time.
+test_workspace = false
+
+# A mutant that turns a loop infinite is caught by this limit, not by waiting.
+timeout_multiplier = 3.0
+minimum_test_timeout = 60

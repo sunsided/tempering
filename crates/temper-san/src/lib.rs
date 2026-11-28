@@ -211,6 +211,8 @@ mod lexicographic;
 mod log_probability;
 mod observer;
 mod problem;
+#[cfg(kani)]
+mod proofs;
 mod proposal;
 mod real;
 pub mod rng;

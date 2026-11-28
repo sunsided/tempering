@@ -5,6 +5,8 @@ version: '3'
 vars:
   # Targets without an operating system or allocator that every crate must build for.
   CROSS_TARGETS: thumbv6m-none-eabi thumbv7em-none-eabihf wasm32-unknown-unknown
+  # Crates with Kani harnesses, in a `proofs` module compiled only under `cfg(kani)`.
+  KANI_CRATES: temper-core temper-san temper-factors femto-core femto-solve
 
 tasks:
   default:
@@ -59,6 +61,50 @@ tasks:
     cmds:
       - cargo test -p temper-san --test it replay
       - cargo test --release -p temper-san --test it replay
+
+  verify:kani:
+    desc: Prove the Kani harnesses (budgets, apply/undo, deltas, buffer bounds; needs cargo-kani)
+    preconditions:
+      - sh: cargo kani --version
+        msg: "cargo-kani not found - cargo install --locked kani-verifier && cargo kani setup"
+    cmds:
+      - for: { var: KANI_CRATES }
+        cmd: cargo kani -p {{.ITEM}} {{.CLI_ARGS}}
+
+  verify:miri:
+    desc: Run the library unit tests under Miri (nightly)
+    env:
+      PROPTEST_CASES: '{{.PROPTEST_CASES | default "4"}}'
+      # proptest asks for the working directory to persist failures.
+      MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-strict-provenance
+    cmds:
+      - cargo +nightly miri test -p temper-core -p temper-san -p temper-factors -p femto-core -p femto-solve --lib {{.CLI_ARGS}}
+
+  test:mutants:
+    desc: Mutation-test acceptance logic, delta energies and element matrices (see .cargo/mutants.toml)
+    preconditions:
+      - sh: cargo mutants --version
+        msg: "cargo-mutants not found - cargo install --locked cargo-mutants"
+    cmds:
+      - cargo mutants {{.CLI_ARGS}}
+
+  fuzz:
+    desc: Run every fuzz target for FUZZ_TIME seconds each (default 60; nightly)
+    preconditions:
+      - sh: cargo +nightly fuzz --version
+        msg: "cargo-fuzz not found - cargo install --locked cargo-fuzz"
+    vars:
+      FUZZ_TIME: '{{.FUZZ_TIME | default "60"}}'
+      TARGETS:
+        sh: cargo +nightly fuzz list
+    cmds:
+      - for: { var: TARGETS }
+        cmd: cargo +nightly fuzz run -O {{.ITEM}} -- -max_total_time={{.FUZZ_TIME}}
+
+  bench:regression:
+    desc: Compare all Criterion benchmarks with a base commit (default 24 hours old)
+    cmds:
+      - scripts/bench-regression.sh {{.CLI_ARGS}}
 
   fmt:
     desc: Format all Rust sources
