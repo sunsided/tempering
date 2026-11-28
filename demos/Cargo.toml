@@ -25,8 +25,9 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-tempering-core = { path = "../crates/tempering-core" }
-tempering = { path = "../crates/tempering" }
+# Versions as well as paths: tempering-bevy is published and resolves these from crates.io.
+tempering-core = { path = "../crates/tempering-core", version = "0.1.0" }
+tempering = { path = "../crates/tempering", version = "0.1.0" }
 rectangle-packing = { path = "../examples/rectangle_packing" }
 truss-bridge = { path = "../examples/truss_bridge" }
 fem-validation = { path = "../examples/fem_validation" }

@@ -19,5 +19,8 @@ applyTo: "demos/**,.github/workflows/demos.yml"
   are native only. game-toolkit links ALSA, udev and D-Bus, so the `check` job installs their
   headers; keep that step while any toolkit demo is a workspace member. Their solver modules
   (`geometry`, `heat`, `traffic`, `gusset`) stay free of game-toolkit and carry the tests.
+- `tempering-bevy` is published and released by hand (`docs/release.md`); every other crate
+  here stays `publish = false`. Keep its README compatibility table (Bevy, `tempering`) in
+  step with its version.
 - The demos inherit the project license from `demos/Cargo.toml`, which must match the
   root expression.

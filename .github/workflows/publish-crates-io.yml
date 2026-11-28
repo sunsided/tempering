@@ -7,7 +7,11 @@ name: publish-crates-io
 
 on:
   push:
-    tags: ["*-v[0-9]+.[0-9]+.[0-9]+", "*-v[0-9]+.[0-9]+.[0-9]+-*"]
+    # tempering-bevy lives in the demos workspace and is published by hand (docs/release.md).
+    tags:
+      - "*-v[0-9]+.[0-9]+.[0-9]+"
+      - "*-v[0-9]+.[0-9]+.[0-9]+-*"
+      - "!tempering-bevy-v*"
 
 permissions: {}
 

@@ -91,3 +91,7 @@ pub use solver::{Paused, Solver};
 pub use status::SolverStatus;
 pub use system::advance_solvers;
 pub use tempering::live::{Pacer, PacerSettings, Session, Telemetry};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}

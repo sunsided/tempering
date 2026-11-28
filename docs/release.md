@@ -59,6 +59,22 @@ One-time setup, in this order:
 A failed publish leaves the tag in place, and git-only mode then treats the version as
 released. Fix the cause and re-run the failed job; do not delete and recreate the tag.
 
+## tempering-bevy
+
+`tempering-bevy` lives in the `demos/` workspace, which release-plz and
+`publish-crates-io.yml` do not cover. It is released by hand, independently of the
+`tempering` train:
+
+1. Bump `version` in `demos/tempering-bevy/Cargo.toml` (minor for a new Bevy release or a
+   breaking change, patch otherwise) and update the compatibility table of its README.
+2. `cargo publish --manifest-path demos/Cargo.toml -p tempering-bevy --dry-run`, then without
+   `--dry-run`.
+3. Tag the release commit `tempering-bevy-vX.Y.Z` (signed) and push the tag.
+   `publish-crates-io.yml` ignores these tags.
+
+Its `tempering` dependency carries a version as well as a path, so a `tempering` release with
+breaking changes needs a matching `tempering-bevy` release.
+
 ## Checking the configuration locally
 
 ```sh

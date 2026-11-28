@@ -1,5 +1,8 @@
 [package]
 name = "tempering-bevy"
+readme = "README.md"
+# The integration tests use the unpublished atlas-session; they run in this workspace only.
+exclude = ["tests/"]
 description = "Bevy plugin that advances tempering and femto solvers by a work budget per frame."
 version.workspace = true
 edition.workspace = true
@@ -7,9 +10,12 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish.workspace = true
+# Published, unlike the rest of the demos workspace; released by hand (docs/release.md).
 keywords = ["bevy", "simulated-annealing", "gamedev", "frame-budget"]
 categories = ["game-development", "algorithms"]
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--html-in-header", "docs/mermaid.html"]
 
 [dependencies]
 bevy_app.workspace = true
