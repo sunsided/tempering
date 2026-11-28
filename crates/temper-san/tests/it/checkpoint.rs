@@ -138,6 +138,78 @@ fn a_parallel_tempering_run_resumes_bit_identically() {
     assert_eq!(restored.swap_rng, original.swap_rng);
 }
 
+/// A threaded round that fails at rung zero leaves the rungs out of phase: rung zero has
+/// done nothing, the rungs above it their whole sweep. That checkpoint reads back, and the
+/// restored run continues exactly like the one that was never written.
+#[cfg(feature = "std")]
+#[test]
+fn a_tempering_run_left_out_of_phase_by_a_failed_round_resumes() {
+    use temper_san::{Error, HastingsProposal, Proposed};
+
+    use crate::slotting::Reassign;
+
+    /// Uniform reassignment that fails once on the rung it is set to fail on.
+    #[derive(Clone, Copy)]
+    struct FailOnce(bool);
+
+    impl HastingsProposal<Slotting> for FailOnce {
+        fn propose<R: rand_core::Rng + ?Sized>(
+            &mut self,
+            problem: &Slotting,
+            rng: &mut R,
+        ) -> Proposed<Reassign, f64> {
+            let mut proposed = Proposed::symmetric(temper_san::Proposal::propose(
+                &mut UniformReassign,
+                problem,
+                rng,
+            ));
+
+            if core::mem::take(&mut self.0) {
+                proposed.log_q_forward = f64::NEG_INFINITY;
+            }
+
+            proposed
+        }
+    }
+
+    let mut original = Ladder::new(9);
+    let mut proposals = core::array::from_fn(|rung| FailOnce(rung == 0));
+    let failed = original.run.advance_parallel(
+        &mut original.states,
+        &mut proposals,
+        &mut original.rngs,
+        &mut original.swap_rng,
+        &mut Budget::Steps(100),
+    );
+
+    let decided = |rung| {
+        let stats = original.run.rung_stats(rung);
+        stats.accepted + stats.rejected
+    };
+
+    assert_eq!(failed.unwrap_err(), Error::InvalidProbability);
+    assert_eq!(original.run.round(), 0);
+    assert_eq!(decided(0), 0);
+    assert!((1..REPLICAS).all(|rung| decided(rung) == 3));
+
+    let mut restored = Ladder {
+        states: original.states.clone(),
+        run: round_trip(&original.run),
+        rngs: round_trip(&original.rngs),
+        swap_rng: round_trip(&original.swap_rng),
+    };
+
+    original.advance(40);
+    restored.advance(40);
+
+    assert!(original.run.round() > 0, "the run should finish rounds");
+    assert_eq!(restored.states, original.states);
+    assert_eq!(
+        encode(&restored.run).as_slice(),
+        encode(&original.run).as_slice()
+    );
+}
+
 /// Schedule parameters a constructor refuses are refused when read from a checkpoint too.
 #[test]
 fn invalid_schedules_are_refused() {
