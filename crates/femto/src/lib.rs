@@ -119,3 +119,8 @@ pub mod xpbd;
 pub use error::{Error, ensure_len};
 pub use index::Index;
 pub use scalar::Scalar;
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}

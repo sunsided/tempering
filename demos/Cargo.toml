@@ -17,7 +17,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97.1"
 authors = ["Markus Mayer"]
-repository = "https://github.com/sunsided/temper-spike"
+repository = "https://github.com/sunsided/tempering"
 # Same expression as `[workspace.package]` of the root Cargo.toml; keep the two in sync.
 license = "MIT OR Apache-2.0"
 publish = false

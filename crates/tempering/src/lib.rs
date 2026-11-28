@@ -274,3 +274,8 @@ pub use tempering::{
 };
 pub use tempering_core::{Budget, Error, Progress, StopReason, Work};
 pub use transactional::TransactionalProblem;
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}

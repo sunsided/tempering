@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Markus Mayer"]
-repository = "https://github.com/sunsided/temper-spike"
+repository = "https://github.com/sunsided/tempering"
 # The one place the license is set; every member inherits it with `license.workspace = true`.
 license = "MIT OR Apache-2.0"
 # Not published until Markus decides to publish (see docs/release.md).

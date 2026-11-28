@@ -61,3 +61,8 @@ pub use budget::{Budget, Work};
 pub use error::Error;
 pub use progress::{Progress, StopReason};
 pub use scratch::{Scratch, Workspace, ensure_capacity};
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}

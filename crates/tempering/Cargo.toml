@@ -1,5 +1,6 @@
 [package]
 name = "tempering"
+readme = "README.md"
 description = "Resumable, budgeted simulated annealing over reversible in-place moves, without allocation."
 version.workspace = true
 edition.workspace = true
