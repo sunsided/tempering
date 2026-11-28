@@ -10,13 +10,15 @@ cargo test -p truss-bridge
 cargo run --release -p truss-bridge --features std
 cargo run --release -p truss-bridge --features std -- --svg > bridge.svg
 cargo run --release -p truss-bridge --features std -- --seed 7 --steps 100000
+cargo run --release -p truss-bridge --features std -- --compare
 ```
 
-![The best design of the documented run](bridge.svg)
+![The refined best design of the documented run](bridge.svg)
 
 Blue members are in tension, red ones in compression; line width follows the area,
 opacity the utilization, dashed members are aluminium, and the gray dashes are the deformed
-shape, exaggerated forty times.
+shape, exaggerated forty times. The drawing shows the design after the joint refinement
+described below.
 
 ## The problem
 
@@ -105,6 +107,59 @@ Per run there are about 38 000 stiffness solves of 43 conjugate gradient iterati
 That is fewer solves than proposals: a joint step that would leave its range is proposed as
 a move that changes nothing, which costs no solve.
 
+## Refining the joints after annealing
+
+Annealing moves a joint in quarter-meter steps, and at the end of a run it rarely moves one
+at all. `refine::refine` takes the best design, freezes its topology and sections, and
+treats the 28 coordinates of the joints above the deck as continuous. The energy is then a
+smooth function of those coordinates, and `temper-gradient`'s bounded L-BFGS minimizes it
+inside the same ±0.75 m boxes the annealer uses. Joints that no member touches stay put.
+
+The gradient is analytic: mass is a sum of lengths; compliance is self-adjoint, so its
+gradient needs only the displacements of the solve that gave the value; the stress penalty
+takes one adjoint solve while a member is overstressed. Both are checked against central
+differences in the unit tests. One evaluation costs one stiffness solve, about 45 work
+units, the same unit `Budget::WorkUnits` counts during annealing.
+
+With the default 100 evaluations, the documented run goes from 913.8 kg to 908.4 kg of
+energy for 4 698 work units, 0.28 % of the 1.69 million the annealing spent. Mass moves
+from 491.8 to 491.0 kg; most of the gain is compliance, 4 220 J down to 4 174 J.
+
+`--compare` runs eight seeds. *Longer anneal* is annealing alone with as many more
+proposals as the refinement's work would buy; *half + refined* anneals 20 000 proposals
+and then refines.
+
+| seed | annealed energy / mass | + refined energy / mass | longer anneal energy / mass | half + refined energy / mass |
+|---:|---:|---:|---:|---:|
+| 2026 | 913.8 / 491.8 | 908.4 / 491.0 | 916.0 / 501.3 | 926.7 / 472.5 |
+| 1 | 917.8 / 475.3 | 908.9 / 470.8 | 908.8 / 461.0 | 922.1 / 503.5 |
+| 2 | 926.5 / 456.5 | 919.1 / 461.1 | 934.0 / 474.8 | 927.6 / 496.3 |
+| 3 | 925.9 / 462.4 | 917.0 / 458.9 | 916.1 / 471.7 | 944.5 / 500.8 |
+| 4 | 912.9 / 459.4 | 909.5 / 460.6 | 919.8 / 472.7 | 910.3 / 464.1 |
+| 5 | 925.2 / 489.6 | 913.8 / 491.3 | 918.3 / 504.4 | 915.3 / 479.4 |
+| 6 | 929.1 / 447.2 | 921.6 / 456.7 | 927.7 / 485.3 | 917.3 / 486.6 |
+| 7 | 929.8 / 503.2 | 922.6 / 502.9 | 921.8 / 476.2 | 913.3 / 478.9 |
+| mean | 922.6 / 473.2 | 915.1 / 474.2 | 920.3 / 480.9 | 922.1 / 485.3 |
+| work | 100 % | 100.3 to 100.5 % | same as + refined | 48 to 52 % |
+
+What this shows:
+
+- The refinement lowers the energy on every seed, by 3.4 to 11.4 kg, 7.5 kg on average
+  (0.8 %), for 0.3 to 0.5 % more work.
+- It does not save mass. Mass moves between -4.5 and +9.5 kg, +1 kg on average: with a
+  compliance weight of 0.1 kg/J, moving a joint to stiffen the structure is worth more than
+  moving it to shorten members, and the refinement follows the weights.
+- Spending the same work on more annealing proposals changes the result by about as much
+  as changing the seed, ±10 kg, and 2.3 kg better on average. Annealing at the final
+  temperature from the best design for the same work found nothing in seven of eight seeds
+  in a separate probe.
+- Half the annealing plus refinement matches full annealing on average, 922.1 against
+  922.6 kg, at half the work, though with a wider spread between seeds.
+
+Most of the gain comes early: on the documented run 25 evaluations give 3.0 kg, 100 give
+5.4 kg, and running to convergence (about 900 steps) gives 7.7 kg. Many joints end on the
+edge of their box, so the box size, not the optimizer, limits what is left.
+
 ## Telemetry for a frontend
 
 `Session::frame(&mut budget)` runs one frame and returns a `Frame`: plain data with the
@@ -138,11 +193,13 @@ The binary prints one row of these numbers every 20 frames.
 | no frame overdraws its budget; frame counters add up to the run | `work_budget_is_never_overdrawn`, `frames_add_up_to_the_run` |
 | mechanisms and empty designs are priced, never NaN | `mechanisms::*` |
 | the documented run ends sound, under 650 kg and 6 000 J | `documented_scenario_finds_a_light_sound_bridge` |
+| energy gradient of the joints matches central differences, with and without overstress | `refine::tests` |
+| refinement lowers the annealed energy, stays sound and in the boxes, costs under 5 % of the annealing | `refine::*` |
 
 ## What this is not
 
-It is not a topology optimization solver. There are no sensitivities, no density filters
-and no optimality criteria, and the result is a good design, not a proven optimum. The
+It is not a topology optimization solver. Sensitivities are used only for the joint
+positions after annealing; there are no density filters and no optimality criteria, and the result is a good design, not a proven optimum. The
 example shows the hybrid: a stochastic search over discrete decisions, with a continuous
 physical model as its judge. The library is `#![no_std]`, never allocates and has no
 `unsafe` code; a run fits in about 7 kB of state.

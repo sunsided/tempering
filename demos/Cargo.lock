@@ -4717,6 +4717,14 @@ name = "temper-core"
 version = "0.1.0"
 
 [[package]]
+name = "temper-gradient"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "temper-core",
+]
+
+[[package]]
 name = "temper-live"
 version = "0.1.0"
 dependencies = [
@@ -4950,6 +4958,7 @@ version = "0.1.0"
 dependencies = [
  "femto",
  "rand_core",
+ "temper-gradient",
  "temper-san",
 ]
 

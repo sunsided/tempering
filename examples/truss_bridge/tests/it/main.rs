@@ -4,6 +4,7 @@ mod contract;
 mod frames;
 mod mechanisms;
 mod outcome;
+mod refine;
 
 use temper_san::Proposal;
 use temper_san::rng::Xoshiro256PlusPlus;

@@ -205,7 +205,9 @@ fn progress(frame: &truss_bridge::Frame) -> Progress {
 fn core_error(error: truss_bridge::Error) -> Error {
     match error {
         truss_bridge::Error::Anneal(inner) => inner,
-        truss_bridge::Error::Fem(_) | truss_bridge::Error::NotConverged => Error::InvalidParameter,
+        truss_bridge::Error::Fem(_)
+        | truss_bridge::Error::NotConverged
+        | truss_bridge::Error::Refine(_) => Error::InvalidParameter,
     }
 }
 
