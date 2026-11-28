@@ -40,6 +40,7 @@
 //! | [`analysis`] | the static solve: displacements, stresses, compliance |
 //! | [`connectivity`] | counting detached and dangling joints |
 //! | [`objective`] | the [`Terms`] of the objective and their [`Weights`] |
+//! | [`refine`] | L-BFGS on the joint positions of an annealed design |
 //! | [`bridge`] | the [`Bridge`] as an apply-first `TransactionalProblem` |
 //! | [`moves`] | the symmetric proposal kernel |
 //! | [`session`] | a run cut into frames, with per-frame telemetry |
@@ -47,10 +48,11 @@
 //!
 //! # What this is not
 //!
-//! It is not a topology optimization solver. There are no sensitivities, no density
-//! filters and no optimality criteria, and the result is a good design, not a proven
-//! optimum. The point is the hybrid: a stochastic search over discrete decisions, with a
-//! continuous physical model as its judge.
+//! It is not a topology optimization solver. Sensitivities are used only to settle the
+//! joint positions after annealing, see [`refine`]; there are no density filters and no
+//! optimality criteria, and the result is a good design, not a proven optimum. The point is
+//! the hybrid: a stochastic search over discrete decisions, with a continuous physical
+//! model as its judge.
 //!
 //! The library is `#![no_std]`, never allocates and contains no `unsafe` code. A run fits
 //! in about 7 kB of state.
@@ -67,6 +69,7 @@ mod error;
 pub mod layout;
 pub mod moves;
 pub mod objective;
+pub mod refine;
 pub mod session;
 pub mod truss;
 pub mod view;

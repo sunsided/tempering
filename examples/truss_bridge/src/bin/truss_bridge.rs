@@ -4,14 +4,21 @@
 //! cargo run --release -p truss-bridge --features std
 //! cargo run --release -p truss-bridge --features std -- --svg > bridge.svg
 //! cargo run --release -p truss-bridge --features std -- --seed 7
+//! cargo run --release -p truss-bridge --features std -- --compare
 //! ```
+//!
+//! After annealing, the joint positions of the best design are refined with L-BFGS, see
+//! [`truss_bridge::refine`]. `--svg` draws the refined design. `--compare` runs eight seeds
+//! and compares the refinement with annealing alone at the same stiffness work.
 
 use std::fmt::Write as _;
 
 use temper_san::Budget;
 use truss_bridge::analysis::Response;
+use truss_bridge::layout::MOVABLE;
 use truss_bridge::layout::{COLUMNS, NODES, PIN, ROLLER, ROWS, is_anchor, node};
-use truss_bridge::view::{Member, members};
+use truss_bridge::refine::{self, Refined, refine};
+use truss_bridge::view::{Member, members_at};
 use truss_bridge::{Design, Error, Frame, Outcome, Session, Settings, Terms};
 
 /// Stiffness operator applications one frame may spend.
@@ -28,11 +35,15 @@ struct Arguments {
     seed: u64,
     /// Number of proposals of the run.
     steps: u64,
+    /// Evaluations of energy and gradient the refinement may spend.
+    evaluations: u32,
+    /// Compare the refinement with annealing alone over several seeds instead.
+    compare: bool,
 }
 
 impl Arguments {
-    /// Reads `--svg`, `--seed <number>` and `--steps <number>` from the command line;
-    /// anything else is ignored.
+    /// Reads `--svg`, `--compare`, `--seed <number>`, `--steps <number>` and
+    /// `--evaluations <number>` from the command line; anything else is ignored.
     fn parse() -> Self {
         let arguments: Vec<String> = std::env::args().skip(1).collect();
         let number = |flag: &str| {
@@ -47,12 +58,16 @@ impl Arguments {
             svg: arguments.iter().any(|argument| argument == "--svg"),
             seed: number("--seed").unwrap_or(Settings::default().seed),
             steps: number("--steps").unwrap_or(Settings::default().steps),
+            evaluations: number("--evaluations")
+                .and_then(|value: u64| u32::try_from(value).ok())
+                .unwrap_or(refine::Settings::default().evaluations),
+            compare: arguments.iter().any(|argument| argument == "--compare"),
         }
     }
 }
 
 /// Runs the documented scenario and prints the frame table and the result, or the best
-/// design as SVG.
+/// design as SVG, or the comparison over several seeds.
 fn main() -> Result<(), Error> {
     let arguments = Arguments::parse();
     let settings = Settings {
@@ -60,18 +75,98 @@ fn main() -> Result<(), Error> {
         steps: arguments.steps,
         ..Settings::default()
     };
+    let refinement = refine::Settings {
+        evaluations: arguments.evaluations,
+        ..refine::Settings::default()
+    };
+
+    if arguments.compare {
+        return compare(&settings, &refinement);
+    }
+
     let mut session = Session::new(&settings)?;
     let frames = run(&mut session, !arguments.svg)?;
     let outcome = session.finish();
+    let refined = refine(session.best_design(), &settings.weights, &refinement)?;
 
     if arguments.svg {
-        let bridge = session.bridge();
-        print!("{}", svg(bridge.design(), bridge.response()));
+        print!("{}", svg(session.best_design(), &refined));
     } else {
-        print_outcome(&session, &outcome, frames);
+        print_outcome(&session, &outcome, &refined, frames);
     }
 
     Ok(())
+}
+
+/// Anneals with `settings` in frames and returns the session in its best design.
+fn anneal(settings: &Settings) -> Result<(Session, Outcome), Error> {
+    let mut session = Session::new(settings)?;
+    run(&mut session, false)?;
+    let outcome = session.finish();
+
+    Ok((session, outcome))
+}
+
+/// Prints, for eight seeds, annealing alone, annealing plus refinement, annealing alone
+/// with as many more proposals as the refinement's work buys, and half the proposals plus
+/// refinement.
+fn compare(settings: &Settings, refinement: &refine::Settings) -> Result<(), Error> {
+    println!(
+        "{:>5} | {:>15} | {:>15} {:>6} | {:>15} | {:>15} {:>6}",
+        "seed", "annealed", "+ refined", "work", "longer anneal", "half + refined", "work"
+    );
+    println!(
+        "{:>5} | {:>7} {:>7} | {:>7} {:>7} {:>6} | {:>7} {:>7} | {:>7} {:>7} {:>6}",
+        "", "energy", "mass", "energy", "mass", "%", "energy", "mass", "energy", "mass", "%"
+    );
+
+    for seed in [2026, 1, 2, 3, 4, 5, 6, 7] {
+        let seeded = Settings { seed, ..*settings };
+        let (session, annealed) = anneal(&seeded)?;
+        let refined = refine(session.best_design(), &seeded.weights, refinement)?;
+        let work = annealed.effort.applications;
+        let hybrid = work + refined.effort.applications;
+
+        let longer = Settings {
+            steps: scale(seeded.steps, hybrid, work),
+            ..seeded
+        };
+        let (_, longer) = anneal(&longer)?;
+
+        let half = Settings {
+            steps: seeded.steps / 2,
+            ..seeded
+        };
+        let (half_session, half_annealed) = anneal(&half)?;
+        let half_refined = refine(half_session.best_design(), &seeded.weights, refinement)?;
+        let half_work = half_annealed.effort.applications + half_refined.effort.applications;
+
+        println!(
+            "{seed:>5} | {:>7.1} {:>7.1} | {:>7.1} {:>7.1} {:>6.1} | {:>7.1} {:>7.1} | {:>7.1} {:>7.1} {:>6.1}",
+            annealed.best_energy,
+            annealed.best.mass,
+            refined.after_energy,
+            refined.after.mass,
+            100.0 * ratio(hybrid, work),
+            longer.best_energy,
+            longer.best.mass,
+            half_refined.after_energy,
+            half_refined.after.mass,
+            100.0 * ratio(half_work, work),
+        );
+    }
+
+    println!();
+    println!("work: stiffness operator applications relative to annealing alone");
+
+    Ok(())
+}
+
+/// Returns `steps` scaled by `numerator / denominator`, rounded up.
+fn scale(steps: u64, numerator: u64, denominator: u64) -> u64 {
+    let scaled = u128::from(steps) * u128::from(numerator);
+
+    u64::try_from(scaled.div_ceil(u128::from(denominator.max(1)))).unwrap_or(u64::MAX)
 }
 
 /// Advances the session frame by frame until it is finished and returns the frame count.
@@ -114,17 +209,20 @@ fn print_frame(index: u32, frame: &Frame) {
     );
 }
 
-/// Prints the initial and the best design side by side, and the members of the best one.
-fn print_outcome(session: &Session, outcome: &Outcome, frames: u32) {
-    let bridge = session.bridge();
+/// Prints the initial, the annealed and the refined design side by side, and the members
+/// of the refined one.
+fn print_outcome(session: &Session, outcome: &Outcome, refined: &Refined, frames: u32) {
     let stats = session.state().stats;
 
     println!();
-    println!("{:<22} {:>12} {:>12}", "", "initial", "best");
-    print_terms(&outcome.initial, &outcome.best);
     println!(
-        "{:<22} {:>12.1} {:>12.1}",
-        "energy (kg)", outcome.initial_energy, outcome.best_energy
+        "{:<22} {:>12} {:>12} {:>12}",
+        "", "initial", "annealed", "refined"
+    );
+    print_terms(&[outcome.initial, outcome.best, refined.after]);
+    println!(
+        "{:<22} {:>12.1} {:>12.1} {:>12.1}",
+        "energy (kg)", outcome.initial_energy, outcome.best_energy, refined.after_energy
     );
     println!();
     println!(
@@ -142,48 +240,60 @@ fn print_outcome(session: &Session, outcome: &Outcome, frames: u32) {
         ratio(outcome.effort.iterations, outcome.effort.solves),
     );
     println!(
+        "refinement of {} joint coordinates: {} L-BFGS steps, {} evaluations, {} solves, \
+         {} work units ({:.2} % of annealing), {:?}",
+        2 * MOVABLE,
+        refined.iterations,
+        refined.evaluations,
+        refined.effort.solves,
+        refined.effort.applications,
+        100.0 * ratio(refined.effort.applications, outcome.effort.applications),
+        refined.stop,
+    );
+    println!(
         "{} members, peak displacement {:.1} mm",
-        bridge.design().member_count(),
-        bridge.response().peak_displacement() * 1000.0
+        session.best_design().member_count(),
+        refined.response.peak_displacement() * 1000.0
     );
     println!();
-    print_members(bridge.design(), bridge.response());
+    print_members(session.best_design(), refined);
 }
 
-/// Prints the objective terms of two designs as rows of a table.
-fn print_terms(initial: &Terms, best: &Terms) {
-    println!(
-        "{:<22} {:>12.1} {:>12.1}",
-        "mass (kg)", initial.mass, best.mass
-    );
-    println!(
-        "{:<22} {:>12.1} {:>12.1}",
-        "compliance (J)", initial.compliance, best.compliance
-    );
-    println!(
-        "{:<22} {:>12.3} {:>12.3}",
-        "overstress", initial.overstress, best.overstress
-    );
-    println!(
-        "{:<22} {:>12} {:>12}",
-        "connectivity defects", initial.defects, best.defects
-    );
+/// Prints the objective terms of several designs as rows of a table.
+fn print_terms(terms: &[Terms]) {
+    let row = |label: &str, value: &dyn Fn(&Terms) -> String| {
+        let cells = terms.iter().fold(String::new(), |mut cells, terms| {
+            let _ = write!(cells, " {:>12}", value(terms));
+            cells
+        });
+
+        println!("{label:<22}{cells}");
+    };
+
+    row("mass (kg)", &|terms| format!("{:.1}", terms.mass));
+    row("compliance (J)", &|terms| {
+        format!("{:.1}", terms.compliance)
+    });
+    row("overstress", &|terms| format!("{:.3}", terms.overstress));
+    row("connectivity defects", &|terms| terms.defects.to_string());
 }
 
-/// Prints every present member with its profile and stress.
-fn print_members(design: &Design, response: &Response) {
+/// Prints every present member of the refined design with its profile and stress.
+fn print_members(design: &Design, refined: &Refined) {
     println!(
         "{:>6} {:>8} {:>7} {:>9} {:>12} {:>6}",
         "member", "joints", "profile", "length m", "stress MPa", "use %"
     );
 
-    for member in members(design, response) {
+    for member in members_at(design, refined.positions, &refined.response) {
+        let [dx, dy] = [member.to[0] - member.from[0], member.to[1] - member.from[1]];
+
         println!(
             "{:>6} {:>8} {:>7} {:>9.2} {:>12.1} {:>6.0}",
             member.index,
             format!("{}-{}", member.ends[0], member.ends[1]),
             member.profile.name,
-            design.length(member.index),
+            dx.hypot(dy),
             member.stress / 1.0e6,
             member.utilization() * 100.0,
         );
@@ -226,9 +336,11 @@ fn pixel(position: [f64; 2]) -> [f64; 2] {
     ]
 }
 
-/// Draws the design with its stresses: line width by area, color by tension or
-/// compression, opacity by utilization, and the exaggerated deformed shape in gray.
-fn svg(design: &Design, response: &Response) -> String {
+/// Draws the design with its refined joints and stresses: line width by area, color by
+/// tension or compression, opacity by utilization, and the exaggerated deformed shape in
+/// gray.
+fn svg(design: &Design, refined: &Refined) -> String {
+    let response = &refined.response;
     let [span, rise] = extent();
     let width = 2.0 * MARGIN + SCALE * (span + 2.0);
     let height = 2.0 * MARGIN + SCALE * (rise + 2.0);
@@ -243,15 +355,15 @@ fn svg(design: &Design, response: &Response) -> String {
         r##"<rect width="100%" height="100%" fill="#ffffff"/>"##
     );
 
-    for member in members(design, response) {
+    for member in members_at(design, refined.positions, response) {
         draw_deformed(&mut out, &member, response);
     }
 
-    for member in members(design, response) {
+    for member in members_at(design, refined.positions, response) {
         draw_member(&mut out, &member);
     }
 
-    draw_joints(&mut out, design);
+    draw_joints(&mut out, design, &refined.positions);
     draw_legend(&mut out, height);
     out.push_str("</svg>\n");
 
@@ -298,12 +410,14 @@ fn draw_member(out: &mut String, member: &Member) {
 }
 
 /// Draws the joints that carry a load, a support or a member.
-fn draw_joints(out: &mut String, design: &Design) {
+fn draw_joints(out: &mut String, design: &Design, positions: &[[f64; 2]; NODES]) {
     let zero = Response::ZERO;
-    let used = |node: usize| members(design, &zero).any(|member| member.ends.contains(&node));
+    let used = |node: usize| {
+        members_at(design, *positions, &zero).any(|member| member.ends.contains(&node))
+    };
 
     for node in (0..NODES).filter(|&node| is_anchor(node) || used(node)) {
-        let [x, y] = pixel(design.position(node));
+        let [x, y] = pixel(positions[node]);
         let _ = writeln!(
             out,
             r##"<circle cx="{x:.1}" cy="{y:.1}" r="4" fill="#222222"/>"##

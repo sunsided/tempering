@@ -3,7 +3,7 @@
 use crate::analysis::Response;
 use crate::catalog::Profile;
 use crate::design::Design;
-use crate::layout::{MEMBER_NODES, MEMBERS};
+use crate::layout::{MEMBER_NODES, MEMBERS, NODES};
 
 /// One present member, ready to draw.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -57,6 +57,16 @@ pub fn members<'a>(
     design: &'a Design,
     response: &'a Response,
 ) -> impl Iterator<Item = Member> + 'a {
+    members_at(design, design.positions(), response)
+}
+
+/// Iterates over the present members of `design` with their joints at `positions`, for a
+/// design whose joints a [refinement](crate::refine) has moved off the step grid.
+pub fn members_at<'a>(
+    design: &'a Design,
+    positions: [[f64; 2]; NODES],
+    response: &'a Response,
+) -> impl Iterator<Item = Member> + 'a {
     (0..MEMBERS).filter_map(move |index| {
         let profile = design.section(index).profile()?;
         let ends = MEMBER_NODES[index];
@@ -64,8 +74,8 @@ pub fn members<'a>(
         Some(Member {
             index,
             ends,
-            from: design.position(ends[0]),
-            to: design.position(ends[1]),
+            from: positions[ends[0]],
+            to: positions[ends[1]],
             profile,
             stress: response.stress[index],
         })

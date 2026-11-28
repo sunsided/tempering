@@ -215,7 +215,7 @@ impl Bridge {
 }
 
 /// Returns the summed relative excess of member stresses over their allowable values.
-fn overstress(design: &Design, response: &Response) -> f64 {
+pub(crate) fn overstress(design: &Design, response: &Response) -> f64 {
     (0..MEMBERS)
         .filter_map(|member| {
             let profile = design.section(member).profile()?;

@@ -17,6 +17,7 @@ std = []
 [dependencies]
 temper-san.workspace = true
 femto.workspace = true
+temper-gradient.workspace = true
 rand_core.workspace = true
 
 [[bin]]

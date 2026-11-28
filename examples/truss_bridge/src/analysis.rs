@@ -9,8 +9,8 @@ use temper_san::StopReason;
 
 use crate::Error;
 use crate::design::Design;
-use crate::layout::{DOFS, LOADS, MEMBERS, SUPPORTED};
-use crate::truss::{Bar, Stiffness, bars};
+use crate::layout::{DOFS, LOADS, MEMBERS, NODES, SUPPORTED};
+use crate::truss::{Bar, Stiffness, bars_at};
 
 /// Relative residual at which the stiffness solve stops.
 pub const TOLERANCE: f64 = 1.0e-10;
@@ -80,6 +80,16 @@ impl Response {
     }
 }
 
+/// What one stiffness solve cost.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SolveCost {
+    /// Conjugate gradient iterations.
+    pub iterations: u32,
+    /// Applications of the stiffness operator: one per iteration plus one for the initial
+    /// residual.
+    pub applications: u64,
+}
+
 /// The linear solver of the example with all the memory it needs.
 ///
 /// One `Solver` serves every evaluation of a run. It holds about 5 kB of bars and work vectors
@@ -137,8 +147,28 @@ impl Solver {
     /// Returns [`Error::NotConverged`] if the solve hits [`MAX_ITERATIONS`], and
     /// [`Error::Fem`] for anything the solver reports. `out` holds unspecified values then.
     pub fn solve(&mut self, design: &Design, out: &mut Response) -> Result<(), Error> {
-        self.bars = bars(design);
-        self.solve_displacements(out)?;
+        self.solve_at(design, &design.positions(), out)
+    }
+
+    /// Analyzes the topology and sections of `design` with its joints at `positions`.
+    ///
+    /// [`solve`](Self::solve) is this with the positions of the design itself.
+    ///
+    /// # Errors
+    ///
+    /// The same as [`solve`](Self::solve).
+    pub fn solve_at(
+        &mut self,
+        design: &Design,
+        positions: &[[f64; 2]; NODES],
+        out: &mut Response,
+    ) -> Result<(), Error> {
+        self.bars = bars_at(design, positions);
+
+        let effort = self.solve_load(&LOADS, &mut out.displacement)?;
+        out.iterations = effort.iterations;
+        out.applications = effort.applications;
+
         self.recover_stresses(design, out);
 
         out.compliance = LOADS
@@ -150,25 +180,45 @@ impl Solver {
         Ok(())
     }
 
-    /// Solves `K u = f` for the bars at hand with Jacobi-preconditioned conjugate gradients.
-    fn solve_displacements(&mut self, out: &mut Response) -> Result<(), Error> {
-        let operator = Constrained::new(Stiffness::new(&self.bars), DofMask::new(&SUPPORTED))?;
+    /// The bars of the design solved last.
+    #[must_use]
+    pub const fn bars(&self) -> &[Bar; MEMBERS] {
+        &self.bars
+    }
+
+    /// Solves `K x = load` for the bars of the design solved last, starting from zero, and
+    /// returns what the solve cost.
+    ///
+    /// Supported degrees of freedom of `load` are ignored and come out as zero in `x`. An
+    /// adjoint solve for a sensitivity is this with the derivative of the quantity of
+    /// interest as the load.
+    ///
+    /// # Errors
+    ///
+    /// The same as [`solve`](Self::solve). `x` holds unspecified values then.
+    pub fn solve_load(
+        &mut self,
+        load: &[f64; DOFS],
+        x: &mut [f64; DOFS],
+    ) -> Result<SolveCost, Error> {
+        let mask = DofMask::new(&SUPPORTED);
+        let operator = Constrained::new(Stiffness::new(&self.bars), mask)?;
         let jacobi = Jacobi::new(&operator, &mut self.inverse_diagonal)?;
         let mut workspace = Workspace::for_solve(&mut self.buffer, &operator, &jacobi)?;
+        let rhs: [f64; DOFS] =
+            core::array::from_fn(|dof| if SUPPORTED[dof] { 0.0 } else { load[dof] });
 
         self.cg.reset();
-        out.displacement.fill(0.0);
+        x.fill(0.0);
 
-        let displacement = &mut out.displacement;
-        let stop = self
-            .cg
-            .solve(&operator, &jacobi, &LOADS, displacement, &mut workspace)?;
-
-        out.iterations = self.cg.stats().iterations;
-        out.applications = self.cg.spent().work_units;
+        let stop = self.cg.solve(&operator, &jacobi, &rhs, x, &mut workspace)?;
+        let cost = SolveCost {
+            iterations: self.cg.stats().iterations,
+            applications: self.cg.spent().work_units,
+        };
 
         if stop == StopReason::Converged {
-            Ok(())
+            Ok(cost)
         } else {
             Err(Error::NotConverged)
         }
@@ -190,6 +240,7 @@ mod tests {
 
     use super::*;
     use crate::layout::{DECK_LOAD, PIN, ROLLER};
+    use crate::truss::bars;
 
     /// Analyzes `design`.
     fn analyze(design: &Design) -> Response {

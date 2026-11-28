@@ -10,7 +10,7 @@ use femto::solve::Diagonal;
 use femto::{Error, Scalar, ensure_len};
 
 use crate::design::Design;
-use crate::layout::{DOFS, MEMBER_NODES, MEMBERS};
+use crate::layout::{DOFS, MEMBER_NODES, MEMBERS, NODES};
 
 /// Fraction of the lightest profile's rigidity that an absent member keeps.
 ///
@@ -43,7 +43,23 @@ impl Bar {
     /// Panics if `member` is not below [`MEMBERS`].
     #[must_use]
     pub fn of(design: &Design, member: usize) -> Self {
-        let [dx, dy] = design.span(member);
+        Self::at(design, &design.positions(), member)
+    }
+
+    /// Describes member `member` with the section `design` gives it and its joints at
+    /// `positions` instead of where `design` puts them.
+    ///
+    /// This is how a refinement of the joint positions sees the truss: topology and
+    /// sections from the design, geometry from a continuous parameter vector.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `member` is not below [`MEMBERS`].
+    #[must_use]
+    pub fn at(design: &Design, positions: &[[f64; 2]; NODES], member: usize) -> Self {
+        let ends = MEMBER_NODES[member];
+        let [from, to] = ends.map(|node| positions[node]);
+        let [dx, dy] = [to[0] - from[0], to[1] - from[1]];
         let length = Scalar::sqrt(dx * dx + dy * dy);
         let rigidity = design.section(member).profile().map_or(
             ABSENT_STIFFNESS_RATIO * crate::catalog::CATALOG[0].rigidity(),
@@ -51,11 +67,17 @@ impl Bar {
         );
 
         Self {
-            ends: MEMBER_NODES[member],
+            ends,
             direction: [dx / length, dy / length],
             length,
             stiffness: rigidity / length,
         }
+    }
+
+    /// Returns the axial rigidity `E A` of the bar in newtons.
+    #[must_use]
+    pub fn rigidity(&self) -> f64 {
+        self.stiffness * self.length
     }
 
     /// Returns how much longer the bar gets under the joint displacements `u`, in meters.
@@ -80,7 +102,14 @@ impl Bar {
 /// [`MEMBER_NODES`].
 #[must_use]
 pub fn bars(design: &Design) -> [Bar; MEMBERS] {
-    core::array::from_fn(|member| Bar::of(design, member))
+    bars_at(design, &design.positions())
+}
+
+/// Describes every candidate member of `design` with its joints at `positions`, see
+/// [`Bar::at`].
+#[must_use]
+pub fn bars_at(design: &Design, positions: &[[f64; 2]; NODES]) -> [Bar; MEMBERS] {
+    core::array::from_fn(|member| Bar::at(design, positions, member))
 }
 
 /// The stiffness matrix of a truss, applied bar by bar without ever being assembled.
@@ -149,7 +178,6 @@ impl Diagonal<f64> for Stiffness<'_> {
 mod tests {
     use super::*;
     use crate::catalog::Section;
-    use crate::layout::NODES;
 
     /// Applies the stiffness of `design` to `x`.
     fn apply(design: &Design, x: &[f64; DOFS]) -> [f64; DOFS] {

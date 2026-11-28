@@ -11,6 +11,8 @@ pub enum Error {
     Fem(femto::Error),
     /// The stiffness solve ran into its iteration limit before reaching its tolerance.
     NotConverged,
+    /// The gradient refinement of the joint positions failed.
+    Refine(temper_gradient::Error),
 }
 
 impl fmt::Display for Error {
@@ -19,6 +21,7 @@ impl fmt::Display for Error {
             Self::Anneal(inner) => write!(f, "annealing failed: {inner}"),
             Self::Fem(inner) => write!(f, "stiffness solve failed: {inner}"),
             Self::NotConverged => f.write_str("stiffness solve did not converge"),
+            Self::Refine(inner) => write!(f, "joint refinement failed: {inner}"),
         }
     }
 }
@@ -34,5 +37,11 @@ impl From<temper_san::Error> for Error {
 impl From<femto::Error> for Error {
     fn from(inner: femto::Error) -> Self {
         Self::Fem(inner)
+    }
+}
+
+impl From<temper_gradient::Error> for Error {
+    fn from(inner: temper_gradient::Error) -> Self {
+        Self::Refine(inner)
     }
 }

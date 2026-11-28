@@ -75,11 +75,15 @@ impl Design {
     #[must_use]
     pub fn position(&self, node: usize) -> [f64; 2] {
         let [dx, dy] = self.offsets[node];
+        let [x, y] = grid_position(node);
 
-        [
-            grid_coordinate(column_of(node)) + f64::from(dx) * NODE_STEP,
-            grid_coordinate(row_of(node)) + f64::from(dy) * NODE_STEP,
-        ]
+        [x + f64::from(dx) * NODE_STEP, y + f64::from(dy) * NODE_STEP]
+    }
+
+    /// Returns the position of every joint in meters, indexed like the joints.
+    #[must_use]
+    pub fn positions(&self) -> [[f64; 2]; NODES] {
+        core::array::from_fn(|node| self.position(node))
     }
 
     /// Returns the vector from the first to the second joint of member `member`, in meters.
@@ -166,6 +170,21 @@ impl Design {
             }
         }
     }
+}
+
+/// Returns the grid position of joint `node` in meters: where it sits with a zero offset.
+///
+/// # Panics
+///
+/// Panics if `node` is not below [`NODES`].
+#[must_use]
+pub fn grid_position(node: usize) -> [f64; 2] {
+    assert!(node < NODES, "joint {node} is not part of the layout");
+
+    [
+        grid_coordinate(column_of(node)),
+        grid_coordinate(row_of(node)),
+    ]
 }
 
 /// Returns the grid coordinate of column or row `index` in meters.
