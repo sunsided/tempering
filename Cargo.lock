@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "femto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytemuck",
  "faer",
@@ -1586,7 +1586,7 @@ dependencies = [
 
 [[package]]
 name = "tempering"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "allocation-counter",
  "criterion",
@@ -1602,7 +1602,7 @@ dependencies = [
 
 [[package]]
 name = "tempering-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "postcard",

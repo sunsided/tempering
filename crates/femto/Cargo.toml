@@ -2,7 +2,7 @@
 name = "femto"
 readme = "README.md"
 description = "Small finite elements for games, browsers and microcontrollers: allocation-free kernels, operators and budgeted solvers."
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
