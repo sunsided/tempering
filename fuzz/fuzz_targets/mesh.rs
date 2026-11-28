@@ -7,7 +7,7 @@
 #![no_main]
 
 use arbitrary::Arbitrary;
-use femto_core::element::{LinearSimplex, SimplexVertices};
+use femto_core::element::{ElementNodes, LinearSimplex, SimplexVertices};
 use femto_core::mesh::MeshView;
 use femto_core::operator::LinearOperator;
 use femto_solve::Diagonal;
@@ -40,7 +40,7 @@ fn exercise<S, const D: usize, const N: usize>(
     fill: S,
 ) where
     S: femto_core::Scalar,
-    [[S; D]; N]: SimplexVertices<S, D, N>,
+    [[S; D]; N]: SimplexVertices<S, D, N> + ElementNodes<S, D, N>,
     <[[S; D]; N] as SimplexVertices<S, D, N>>::Cell: LinearSimplex<S, D, N>,
 {
     let Ok(mesh) = MeshView::new(capped(nodes), capped(cells)) else {

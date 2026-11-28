@@ -309,7 +309,7 @@ mod tests {
     use temper_san::{ReversibleProblem, contract};
 
     use super::QuboState;
-    use crate::Model;
+    use crate::{Model, Move};
 
     /// Number of variables: more than one 64-bit word, and not a multiple of one.
     const VARIABLES: usize = 70;
@@ -357,7 +357,10 @@ mod tests {
         state.randomize(&mut SplitMix64::new(3));
 
         for variable in 0..VARIABLES {
-            assert_eq!(contract::delta_residual(&mut state, &variable), 0);
+            assert_eq!(
+                contract::delta_residual(&mut state, &Move::flip(variable)),
+                0
+            );
         }
 
         assert_eq!(
