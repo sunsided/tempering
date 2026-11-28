@@ -1,13 +1,13 @@
 # Releases
 
-Release automation is set up but **switched off**. Nothing is tagged or published until both
-of these change:
+Release automation is set up but **switched off**. Nothing is tagged or published until the
+repository variable `RELEASE_ENABLED` is set to `true`; both release workflows check it.
 
-1. the repository variable `RELEASE_ENABLED` is set to `true`, and
-2. `publish = false` is removed from `[workspace.package]` in the root `Cargo.toml`.
-
-The license is decided ([ADR 0013](adr/0013-license.md)); the crates are otherwise ready to
-be packaged.
+Three crates are published: `tempering-core`, `tempering` and `femto`. They set their own
+`version` and leave out `publish`; every other member inherits `publish = false` from
+`[workspace.package]`. The license is decided ([ADR 0013](adr/0013-license.md),
+[ADR 0018](adr/0018-examples-cc0.md)), and the names are free on crates.io
+([ADR 0017](adr/0017-shared-crate-names.md)).
 
 ## How a release works
 
@@ -22,17 +22,19 @@ flowchart LR
 - `release-plz.toml` runs release-plz in git-only mode: versions come from git tags, and
   release-plz never runs `cargo publish` itself.
 - Every push to `main` updates a release PR that bumps the versions and the changelogs.
-  Commit subjects decide the bump: `Add`, `Introduce`, `Support`, `Allow`, `Implement` or
-  `Expose` give a minor bump; `cargo-semver-checks` escalates to a breaking bump when the API
-  breaks.
+  Commit subjects decide the bump. In `0.x`, additions and fixes are patch bumps, and a
+  subject starting with `Break`, `Change`, `Rename`, `Replace`, `Remove`, `Drop` or `Delete`,
+  or a `BREAKING CHANGE:` line, is a minor bump. `cargo-semver-checks` escalates to a breaking
+  bump when the API breaks. At 1.0 the regexes in `release-plz.toml` swap to the 1.x pair.
 - Merging the release PR tags each released crate as `<crate>-vX.Y.Z` and creates its GitHub
   Release. The tag starts `publish-crates-io.yml`, which re-runs clippy and the tests on the
   tagged commit, then publishes that one crate with crates.io trusted publishing (no stored
   token).
 - Releases are opt-in per crate: only the libraries listed in `release-plz.toml` are released.
   Examples are never released. A new library crate is added there explicitly.
-- All members share the workspace version today, so they are bumped together. Moving to
-  per-crate versions (copy the version into each member) is a decision for the first release.
+- Two release trains: `tempering-core` and `tempering` form the `version_group`
+  "tempering" and always release together with one version, because `tempering` re-exports
+  the budget and error types of `tempering-core`. `femto` versions on its own.
 
 ## Switching releases on
 
@@ -45,12 +47,12 @@ One-time setup, in this order:
    Actions, General).
 2. **Environment** `crates-io`, restricted to tags matching `*-v*.*.*`.
 3. **Names**: check that every crate name to publish is still free on crates.io.
-4. **First publish by hand**: trusted publishing needs the crate to exist. Remove
-   `publish = false`, publish once with a short-lived token scoped to `publish-new`
+4. **First publish by hand**: trusted publishing needs the crate to exist. Publish once with
+   a short-lived token scoped to `publish-new`
    (`cargo publish -p tempering-core -p tempering -p femto`; current cargo orders them itself,
    older cargo needs them one by one in that order), then revoke the token.
 5. **Trusted publishing**: for each crate, add a GitHub config on crates.io naming owner
-   `sunsided`, repository `temper-spike`, workflow `publish-crates-io.yml` and environment
+   `sunsided`, repository `tempering`, workflow `publish-crates-io.yml` and environment
    `crates-io`. Renaming the workflow, the environment or the repository breaks this.
 6. Set `RELEASE_ENABLED` to `true`.
 

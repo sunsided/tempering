@@ -2,13 +2,12 @@
 name = "femto"
 readme = "README.md"
 description = "Small finite elements for games, browsers and microcontrollers: allocation-free kernels, operators and budgeted solvers."
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish.workspace = true
 keywords = ["fem", "finite-element", "no-std", "embedded", "gamedev"]
 categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-development"]
 

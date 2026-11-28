@@ -179,8 +179,8 @@ lists what the Kani proofs, fuzz targets, mutation tests, Miri and the benchmark
 cover.
 
 The minimum supported Rust version is 1.85; [docs/msrv.md](https://github.com/sunsided/tempering/blob/main/docs/msrv.md) says when it may
-change. Design decisions are recorded in [docs/adr](https://github.com/sunsided/tempering/blob/main/docs/adr/README.md), and the (inactive)
-release process in [docs/release.md](https://github.com/sunsided/tempering/blob/main/docs/release.md).
+change. Design decisions are recorded in [docs/adr](https://github.com/sunsided/tempering/blob/main/docs/adr/README.md), and the (not yet
+switched on) release process in [docs/release.md](https://github.com/sunsided/tempering/blob/main/docs/release.md).
 
 ## License
 
@@ -190,7 +190,8 @@ Licensed under either of
   <https://www.apache.org/licenses/LICENSE-2.0>)
 - MIT license ([LICENSE-MIT](https://github.com/sunsided/tempering/blob/main/LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
-at your option. The crates are not published yet (`publish = false`).
+at your option. The crates are not published yet; [docs/release.md](https://github.com/sunsided/tempering/blob/main/docs/release.md)
+describes how releases are switched on.
 
 The examples (`examples/` and each crate's `examples/` directory) are dedicated to the public
 domain under [CC0-1.0](https://github.com/sunsided/tempering/blob/main/LICENSES/CC0-1.0.txt), so their code can be copied into any project

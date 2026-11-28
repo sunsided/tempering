@@ -1,12 +1,10 @@
 # release-plz configuration (https://release-plz.dev/docs/config).
 #
-# Inert until Markus decides to publish: the workflows only run when the repository variable
-# RELEASE_ENABLED is "true", and every crate still has `publish = false`. The steps to switch
-# releases on are in docs/release.md.
+# Inert until the repository variable RELEASE_ENABLED is "true": both release workflows check
+# it. docs/release.md has the one-time setup.
 #
-# The members share `[workspace.package] version`, so release-plz bumps them together. Move to
-# per-crate versions (or `version_group`) before the first release if crates should version
-# independently.
+# Two release trains: tempering-core and tempering share one version (version_group), femto
+# versions on its own. Only the `[[package]]` entries at the end are released.
 
 [workspace]
 # Opt-in: only the `[[package]]` entries at the end are released.
@@ -24,12 +22,18 @@ git_release_enable = true
 git_release_type = "auto"
 # Release PR branches follow the branching model (release/*), not the default `release-plz-`.
 pr_branch_prefix = "release/"
-# Release PR title is imperative too; the default is "chore: release ...". package/version are
-# set only for a single package or one shared version, hence the guards.
-pr_name = "Release{% if package %} {{ package }}{% endif %}{% if version %} v{{ version }}{% endif %}"
-# Commits are imperative ("Add X", "Fix Y"), not Conventional Commits: map verbs to bumps.
-custom_minor_increment_regex = "^(Add|Introduce|Support|Allow|Implement|Expose)\\b"
-custom_major_increment_regex = "(?m)^BREAKING CHANGE:|^Break\\b"
+# Imperative PR title (the default is "chore: release v..."); squash merges use it as the subject,
+# and the changelog parser skips it via ^Release. {{ package }} is set only for one crate and
+# {{ version }} only for one crate or a shared version; unset variables fail the render.
+pr_name = "Release{% if package and version %} {{ package }} v{{ version }}{% elif version %} v{{ version }}{% endif %}"
+# Commits are imperative ("Add X", "Fix Y"), not Conventional Commits: map subject verbs to bumps.
+# Both regexes apply regardless of the version, so the right pair depends on the crate's major.
+# 0.x (Cargo's rule: 0.MINOR is the breaking position): additions and fixes are patch bumps,
+# breaking changes are minor. No custom_major_increment_regex in 0.x: it would jump to 1.0.0.
+custom_minor_increment_regex = "\\A(Break|Change|Rename|Replace|Remove|Drop|Delete)\\b|(?m:^BREAKING CHANGE:)"
+# From 1.0.0 on, replace the line above with these two (per [[package]] in a mixed workspace):
+# custom_minor_increment_regex = "\\A(Add|Introduce|Support|Allow|Implement|Expose)\\b"
+# custom_major_increment_regex = "\\ABreak\\b|(?m:^BREAKING CHANGE:)"
 # Tag names: several public crates, so release-plz tags "{{ package }}-v{{ version }}".
 
 [changelog]
@@ -48,13 +52,17 @@ commit_parsers = [
 
 # Releases are opt-in per crate, so new examples and demos are never tagged by accident.
 # A library crate joins the release train by adding an entry here.
+# tempering-core and tempering release together with one version: tempering re-exports the
+# budget and error types of tempering-core, so the two change in step.
 [[package]]
 name = "tempering-core"
 release = true
+version_group = "tempering"
 
 [[package]]
 name = "tempering"
 release = true
+version_group = "tempering"
 
 [[package]]
 name = "femto"

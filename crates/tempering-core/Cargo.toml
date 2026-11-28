@@ -2,13 +2,12 @@
 name = "tempering-core"
 readme = "README.md"
 description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the tempering and femto solvers."
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish.workspace = true
 keywords = ["no-std", "budget", "optimization", "embedded", "gamedev"]
 categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development"]
 

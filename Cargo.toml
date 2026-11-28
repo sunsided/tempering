@@ -8,9 +8,12 @@ edition = "2024"
 rust-version = "1.85"
 authors = ["Markus Mayer"]
 repository = "https://github.com/sunsided/tempering"
-# The one place the license is set; every member inherits it with `license.workspace = true`.
+# The one place the project license is set; library crates inherit it with
+# `license.workspace = true`. Examples are CC0-1.0 (ADR 0018).
 license = "MIT OR Apache-2.0"
-# Not published until Markus decides to publish (see docs/release.md).
+# Members are not published unless they opt in: tempering-core, tempering and femto set their
+# own version and leave out `publish` (docs/release.md). Examples and the ArrayFire spike
+# inherit `publish = false`.
 publish = false
 
 [workspace.dependencies]
