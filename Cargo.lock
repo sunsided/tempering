@@ -1586,6 +1586,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "temper-live"
+version = "0.1.0"
+dependencies = [
+ "rand_core",
+ "temper-core",
+ "temper-san",
+]
+
+[[package]]
 name = "temper-methods"
 version = "0.1.0"
 dependencies = [

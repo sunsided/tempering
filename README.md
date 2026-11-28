@@ -51,6 +51,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; optional, nothing else depends on it |
 | [`temper-gradient`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-gradient) | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
 | [`temper-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-nalgebra) | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals; `no_std`, optional adapter |
+| [`temper-live`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-live) | Engine-neutral frame driver: a `Session` advanced by a budget per frame, HUD `Telemetry`, and a `Pacer` that sizes the work-unit budget to a target frame time |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
@@ -76,6 +77,14 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
 | [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto-pd`, checked against Newton on the corotational material |
 | [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `temper-san` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
+
+## Demos
+
+[`demos/`](https://github.com/sunsided/temper-spike/tree/main/demos) is a separate Cargo
+workspace, so that Bevy and the browser toolchain never enter the default build. It holds
+`temper-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
+the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/temper-spike/blob/main/demos/README.md)
+has the commands.
 
 ## Working with the planning-and-search crates
 
