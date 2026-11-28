@@ -46,10 +46,10 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
 | [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
-| [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections; optional, nothing else depends on it |
+| [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; optional, nothing else depends on it |
 | [`temper-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-nalgebra) | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals; `no_std`, optional adapter |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
-| [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3` and `Tet4`, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
+| [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG and Jacobi-PCG |
 | [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational and Stable Neo-Hookean materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, all budgeted and resumable |
 | [`femto-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-nalgebra) | Element matrices, nodal vectors and vertices as statically sized `nalgebra` types; `no_std`, optional `DMatrix` copies |
@@ -63,8 +63,9 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`rectangle_packing`](https://github.com/sunsided/temper-spike/tree/main/examples/rectangle_packing) | annealing with delta energies and work budgets |
 | [`dungeon_incremental`](https://github.com/sunsided/temper-spike/tree/main/examples/dungeon_incremental) | incremental energy terms in a dungeon layout |
 | [`embedded_fixed`](https://github.com/sunsided/temper-spike/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
-| [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests, a manufactured heat problem and a cantilever for `femto-core` and `femto-solve` |
+| [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests and convergence orders for every element, a manufactured heat problem and a cantilever for `femto-core` and `femto-solve` |
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
+| [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `temper-san` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
 
 ## Working with the planning-and-search crates
 
@@ -77,9 +78,13 @@ crates are optional. No core crate depends on them in its default build.
   [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
   compares the two budget models.
 - **QUBO sampling.** `temper-qubo` implements the `Sampler` interface of `planning-qubo` with
-  simulated annealing and parallel tempering. `cargo run --release -p temper-qubo --example
-  assignment` encodes an assignment problem, samples it with three samplers and decodes the
-  plans; `cargo bench -p temper-qubo --features factors` measures the proposal throughput.
+  simulated annealing and parallel tempering. Given the exactly-one groups of an encoded
+  problem (`Groups`), both also propose moves that reassign or exchange choices without
+  breaking a constraint, so a large penalty weight no longer walls the optimum off.
+  `cargo run --release -p temper-qubo --example assignment` encodes an assignment problem,
+  samples it with and without group moves and decodes the plans;
+  `cargo bench -p temper-qubo --features factors --bench samplers` measures the proposal
+  throughput.
 
 ## A frame-budgeted run
 
@@ -121,8 +126,20 @@ cargo build --workspace --target wasm32-unknown-unknown
 
 With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs.
 
-The minimum supported Rust version is 1.85.
+The minimum supported Rust version is 1.85; [docs/msrv.md](docs/msrv.md) says when it may
+change. Design decisions are recorded in [docs/adr](docs/adr/README.md), and the (inactive)
+release process in [docs/release.md](docs/release.md).
 
 ## License
 
-Not chosen yet. The crates are marked `publish = false` until it is.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option. The crates are not published yet (`publish = false`).
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion
+in this work by you, as defined in the Apache-2.0 license, shall be dual licensed as above,
+without any additional terms or conditions.

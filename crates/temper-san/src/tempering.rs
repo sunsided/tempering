@@ -36,6 +36,8 @@ mod ladder;
 mod lane;
 #[cfg(feature = "std")]
 mod parallel;
+#[cfg(feature = "serde")]
+mod persist;
 mod swap;
 
 pub use ladder::{fixed_geometric_ladder, geometric_ladder};
@@ -48,6 +50,8 @@ use core::num::NonZeroU32;
 use rand_core::Rng;
 
 use self::lane::{Lane, ProposedFor, RungBook};
+#[cfg(feature = "serde")]
+use crate::proposal::LogProbabilityOf;
 use crate::proposal::TemperatureOf;
 use crate::{
     BestTracker, Budget, Checkpoint, Energy, EnergyOnly, Error, HastingsProposal, Progress,
@@ -59,6 +63,7 @@ use crate::{
 /// An acceptance rate far below about 20 % means the two temperatures are too far apart
 /// for states to travel between them; add a rung or narrow the ladder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct SwapStats {
     /// Exchanges offered to the pair.
     pub attempted: u64,
@@ -103,6 +108,12 @@ enum Extent {
 ///
 /// Proposals and generators are per rung, not per replica: `proposals[r]` and `rngs[r]`
 /// always serve rung `r`, whichever replica sits there.
+///
+/// # Checkpoints
+///
+/// With the `serde` feature the run implements `Serialize` and `Deserialize`. Save it with
+/// the replicas and all generators to continue bit-identically later. Reading checks that
+/// the rung assignment is a permutation and the sweep is not zero.
 ///
 /// # Type parameters
 ///
@@ -188,16 +199,32 @@ enum Extent {
 /// assert_eq!(run.best_energy(), -8.0);
 /// # Ok::<(), temper_san::Error>(())
 /// ```
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::ParallelTemperingParts<P, N, B>",
+        bound(
+            serialize = "B: serde::Serialize, TemperatureOf<P>: serde::Serialize, P::Energy: serde::Serialize, P::Move: serde::Serialize, LogProbabilityOf<P>: serde::Serialize",
+            deserialize = "B: serde::Deserialize<'de>, TemperatureOf<P>: serde::Deserialize<'de>, P::Energy: serde::Deserialize<'de>, P::Move: serde::Deserialize<'de>, LogProbabilityOf<P>: serde::Deserialize<'de>"
+        )
+    )
+)]
 pub struct ParallelTempering<P: TransactionalProblem, const N: usize, B = EnergyOnly> {
     /// The temperature of each rung. Fixed for the whole run.
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))]
     ladder: [TemperatureOf<P>; N],
     /// The bookkeeping of each rung.
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))]
     rungs: [RungBook<P::Energy>; N],
     /// The best-state tracker of each rung.
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))]
     trackers: [B; N],
     /// Index into the caller's state array of the replica at each rung. A permutation.
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))]
     replica_at: [usize; N],
     /// Exchange counters; entry `r` belongs to the pair of rungs `r` and `r + 1`.
+    #[cfg_attr(feature = "serde", serde(with = "crate::serde_array"))]
     swaps: [SwapStats; N],
     /// Number of proposals each rung processes per round. Not zero.
     sweep: u32,

@@ -1,9 +1,10 @@
 //! The problem contract of `QuboState`: deltas agree with the model energy, and undo is
-//! exact, including the cached fields.
+//! exact, including the cached fields, for single flips and for moves of up to four
+//! variables.
 
 use planning_qubo::Qubo;
 use proptest::prelude::*;
-use temper_qubo::{Model, QuboState};
+use temper_qubo::{Model, Move, QuboState};
 use temper_san::contract::{delta_residual, rollback_restores, undo_restores};
 use temper_san::{ReversibleProblem, Snapshot};
 
@@ -33,19 +34,29 @@ fn qubo() -> impl Strategy<Value = Qubo<i64>> {
     })
 }
 
-/// A QUBO, an assignment of it and a sequence of flips.
-fn scenario() -> impl Strategy<Value = (Qubo<i64>, Vec<bool>, Vec<usize>)> {
+/// A move of one to four distinct variables below `variables`.
+fn change(variables: usize) -> impl Strategy<Value = Move> {
+    prop::collection::vec(0..variables, 1..=4).prop_map(|mut picked| {
+        picked.sort_unstable();
+        picked.dedup();
+
+        Move::of(&picked).expect("at most four distinct variables")
+    })
+}
+
+/// A QUBO, an assignment of it and a sequence of moves.
+fn scenario() -> impl Strategy<Value = (Qubo<i64>, Vec<bool>, Vec<Move>)> {
     qubo().prop_flat_map(|qubo| {
         let variables = qubo.num_variables();
         let bits = prop::collection::vec(any::<bool>(), variables);
-        let flips = prop::collection::vec(0..variables, 1..40);
+        let flips = prop::collection::vec(change(variables), 1..40);
 
         (Just(qubo), bits, flips)
     })
 }
 
 proptest! {
-    /// Along any sequence of flips the predicted delta is the energy difference, undo and
+    /// Along any sequence of moves the predicted delta is the energy difference, undo and
     /// rollback restore the state, and the state energy is the energy of the QUBO.
     #[test]
     fn flips_obey_the_problem_contract((qubo, bits, flips) in scenario()) {
@@ -65,7 +76,7 @@ proptest! {
         }
     }
 
-    /// The cached fields after any sequence of flips are those of a fresh state.
+    /// The cached fields after any sequence of moves are those of a fresh state.
     #[test]
     fn cached_fields_match_a_fresh_state((qubo, bits, flips) in scenario()) {
         let model = Model::from(&qubo);

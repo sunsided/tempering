@@ -15,6 +15,35 @@ pub enum SampleError {
     /// coefficients of about 10¹⁴ and more. With floating-point coefficients it is also a
     /// NaN energy ([`temper_san::Error::NonFiniteEnergy`]).
     Engine(temper_san::Error),
+    /// The groups of the sampler name a variable the model does not have.
+    Groups(GroupOutOfRange),
+}
+
+/// The error when a group names a variable the model does not have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GroupOutOfRange {
+    /// The variable that is out of range.
+    pub variable: usize,
+    /// The number of variables of the model.
+    pub variables: usize,
+}
+
+impl fmt::Display for GroupOutOfRange {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "a group names variable {}, but the model has {} variables",
+            self.variable, self.variables
+        )
+    }
+}
+
+impl core::error::Error for GroupOutOfRange {}
+
+impl From<GroupOutOfRange> for SampleError {
+    fn from(error: GroupOutOfRange) -> Self {
+        Self::Groups(error)
+    }
 }
 
 impl fmt::Display for SampleError {
@@ -22,6 +51,7 @@ impl fmt::Display for SampleError {
         match self {
             Self::NothingToResume => f.write_str("there is no run to resume"),
             Self::Engine(error) => write!(f, "the annealing engine failed: {error}"),
+            Self::Groups(error) => write!(f, "the groups do not fit the model: {error}"),
         }
     }
 }
@@ -31,6 +61,7 @@ impl core::error::Error for SampleError {
         match self {
             Self::NothingToResume => None,
             Self::Engine(error) => Some(error),
+            Self::Groups(error) => Some(error),
         }
     }
 }

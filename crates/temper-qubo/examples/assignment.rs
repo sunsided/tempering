@@ -5,7 +5,10 @@
 //! with the simulated annealing of `planning-qubo` itself and with the two samplers of this
 //! crate, at the same number of flip proposals per run, and reports how often each one
 //! returns a feasible and an optimal assignment over many seeds. It does so for two
-//! penalty weights, because the weight decides more than the sampler does.
+//! penalty weights, because with single-bit flips the weight decides more than the sampler
+//! does. The samplers of this crate then run once more with group moves, which reassign a
+//! task or exchange the agents of two tasks without breaking a constraint, and are no
+//! longer at the mercy of the weight.
 //!
 //! It then runs one tempering sample the way a game or a control loop would: a fixed
 //! number of proposals per frame, resumed until the run is finished.
@@ -17,7 +20,7 @@
 use planning_qubo::assignment::{self, Encoding};
 use planning_qubo::{Qubo, Sample, Sampler, Schedule, SimulatedAnnealing, Status, Unlimited};
 use rand_core::Rng;
-use temper_qubo::{Annealing, Settings, Tempering};
+use temper_qubo::{Annealing, Groups, Settings, Tempering};
 use temper_san::Budget;
 use temper_san::rng::{SplitMix64, Xoshiro256PlusPlus};
 
@@ -129,11 +132,27 @@ where
     tally
 }
 
-/// Prints the comparison of the three samplers at the same number of flip proposals.
+/// Returns the exactly-one group of each task: its variable for each agent, in agent order.
+///
+/// Position `a` of every group is agent `a`, so two tasks may exchange their agents.
+fn task_groups(encoding: &Encoding<i64>) -> Groups {
+    let mut groups = Groups::new().with_exchange(true);
+
+    for task in 0..encoding.tasks() {
+        let row: [usize; SIZE] =
+            core::array::from_fn(|agent| encoding.variable(task, agent).index());
+        groups.push(&row);
+    }
+
+    groups
+}
+
+/// Prints the comparison of the samplers at the same number of proposals.
 fn compare(encoding: &Encoding<i64>, optimum: i64) {
     let proposals = u64::from(ANNEALING_SWEEPS) * (SIZE * SIZE) as u64;
+    let groups = task_groups(encoding);
 
-    println!("{SEEDS} seeds, {proposals} flip proposals per run");
+    println!("{SEEDS} seeds, {proposals} proposals per run");
     println!(
         "{:<34} {:>10}   {:>10}   {:>9}",
         "sampler", "feasible", "optimal", "mean cost"
@@ -157,6 +176,20 @@ fn compare(encoding: &Encoding<i64>, optimum: i64) {
         Tempering::<_, i64, REPLICAS>::seeded(seed, Settings::from_model(TEMPERING_SWEEPS))
     })
     .print("temper-qubo Tempering (8 replicas)");
+
+    tally(encoding, optimum, |seed| {
+        let rng = Xoshiro256PlusPlus::seed_from_u64(seed);
+
+        Annealing::<_, i64>::new(rng, Settings::from_model(ANNEALING_SWEEPS))
+            .with_groups(groups.clone())
+    })
+    .print("temper-qubo Annealing + group moves");
+
+    tally(encoding, optimum, |seed| {
+        Tempering::<_, i64, REPLICAS>::seeded(seed, Settings::from_model(TEMPERING_SWEEPS))
+            .with_groups(groups.clone())
+    })
+    .print("temper-qubo Tempering + group moves");
 }
 
 /// Runs one tempering sample in frames of [`FRAME`] proposals and prints the plan.
@@ -212,7 +245,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // A penalty above the sum of all costs makes every ground state a feasible optimum by
     // construction. It also puts a wall of that height between any two feasible
     // assignments, which no sampler that flips one bit at a time gets over once it is
-    // cold enough to tell the costs apart.
+    // cold enough to tell the costs apart. Group moves go around the wall.
     let safe = costs.iter().flatten().sum::<i64>() + 1;
     study(&costs, safe, optimum)?;
 

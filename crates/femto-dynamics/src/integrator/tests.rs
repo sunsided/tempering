@@ -86,6 +86,44 @@ impl<P: Objective<f64>> Simulation<P> {
         }
     }
 
+    /// Like [`step`](Self::step), and writes the integrator to a checkpoint and reads it back
+    /// after every call. The workspace and the motion state are the caller's and stay as
+    /// they are.
+    #[cfg(feature = "serde")]
+    fn step_checkpointed(&mut self, integrator: &mut Integrator<f64>, slice: u64) -> StopReason {
+        loop {
+            let stop = self.step_once(integrator, slice);
+            *integrator = round_trip(integrator);
+
+            if stop != StopReason::BudgetExhausted {
+                return stop;
+            }
+        }
+    }
+
+    /// Makes one call of [`Integrator::advance`] with `slice` work units.
+    #[cfg(feature = "serde")]
+    fn step_once(&mut self, integrator: &mut Integrator<f64>, slice: u64) -> StopReason {
+        let mut state = State {
+            positions: &mut self.positions,
+            velocities: &mut self.velocities,
+            accelerations: &mut self.accelerations,
+        };
+
+        integrator
+            .advance(
+                &self.potential,
+                &self.mass,
+                &self.load,
+                DofMask::new(&self.fixed),
+                &mut state,
+                &mut self.workspace,
+                &mut Budget::WorkUnits(slice),
+            )
+            .unwrap()
+            .stop
+    }
+
     /// Advances by `steps` time steps without a budget limit, asserting that each
     /// converges.
     fn run(&mut self, integrator: &mut Integrator<f64>, steps: usize) {
@@ -295,6 +333,68 @@ fn budget_slicing_does_not_change_the_trajectory() {
                 .all(|(a, b)| a.to_bits() == b.to_bits())
         );
     }
+}
+
+/// Writes `value` with postcard into a stack buffer and reads it back.
+#[cfg(feature = "serde")]
+fn round_trip<T: serde::Serialize + serde::de::DeserializeOwned>(value: &T) -> T {
+    let mut buffer = [0_u8; 512];
+    let bytes = postcard::to_slice(value, &mut buffer).expect("an integrator fits 512 bytes");
+
+    postcard::from_bytes(bytes).expect("a checkpoint written here reads back")
+}
+
+/// An integrator saved and restored between every budget slice follows the same trajectory,
+/// bit for bit, as one that never stopped.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpointed_integrator_continues_the_trajectory() {
+    let (nodes, cells) = bar(2);
+    let mut reference = falling_bar(&nodes, &cells, true);
+    let mut restored = falling_bar(&nodes, &cells, true);
+    let mut original = integrator(Scheme::trapezoidal(), 0.1, 0.1);
+    let mut checkpointed = original;
+
+    for _ in 0..3 {
+        assert_eq!(reference.step(&mut original, 5), StopReason::Converged);
+        assert_eq!(
+            restored.step_checkpointed(&mut checkpointed, 5),
+            StopReason::Converged
+        );
+    }
+
+    let bits = |simulation: &Simulation<_>| -> Vec<u64> {
+        [
+            &simulation.positions[..],
+            &simulation.velocities,
+            &simulation.accelerations,
+        ]
+        .concat()
+        .iter()
+        .map(|value: &f64| value.to_bits())
+        .collect()
+    };
+
+    assert_eq!(bits(&restored), bits(&reference));
+    assert_eq!(checkpointed, original);
+}
+
+/// A checkpoint with a time step [`Integrator::new`] would refuse is refused.
+#[cfg(feature = "serde")]
+#[test]
+fn a_checkpoint_with_an_invalid_time_step_is_refused() {
+    let mut buffer = [0_u8; 512];
+    let valid = integrator(Scheme::ImplicitEuler, 0.1, 0.0);
+    let bytes = postcard::to_slice(&valid, &mut buffer).expect("fits");
+    let dt = 0.1_f64.to_le_bytes();
+    let offset = bytes
+        .windows(dt.len())
+        .position(|window| window == dt)
+        .expect("postcard writes an f64 as its eight little-endian bytes");
+
+    bytes[offset..offset + 8].copy_from_slice(&(-0.1_f64).to_le_bytes());
+
+    assert!(postcard::from_bytes::<Integrator<f64>>(bytes).is_err());
 }
 
 /// Invalid parameters and mismatched slices are rejected.

@@ -16,7 +16,7 @@ use alloc::vec::Vec;
 
 use femto_core::Error;
 use femto_core::boundary::DofMask;
-use femto_core::element::SimplexVertices;
+use femto_core::element::ElementNodes;
 use femto_core::material::LinearIsotropic;
 use femto_core::mesh::MeshView;
 use femto_core::operator::Constrained;
@@ -120,7 +120,7 @@ impl Assembled {
         mesh: &MeshView<'_, f64, u32, D, N>,
     ) -> Result<Self, Error>
     where
-        [[f64; D]; N]: SimplexVertices<f64, D, N>,
+        [[f64; D]; N]: ElementNodes<f64, D, N>,
     {
         let mut matrix = Self::with_pattern(mesh, 1)?;
         assembly::diffusion(mesh, 1.0, &mut matrix.as_mut()?)?;
@@ -138,7 +138,7 @@ impl Assembled {
         material: &LinearIsotropic<f64>,
     ) -> Result<Self, Error>
     where
-        [[f64; D]; N]: SimplexVertices<f64, D, N>,
+        [[f64; D]; N]: ElementNodes<f64, D, N>,
     {
         let mut matrix = Self::with_pattern(mesh, D)?;
         assembly::elasticity(mesh, material, &mut matrix.as_mut()?)?;
