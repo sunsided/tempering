@@ -1,0 +1,128 @@
+# Replays the temper-san fixtures on every platform we can reach, strictly (bit for bit).
+# Keep the native matrix in sync with the `test:replay` task in Taskfile.dist.yaml and the
+# platform table in docs/determinism.md.
+name: Replay
+
+on:
+  pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - ".github/workflows/replay.yml"
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Float traces must match the recorded bit patterns, not only within tolerance.
+  TEMPER_REPLAY_STRICT: "1"
+
+jobs:
+  native:
+    name: replay (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86-64 and aarch64 on Linux, Windows and macOS.
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - windows-latest
+          - windows-11-arm
+          - macos-latest
+          - macos-15-intel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Not every runner image ships Rust (windows-11-arm did not at the time of writing).
+      - name: Install Rust if the image has none
+        run: |
+          if ! command -v cargo >/dev/null; then
+            case "$RUNNER_OS-$RUNNER_ARCH" in
+              Windows-ARM64)
+                curl --proto '=https' --tlsv1.2 -sSfL -o rustup-init.exe https://static.rust-lang.org/rustup/dist/aarch64-pc-windows-msvc/rustup-init.exe
+                ./rustup-init.exe -y --profile minimal
+                rm rustup-init.exe
+                echo "$USERPROFILE/.cargo/bin" >> "$GITHUB_PATH"
+                ;;
+              *)
+                curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+                echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+                ;;
+            esac
+          fi
+      - name: Host
+        run: rustc -vV
+      - name: Replay fixtures, unoptimized
+        run: cargo test -p temper-san --test it replay
+      - name: Replay fixtures, optimized
+        run: cargo test --release -p temper-san --test it replay
+
+  # Targets without a hosted runner, run under qemu-user on x86-64 Linux. wasm32-wasip1 is
+  # missing: the test binary links proptest's `fork` feature, which does not build for WASI.
+  emulated:
+    name: replay (${{ matrix.target }}${{ matrix.rustflags && ' ' || '' }}${{ matrix.rustflags }})
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # FMA and AVX2 available: Rust never contracts a * b + c on its own.
+          - { target: x86_64-unknown-linux-gnu, rustflags: "-C target-cpu=x86-64-v3" }
+          - { target: aarch64-unknown-linux-gnu, gcc: aarch64-linux-gnu, qemu: aarch64, libc: arm64 }
+          - { target: armv7-unknown-linux-gnueabihf, gcc: arm-linux-gnueabihf, qemu: arm, libc: armhf }
+          - { target: riscv64gc-unknown-linux-gnu, gcc: riscv64-linux-gnu, qemu: riscv64, libc: riscv64 }
+          - { target: powerpc64le-unknown-linux-gnu, gcc: powerpc64le-linux-gnu, qemu: ppc64le, libc: ppc64el }
+          # Big-endian.
+          - { target: s390x-unknown-linux-gnu, gcc: s390x-linux-gnu, qemu: s390x, libc: s390x }
+          # 32-bit x86 with SSE2.
+          - { target: i686-unknown-linux-gnu, gcc: i686-linux-gnu, qemu: i386, libc: i386 }
+          # x87 only: optimized code keeps intermediates in 80-bit registers, so the float
+          # trace is off by an ulp in places. Decisions still match, so this target is
+          # checked within the default tolerance. See docs/determinism.md.
+          - { target: i586-unknown-linux-gnu, gcc: i686-linux-gnu, qemu: i386, libc: i386, strict: "0" }
+    env:
+      TARGET: ${{ matrix.target }}
+      GCC: ${{ matrix.gcc }}
+      QEMU: ${{ matrix.qemu }}
+      LIBC: ${{ matrix.libc }}
+      RUSTFLAGS: ${{ matrix.rustflags }}
+      TEMPER_REPLAY_STRICT: ${{ matrix.strict || '1' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup target add "$TARGET"
+      - name: Install the cross linker and qemu-user
+        if: matrix.qemu
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-user "gcc-$GCC" "libc6-dev-$LIBC-cross"
+      - name: Point Cargo at the linker and the emulator
+        if: matrix.qemu
+        run: |
+          var=$(echo "$TARGET" | tr 'a-z-' 'A-Z_')
+          echo "CARGO_TARGET_${var}_LINKER=$GCC-gcc" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_${var}_RUNNER=qemu-$QEMU -L /usr/$GCC" >> "$GITHUB_ENV"
+      - name: Replay fixtures, unoptimized
+        run: cargo test --target "$TARGET" -p temper-san --test it replay
+      - name: Replay fixtures, optimized
+        run: cargo test --release --target "$TARGET" -p temper-san --test it replay
