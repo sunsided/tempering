@@ -4,8 +4,8 @@
 use facility_refinement::moves::Moves;
 use facility_refinement::{DEPOTS, MAP, Placement, sites};
 use temper_core::gradient::{Differentiable, check};
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Proposal, contract};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Proposal, contract};
 
 /// A placement with depots spread over the map.
 fn placement() -> Placement {
@@ -46,7 +46,7 @@ fn value_is_the_energy() {
     temper_core::gradient::Parameterized::read_parameters(&placement, &mut x);
 
     let value = placement.value(&x, &mut []);
-    let energy = temper_san::ReversibleProblem::energy(&placement);
+    let energy = tempering::ReversibleProblem::energy(&placement);
 
     assert!((value - energy).abs() <= 1e-12 * energy);
 }
@@ -65,8 +65,8 @@ fn moves_satisfy_the_contract() {
         assert!(contract::delta_residual(&mut placement, &mv).abs() < 1e-9);
         assert!(contract::undo_restores(&mut placement, &mv));
 
-        let delta = temper_san::ReversibleProblem::evaluate(&placement, &mv).delta;
-        temper_san::ReversibleProblem::apply(&mut placement, &mv, delta);
+        let delta = tempering::ReversibleProblem::evaluate(&placement, &mv).delta;
+        tempering::ReversibleProblem::apply(&mut placement, &mv, delta);
     }
 
     assert!(

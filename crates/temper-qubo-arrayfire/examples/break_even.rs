@@ -3,7 +3,7 @@
 //! For each model and batch size, the example times all local fields and energies of the
 //! batch three ways and prints the time per replica:
 //!
-//! - `gather`: [`QuboState::set_bits`] per replica, the full refresh of `temper_san::qubo`,
+//! - `gather`: [`QuboState::set_bits`] per replica, the full refresh of `tempering::qubo`,
 //!   one row sum per variable.
 //! - `CPU`: the [`Cpu`] backend, which scatters the row of every set variable.
 //! - `AF`: one [`BatchEnergy::fields`] call on the active ArrayFire backend, where `libaf`
@@ -14,7 +14,7 @@
 //! (averaged over a whole run, hot to cold), which keeps the fields up to date flip by
 //! flip and never needs a full evaluation.
 //!
-//! The models: the 8-by-8 assignment of the `temper_san::qubo` example (64 variables, 14
+//! The models: the 8-by-8 assignment of the `tempering::qubo` example (64 variables, 14
 //! neighbors each), larger assignments with 256 and 1024 variables, and a fully coupled
 //! random model with 1024 variables.
 //!
@@ -31,8 +31,8 @@ use std::time::{Duration, Instant};
 use planning_qubo::{Qubo, Sampler, Unlimited, assignment};
 use rand_core::Rng;
 use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
-use temper_san::qubo::{Annealing, Model, QuboState, Settings};
-use temper_san::rng::{SplitMix64, Xoshiro256PlusPlus};
+use tempering::qubo::{Annealing, Model, QuboState, Settings};
+use tempering::rng::{SplitMix64, Xoshiro256PlusPlus};
 
 /// The batch sizes every model is timed at.
 const BATCHES: [usize; 7] = [1, 8, 32, 128, 512, 1024, 2048];
@@ -261,7 +261,7 @@ fn evaluate(backend: &mut impl BatchEnergy, replicas: &Replicas) -> (Vec<f32>, V
 mod device {
     use temper_qubo_arrayfire::arrayfire::{self, Backend};
     use temper_qubo_arrayfire::{ArrayFire, Cpu, Replicas};
-    use temper_san::qubo::Model;
+    use tempering::qubo::Model;
 
     use crate::{evaluate, per_replica};
 
@@ -315,7 +315,7 @@ mod device {
 #[cfg(not(arrayfire_linked))]
 mod device {
     use temper_qubo_arrayfire::{Cpu, Replicas};
-    use temper_san::qubo::Model;
+    use tempering::qubo::Model;
 
     /// Does nothing: there is no backend to select.
     pub fn select() {}

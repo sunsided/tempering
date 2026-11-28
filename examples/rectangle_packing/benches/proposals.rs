@@ -30,7 +30,7 @@ use std::time::Instant;
 use rand_core::Rng;
 use rectangle_packing::{Atlas, FULL_EVALUATION_TERMS, Move, Mover, SplitMix64, Undo, cooling};
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
-use temper_san::{
+use tempering::{
     Annealer, Budget, Evaluation, Geometric, Proposal, ReversibleProblem, Schedule, Symmetric,
     TransactionalProblem, decide, log_acceptance,
 };

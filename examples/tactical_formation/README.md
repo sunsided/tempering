@@ -15,10 +15,10 @@ wall.
 
 ## What it shows
 
-- **Continuous moves from the library.** `temper_san::moves::Nudges` perturbs one of the 24
+- **Continuous moves from the library.** `tempering::moves::Nudges` perturbs one of the 24
   coordinates by a Gaussian step whose size follows the temperature
   (`Step::cooled(T₀, 0.5)`) and reflects at the map edges, which keeps the kernel
-  symmetric. `temper_san::moves::Swaps` exchanges two units, which moves roles rather than
+  symmetric. `tempering::moves::Swaps` exchanges two units, which moves roles rather than
   bodies.
 - **Incremental evaluation with running sums.** A nudge visits the unit's own fields, its
   eleven pairs and the squad's position sums: 15 terms instead of the roughly 80 of a full
@@ -27,5 +27,5 @@ wall.
 - **Frame budgets.** The demo anneals 60 000 proposals in slices of 1 500 work units, one
   slice per frame, and the tests check that the result is bit for bit the one of a single
   call.
-- **A second method.** `temper_san::methods::BasinHopping` runs the same problem with Cauchy
+- **A second method.** `tempering::methods::BasinHopping` runs the same problem with Cauchy
   kicks and small Gaussian descents.

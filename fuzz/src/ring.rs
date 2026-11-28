@@ -1,7 +1,7 @@
 //! A small annealing problem whose every parameter comes from the fuzzer.
 
 use rand_core::Rng;
-use temper_san::{Evaluation, FixedLogProbability, HastingsProposal, Proposed, ReversibleProblem};
+use tempering::{Evaluation, FixedLogProbability, HastingsProposal, Proposed, ReversibleProblem};
 
 /// Spins on a ring with fuzzer-chosen couplings, a maintained energy and uneven work prices.
 ///

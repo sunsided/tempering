@@ -1,4 +1,4 @@
-# Replays the temper-san fixtures on every platform we can reach, strictly (bit for bit).
+# Replays the tempering fixtures on every platform we can reach, strictly (bit for bit).
 # Keep the native matrix in sync with the `test:replay` task in Taskfile.dist.yaml and the
 # platform table in docs/determinism.md.
 name: Replay
@@ -70,9 +70,9 @@ jobs:
       - name: Host
         run: rustc -vV
       - name: Replay fixtures, unoptimized
-        run: cargo test -p temper-san --test it replay
+        run: cargo test -p tempering --test it replay
       - name: Replay fixtures, optimized
-        run: cargo test --release -p temper-san --test it replay
+        run: cargo test --release -p tempering --test it replay
 
   # Targets without a hosted runner, run under qemu-user on x86-64 Linux. wasm32-wasip1 is
   # missing: the test binary links proptest's `fork` feature, which does not build for WASI.
@@ -123,6 +123,6 @@ jobs:
           echo "CARGO_TARGET_${var}_LINKER=$GCC-gcc" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_${var}_RUNNER=qemu-$QEMU -L /usr/$GCC" >> "$GITHUB_ENV"
       - name: Replay fixtures, unoptimized
-        run: cargo test --target "$TARGET" -p temper-san --test it replay
+        run: cargo test --target "$TARGET" -p tempering --test it replay
       - name: Replay fixtures, optimized
-        run: cargo test --release --target "$TARGET" -p temper-san --test it replay
+        run: cargo test --release --target "$TARGET" -p tempering --test it replay

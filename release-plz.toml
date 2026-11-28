@@ -53,7 +53,7 @@ name = "temper-core"
 release = true
 
 [[package]]
-name = "temper-san"
+name = "tempering"
 release = true
 
 [[package]]

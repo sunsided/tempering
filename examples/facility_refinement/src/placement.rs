@@ -1,7 +1,7 @@
 //! The state: which depot serves which customer, and where the depots stand.
 
 use temper_core::gradient::{Differentiable, HessianVector, Parameterized};
-use temper_san::{Evaluation, ReversibleProblem, Snapshot};
+use tempering::{Evaluation, ReversibleProblem, Snapshot};
 
 use crate::sites::Customer;
 use crate::{CUSTOMERS, DEPOTS, SMOOTHING};

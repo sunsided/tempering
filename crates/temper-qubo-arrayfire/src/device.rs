@@ -2,7 +2,7 @@
 
 use arrayfire::{Array, Dim4, MatProp, add, matmul, mul, sum};
 use planning_qubo::Coefficient;
-use temper_san::qubo::Model;
+use tempering::qubo::Model;
 
 use crate::batch::{check_energies, check_fields};
 use crate::cpu::to_f32;

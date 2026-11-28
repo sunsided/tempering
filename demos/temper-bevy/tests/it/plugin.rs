@@ -8,7 +8,7 @@ use temper_bevy::{
     PacerSettings, Paused, Solver, SolverBudget, SolverFailed, SolverFinished, SolverStatus,
     TemperPlugin,
 };
-use temper_san::live::{Budget, Error, Session, run_frame};
+use tempering::live::{Budget, Error, Session, run_frame};
 
 use crate::failing::Failing;
 

@@ -355,7 +355,7 @@ version = "0.1.0"
 dependencies = [
  "rectangle-packing",
  "temper-core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -399,7 +399,7 @@ dependencies = [
  "atlas-session",
  "bevy",
  "temper-bevy",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -409,7 +409,7 @@ dependencies = [
  "bevy",
  "bridge-session",
  "temper-bevy",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -1965,7 +1965,7 @@ name = "bridge-session"
 version = "0.1.0"
 dependencies = [
  "temper-core",
- "temper-san",
+ "tempering",
  "truss-bridge",
 ]
 
@@ -4288,7 +4288,7 @@ name = "rectangle-packing"
 version = "0.1.0"
 dependencies = [
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -4681,7 +4681,7 @@ dependencies = [
  "bevy_app",
  "bevy_ecs",
  "bevy_platform",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -4692,7 +4692,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "temper-san"
+name = "tempering"
 version = "0.1.0"
 dependencies = [
  "libm",
@@ -4917,7 +4917,7 @@ dependencies = [
  "femto",
  "rand_core",
  "temper-core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -5114,7 +5114,7 @@ name = "web-atlas"
 version = "0.1.0"
 dependencies = [
  "atlas-session",
- "temper-san",
+ "tempering",
  "wasm-bindgen",
 ]
 
@@ -5123,7 +5123,7 @@ name = "web-bridge"
 version = "0.1.0"
 dependencies = [
  "bridge-session",
- "temper-san",
+ "tempering",
  "wasm-bindgen",
 ]
 

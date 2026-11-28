@@ -3,7 +3,7 @@
 use planning_qubo::Qubo;
 use rand_core::Rng;
 use temper_qubo_arrayfire::Replicas;
-use temper_san::rng::SplitMix64;
+use tempering::rng::SplitMix64;
 
 /// A random integer model of `variables` variables in which about `percent` of all pairs
 /// are coupled, with coefficients from -20 to 20 and an offset.

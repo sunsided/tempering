@@ -4,7 +4,7 @@ mod delta;
 mod oracle;
 
 use rand_core::Rng;
-use temper_san::{Evaluation, ReversibleProblem, Snapshot};
+use tempering::{Evaluation, ReversibleProblem, Snapshot};
 
 pub use oracle::FULL_EVALUATION_TERMS;
 

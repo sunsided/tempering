@@ -2,7 +2,7 @@
 
 use bevy_ecs::entity::Entity;
 use bevy_ecs::message::Message;
-use temper_san::live::{Error, Telemetry};
+use tempering::live::{Error, Telemetry};
 
 /// Written once, in the frame a solver's run completes.
 #[derive(Message, Debug, Clone, Copy, PartialEq)]

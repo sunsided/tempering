@@ -1,6 +1,6 @@
 //! A truss bridge designed by simulated annealing and scored by a finite element solve.
 //!
-//! This is the example where the two halves of the workspace meet. `temper-san` changes the
+//! This is the example where the two halves of the workspace meet. `tempering` changes the
 //! discrete structure: which members exist, what they are made of, where the joints sit.
 //! `femto` computes how each candidate carries the deck loads. The objective adds up
 //!
@@ -12,7 +12,7 @@
 //!
 //! ```mermaid
 //! flowchart TD
-//!     subgraph temper-san
+//!     subgraph tempering
 //!         A[Annealer]
 //!     end
 //!     subgraph femto

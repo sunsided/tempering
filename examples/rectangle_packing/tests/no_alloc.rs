@@ -11,7 +11,7 @@ use std::alloc::System;
 
 use rectangle_packing::{Atlas, Mover, Placement, RECTS, SplitMix64, cooling};
 use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
-use temper_san::{Annealer, Budget, StopReason, Symmetric};
+use tempering::{Annealer, Budget, StopReason, Symmetric};
 
 /// The process allocator, counting every call.
 #[global_allocator]

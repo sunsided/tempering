@@ -1,6 +1,6 @@
 # Float traces across platforms
 
-`temper-san` ships two replay fixtures in `crates/temper-san/tests/fixtures`: an integer run
+`tempering` ships two replay fixtures in `crates/tempering/tests/fixtures`: an integer run
 (`i64` energies, fixed-point temperature) and a float run (`f64` energies in thirds, so every
 delta is rounded, cooled by `Geometric::between(15, 0.05, 256)`). The
 [replay workflow](../.github/workflows/replay.yml) replays both with
@@ -29,7 +29,7 @@ The integer trace is bit-identical everywhere, i586 included.
 
 ## Why it holds
 
-- `temper-san` takes `ln` and `exp` from the `libm` crate with default features off, so the
+- `tempering` takes `ln` and `exp` from the `libm` crate with default features off, so the
   same software implementation runs on every target; the platform's C library and any
   hardware transcendental instructions are never used.
 - Everything else is `+ - * /` on `f64`, which IEEE 754 rounds exactly.
@@ -53,7 +53,7 @@ strictly. Bit-exact float replay on x87 is not supported; use integer energies t
 
 ## Not covered
 
-- `wasm32-wasip1`: the `temper-san` integration test binary depends on proptest's `fork`
+- `wasm32-wasip1`: the `tempering` integration test binary depends on proptest's `fork`
   feature, which does not build for WASI. WebAssembly `f64` is IEEE with no contraction,
   so it is expected to match; the browser demos are not checked against the fixture.
 - Embedded float targets (`thumbv7em-none-eabihf`): built in CI but not run. The

@@ -1,7 +1,7 @@
 # truss-bridge
 
 A truss bridge designed by simulated annealing and judged by a finite element solve. This
-is the example where the two halves of the workspace meet: `temper-san` changes the
+is the example where the two halves of the workspace meet: `tempering` changes the
 discrete structure, `femto` computes how it carries the load. Neither crate depends on the
 other; they are wired together here, at application level.
 

@@ -1,7 +1,7 @@
 //! The three moves of the example and how the dungeon answers the annealer.
 
 use rand_core::Rng;
-use temper_san::{Evaluation, Proposal, ReversibleProblem, Snapshot};
+use tempering::{Evaluation, Proposal, ReversibleProblem, Snapshot};
 
 use crate::ROOMS;
 use crate::dungeon::Dungeon;

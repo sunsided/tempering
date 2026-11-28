@@ -1,6 +1,6 @@
 //! Frame budgets and telemetry: slicing changes nothing, and the numbers add up.
 
-use temper_san::{Budget, StepReport};
+use tempering::{Budget, StepReport};
 use truss_bridge::{Frame, Session, Settings};
 
 /// A run short enough for debug builds.

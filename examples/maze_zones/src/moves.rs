@@ -1,9 +1,9 @@
 //! The moves of the placement: exchange two zones, or move one zone to another cell.
 
 use rand_core::Rng;
-use temper_san::Proposal;
-use temper_san::moves::Swap;
-use temper_san::moves::index::below;
+use tempering::Proposal;
+use tempering::moves::Swap;
+use tempering::moves::index::below;
 
 use crate::{ZONES, Zones};
 

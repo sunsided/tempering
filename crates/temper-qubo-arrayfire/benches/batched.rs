@@ -16,8 +16,8 @@ use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_m
 use planning_qubo::assignment;
 use rand_core::Rng;
 use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
-use temper_san::qubo::Model;
-use temper_san::rng::SplitMix64;
+use tempering::qubo::Model;
+use tempering::rng::SplitMix64;
 
 /// Seed of every model and batch.
 const SEED: u64 = 7;

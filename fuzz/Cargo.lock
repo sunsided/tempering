@@ -156,11 +156,11 @@ dependencies = [
  "femto",
  "libfuzzer-sys",
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
-name = "temper-san"
+name = "tempering"
 version = "0.1.0"
 dependencies = [
  "libm",

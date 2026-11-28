@@ -6,14 +6,14 @@
 # Acceptance logic, delta energies and element matrices. Everything else is covered by
 # ordinary tests and would only make the run longer.
 examine_globs = [
-    "crates/temper-san/src/accept.rs",
-    "crates/temper-san/src/acceptance.rs",
-    "crates/temper-san/src/energy.rs",
-    "crates/temper-san/src/integer.rs",
-    "crates/temper-san/src/integer/hastings.rs",
-    "crates/temper-san/src/factors/graph.rs",
-    "crates/temper-san/src/factors/incidence.rs",
-    "crates/temper-san/src/qubo/state.rs",
+    "crates/tempering/src/accept.rs",
+    "crates/tempering/src/acceptance.rs",
+    "crates/tempering/src/energy.rs",
+    "crates/tempering/src/integer.rs",
+    "crates/tempering/src/integer/hastings.rs",
+    "crates/tempering/src/factors/graph.rs",
+    "crates/tempering/src/factors/incidence.rs",
+    "crates/tempering/src/qubo/state.rs",
     "crates/femto/src/element.rs",
     "crates/femto/src/element/*.rs",
     "crates/femto/src/kernel/*.rs",
@@ -37,7 +37,7 @@ exclude_re = [
 # The tests of the mutated crate decide; other crates only add build time.
 test_workspace = false
 
-# `qubo/state.rs` is behind the `qubo` feature of temper-san; without it the mutants would
+# `qubo/state.rs` is behind the `qubo` feature of tempering; without it the mutants would
 # not be compiled and would all survive.
 all_features = true
 

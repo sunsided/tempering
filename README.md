@@ -35,7 +35,7 @@ scratch. Here the caller owns one state and the problem describes small reversib
   (`std` feature) reproduces it bit for bit.
 - **Observable without allocation.** A callback or a recorder over a caller-provided slice
   sees every decided proposal.
-- **Portable generators included.** `temper_san::rng` ships xoshiro256++, xoshiro128++ and
+- **Portable generators included.** `tempering::rng` ships xoshiro256++, xoshiro128++ and
   SplitMix64 with documented output streams, so a seed means the same run everywhere.
 - **Small.** `#![no_std]`, no allocator, no `unsafe`. Dependencies: `rand_core` and `libm`.
 
@@ -47,7 +47,7 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 | Crate | Contents |
 |---|---|
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
-| [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
+| [`tempering`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 
 ### Modules and features
@@ -56,12 +56,12 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 |---|---|---|
 | `temper_core::gradient` | `gradient` | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
 | `temper_core::search` | `search-core` | interoperability with the budgets of the planning-and-search crates |
-| `temper_san::moves` | | Reusable neighbourhood operators with exact undo: swap, relocate, 2-opt, or-opt, insert/remove, split/merge, rewiring, double-edge swap, Gaussian/Cauchy/uniform nudges; fixed-weight `Mix`; `path_delta` for tours |
-| `temper_san::factors` | | Factor-graph energies: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
-| `temper_san::methods` | | Further methods on the kernel: generalized (Tsallis) annealing, Ingber's ASA, basin hopping, tabu search, population annealing, simulated quantum annealing |
-| `temper_san::live` | | Engine-neutral frame driver: a `Session` advanced by a budget per frame, HUD `Telemetry`, and a `Pacer` that sizes the work-unit budget to a target frame time |
-| `temper_san::nalgebra` | `nalgebra` | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals |
-| `temper_san::qubo` | `qubo` | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; needs `alloc` |
+| `tempering::moves` | | Reusable neighbourhood operators with exact undo: swap, relocate, 2-opt, or-opt, insert/remove, split/merge, rewiring, double-edge swap, Gaussian/Cauchy/uniform nudges; fixed-weight `Mix`; `path_delta` for tours |
+| `tempering::factors` | | Factor-graph energies: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
+| `tempering::methods` | | Further methods on the kernel: generalized (Tsallis) annealing, Ingber's ASA, basin hopping, tabu search, population annealing, simulated quantum annealing |
+| `tempering::live` | | Engine-neutral frame driver: a `Session` advanced by a budget per frame, HUD `Telemetry`, and a `Pacer` that sizes the work-unit budget to a target frame time |
+| `tempering::nalgebra` | `nalgebra` | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals |
+| `tempering::qubo` | `qubo` | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; needs `alloc` |
 | `femto::solve` | | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
 | `femto::dynamics` | | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable; with `gradient`, any objective as a `temper_core::gradient` function |
 | `femto::xpbd` | | Extended position-based dynamics: compliant `Distance`, `Volume` and `Attachment` constraints, tuples of constraint groups, ground planes with friction, substeps that degrade under a frame budget |
@@ -70,9 +70,9 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 | `femto::glam` | `glam` | `Vec2`/`Vec3` vertex buffers as mesh nodes without copying, tensors as `glam` matrices |
 | `femto::faer` | `faer` | assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG; needs `std` |
 
-`temper-san` and `femto` depend on `temper-core` and not on each other.
+`tempering` and `femto` depend on `temper-core` and not on each other.
 [`temper-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo-arrayfire) is a fourth, separate crate because it
-links the native ArrayFire library: a spike that computes energies and local fields of many `temper_san::qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path.
+links the native ArrayFire library: a spike that computes energies and local fields of many `tempering::qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path.
 
 ## Examples
 
@@ -88,7 +88,7 @@ links the native ArrayFire library: a spike that computes energies and local fie
 | [`xpbd_scenes`](https://github.com/sunsided/temper-spike/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto::xpbd`, with and without a frame budget |
 | [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto::dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
 | [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto::pd`, checked against Newton on the corotational material |
-| [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `temper-san` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
+| [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `tempering` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
 
 ## Demos
 
@@ -108,13 +108,13 @@ crates are optional. No core crate depends on them in its default build.
   under any `search-core` budget.
   [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
   compares the two budget models.
-- **QUBO sampling.** `temper_san::qubo` implements the `Sampler` interface of `planning-qubo` with
+- **QUBO sampling.** `tempering::qubo` implements the `Sampler` interface of `planning-qubo` with
   simulated annealing and parallel tempering. Given the exactly-one groups of an encoded
   problem (`Groups`), both also propose moves that reassign or exchange choices without
   breaking a constraint, so a large penalty weight no longer walls the optimum off.
-  `cargo run --release -p temper-san --features qubo --example qubo_assignment` encodes an assignment problem,
+  `cargo run --release -p tempering --features qubo --example qubo_assignment` encodes an assignment problem,
   samples it with and without group moves and decodes the plans;
-  `cargo bench -p temper-san --features qubo --bench samplers` measures the proposal
+  `cargo bench -p tempering --features qubo --bench samplers` measures the proposal
   throughput.
 
 ## A frame-budgeted run
@@ -131,7 +131,7 @@ if progress.stop == StopReason::Completed {
 }
 ```
 
-The crate documentation of `temper-san` has a complete, compiling example.
+The crate documentation of `tempering` has a complete, compiling example.
 
 ## Determinism
 

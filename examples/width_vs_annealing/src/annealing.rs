@@ -8,8 +8,8 @@
 
 use rand_core::Rng;
 use temper_core::Budget;
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
 
 use crate::town::{Place, Town};
 

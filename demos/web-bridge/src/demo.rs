@@ -1,7 +1,7 @@
 //! [`Demo`]: the bridge run, its pacing and the figures of the last frame.
 
 use bridge_session::{Run, Settings};
-use temper_san::live::{Error, Frame, Pacer, PacerSettings, Session, Telemetry, run_frame};
+use tempering::live::{Error, Frame, Pacer, PacerSettings, Session, Telemetry, run_frame};
 
 /// One bridge run with a paced work-unit budget per frame.
 pub struct Demo {

@@ -1,6 +1,6 @@
 //! The optimization problem: a design, its analysis, and the apply-first trial protocol.
 
-use temper_san::{Evaluation, Snapshot, TransactionalProblem};
+use tempering::{Evaluation, Snapshot, TransactionalProblem};
 
 use crate::Error;
 use crate::analysis::{Response, Solver};
@@ -89,7 +89,7 @@ pub struct Effort {
 ///
 /// Two bridges are equal if they hold the same design, weights and current analysis. The
 /// scratch memory of the solver and the [`Effort`] counters are not compared, so
-/// [`rollback_restores`](temper_san::contract::rollback_restores) checks what matters.
+/// [`rollback_restores`](tempering::contract::rollback_restores) checks what matters.
 #[derive(Debug, Clone)]
 pub struct Bridge {
     /// The design variables. Reflects an open trial between `begin` and its conclusion.
@@ -249,7 +249,7 @@ impl TransactionalProblem for Bridge {
     /// Makes the move, analyzes the result and reports the energy change.
     ///
     /// The work charged is the number of stiffness operator applications of the solve, so
-    /// a [`Budget::WorkUnits`](temper_san::Budget::WorkUnits) limits finite element work
+    /// a [`Budget::WorkUnits`](tempering::Budget::WorkUnits) limits finite element work
     /// directly. A move that changes nothing is free of analysis and costs one unit.
     fn begin(&mut self, mv: &Move) -> (Option<Move>, Evaluation<f64>) {
         let inverse = self.design.apply(mv);

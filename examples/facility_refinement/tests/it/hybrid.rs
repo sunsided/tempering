@@ -4,8 +4,8 @@ use facility_refinement::solve::{self, Settings};
 use facility_refinement::{DEPOTS, MAP, Placement, sites};
 use temper_core::StopReason;
 use temper_core::gradient::{Differentiable, Parameterized};
-use temper_san::ReversibleProblem;
-use temper_san::rng::Xoshiro256PlusPlus;
+use tempering::ReversibleProblem;
+use tempering::rng::Xoshiro256PlusPlus;
 
 /// A short annealing run, where the positions are still rough.
 fn short() -> Settings {

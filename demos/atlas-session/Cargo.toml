@@ -12,7 +12,7 @@ publish.workspace = true
 [dependencies]
 rectangle-packing.workspace = true
 temper-core.workspace = true
-temper-san.workspace = true
+tempering.workspace = true
 
 [[test]]
 name = "it"

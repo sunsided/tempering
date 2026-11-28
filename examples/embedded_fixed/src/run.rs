@@ -1,6 +1,6 @@
 //! The annealing run itself, sliced into ticks the way a firmware main loop would do it.
 
-use temper_san::{
+use tempering::{
     AnnealState, Annealer, Budget, Checkpoint, Error, FixedGeometric, StopReason, Symmetric,
 };
 

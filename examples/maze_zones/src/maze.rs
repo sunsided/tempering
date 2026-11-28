@@ -1,6 +1,6 @@
 //! The topology of a grid maze and its all-pairs path distances.
 
-use temper_san::Error;
+use tempering::Error;
 
 /// One of the four directions out of a grid cell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

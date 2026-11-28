@@ -1,7 +1,7 @@
 //! Golden-seed determinism: one seed, one run, bit for bit.
 
 use rectangle_packing::{Atlas, Mover, Placement, RECTS, SplitMix64, cooling};
-use temper_san::{Annealer, Budget, EnergyOnly, Geometric, ReversibleProblem, Stats, Symmetric};
+use tempering::{Annealer, Budget, EnergyOnly, Geometric, ReversibleProblem, Stats, Symmetric};
 
 /// Number of proposals of the golden run.
 const STEPS: u64 = 50_000;

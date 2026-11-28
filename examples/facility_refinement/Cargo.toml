@@ -15,7 +15,7 @@ default = []
 std = []
 
 [dependencies]
-temper-san.workspace = true
+tempering.workspace = true
 temper-core = { workspace = true, features = ["gradient"] }
 rand_core.workspace = true
 

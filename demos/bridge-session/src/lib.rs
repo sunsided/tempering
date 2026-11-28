@@ -3,7 +3,7 @@
 //! The bridge example anneals the topology, sections and joint positions of a truss and
 //! scores every candidate with a static `femto` solve. Its own
 //! [`Session`](truss_bridge::Session) reports per-frame figures; this crate adapts it to
-//! [`temper_san::live::Session`], so that the Bevy plugin and the pacer drive it like any other
+//! [`tempering::live::Session`], so that the Bevy plugin and the pacer drive it like any other
 //! solver, and turns the current and the best design into something to draw:
 //!
 //! - [`Run`]: the session, with cumulative counters (accepted, rejected, FEM solves and

@@ -1,6 +1,6 @@
 //! The refinement of the joint positions after annealing.
 
-use temper_san::Budget;
+use tempering::Budget;
 use truss_bridge::design::grid_position;
 use truss_bridge::layout::{COLUMNS, MAX_OFFSET, NODE_STEP};
 use truss_bridge::refine::{self, Refined, refine};

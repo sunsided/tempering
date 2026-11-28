@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bridge-session.workspace = true
-temper-san.workspace = true
+tempering.workspace = true
 wasm-bindgen.workspace = true
 
 [[test]]

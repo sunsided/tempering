@@ -1,7 +1,7 @@
 //! The driver: an annealing run cut into frames, with the numbers a display needs.
 
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{
     AnnealState, Annealer, Budget, Checkpoint, Geometric, Observer, StopReason, Symmetric,
     Unobserved,
 };
@@ -82,7 +82,7 @@ pub struct Frame {
 /// One annealing run over a [`Bridge`], advanced a frame at a time.
 ///
 /// The session owns the problem, the annealer, the move generator and the random number
-/// generator. It is where the two halves of the example meet: `temper-san` drives it,
+/// generator. It is where the two halves of the example meet: `tempering` drives it,
 /// `femto` scores it, and neither knows the other.
 ///
 /// ```mermaid
@@ -98,7 +98,7 @@ pub struct Frame {
 /// # Examples
 ///
 /// ```
-/// use temper_san::Budget;
+/// use tempering::Budget;
 /// use truss_bridge::{Session, Settings};
 ///
 /// let settings = Settings { steps: 300, ..Settings::default() };
@@ -270,7 +270,7 @@ impl Session {
             initial: self.initial,
             initial_energy: self.initial_energy,
             best: *self.bridge.terms(),
-            best_energy: temper_san::TransactionalProblem::energy(&self.bridge),
+            best_energy: tempering::TransactionalProblem::energy(&self.bridge),
             best_step: self.annealer.state().best_step,
             effort: *self.bridge.effort(),
         }

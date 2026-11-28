@@ -12,7 +12,7 @@ changing it is a coordinated breaking change.
 
 A concept moves into `temper-core` only after at least two real implementations, ideally one
 in each family, need it in the same shape. Until then each family keeps its own version, even
-at the cost of some duplication (`femto::Scalar` next to `temper_san::Real`, for example).
+at the cost of some duplication (`femto::Scalar` next to `tempering::Real`, for example).
 
 ## Consequences
 

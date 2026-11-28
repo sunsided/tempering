@@ -1,6 +1,6 @@
 # dungeon_incremental
 
-Places 32 rectangular rooms on a 128 × 128 grid by simulated annealing with `temper-san`.
+Places 32 rectangular rooms on a 128 × 128 grid by simulated annealing with `tempering`.
 Moves translate a room, rotate it, or swap the roles of two rooms. The energy combines room
 overlap, corridor distance, unreachable rooms, thematic adjacency and boundary violations.
 

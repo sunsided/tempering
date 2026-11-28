@@ -11,7 +11,7 @@ use crate::layout::{
 /// joint.
 ///
 /// A design is plain data of fixed size, about 100 bytes. It is the
-/// [`Snapshot`](temper_san::Snapshot) of the [`Bridge`](crate::Bridge), so keeping the best
+/// [`Snapshot`](tempering::Snapshot) of the [`Bridge`](crate::Bridge), so keeping the best
 /// design costs one copy.
 ///
 /// All values are discrete. That makes applying a move and applying its inverse restore a

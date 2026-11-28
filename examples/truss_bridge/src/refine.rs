@@ -41,7 +41,7 @@ use core::cell::Cell;
 
 use femto::Scalar;
 use temper_core::gradient::{Bounds, Differentiable, LbfgsConfig, Parameterized, Refinement};
-use temper_san::{Budget, StopReason};
+use tempering::{Budget, StopReason};
 
 use crate::Error;
 use crate::analysis::{Response, Solver};
@@ -578,7 +578,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(terms, *bridge.terms());
-        assert_eq!(energy, temper_san::TransactionalProblem::energy(&bridge));
+        assert_eq!(energy, tempering::TransactionalProblem::energy(&bridge));
     }
 
     /// Joints with members get the annealer's boxes; joints without stay where they are.

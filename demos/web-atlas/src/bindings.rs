@@ -175,7 +175,7 @@ impl AtlasDemo {
     pub fn frame_acceptance(&self) -> f64 {
         self.demo
             .last_frame()
-            .and_then(temper_san::live::Frame::acceptance_rate)
+            .and_then(tempering::live::Frame::acceptance_rate)
             .unwrap_or(0.0)
     }
 

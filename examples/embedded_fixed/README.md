@@ -61,7 +61,7 @@ that is checked for symbols is built without it.
 
 ## Findings for the kernel
 
-**The image has no panic path, but only because the example avoids indexing.** `temper-san`
+**The image has no panic path, but only because the example avoids indexing.** `tempering`
 contributes no panic in a release build. The first version of the timetable used plain array
 indexing; its bounds checks pulled `core::fmt` into the image through
 `panic_bounds_check` (about 3 KB). The timetable now funnels every index through

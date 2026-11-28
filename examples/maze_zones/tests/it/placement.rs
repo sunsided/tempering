@@ -1,11 +1,11 @@
 //! Annealed placements keep every hard rule, the move contract holds, and runs replay.
 
 use maze_zones::{Places, Report, ZONES, ZoneMove, Zones};
-use temper_san::contract::{delta_residual, undo_restores};
-use temper_san::methods::TabuSearch;
-use temper_san::moves::{Mix, Swaps};
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Annealer, Budget, Geometric, Proposal, Symmetric};
+use tempering::contract::{delta_residual, undo_restores};
+use tempering::methods::TabuSearch;
+use tempering::moves::{Mix, Swaps};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Annealer, Budget, Geometric, Proposal, Symmetric};
 
 use crate::{CELLS, maze};
 
@@ -74,7 +74,7 @@ fn moves_keep_the_contract() {
 
         assert!(delta_residual(&mut zones, &mv).abs() < 1e-9);
         assert!(undo_restores(&mut zones, &mv));
-        temper_san::ReversibleProblem::apply(&mut zones, &mv, 0.0);
+        tempering::ReversibleProblem::apply(&mut zones, &mv, 0.0);
     }
 }
 
