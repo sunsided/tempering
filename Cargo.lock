@@ -422,6 +422,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "facility-refinement"
+version = "0.1.0"
+dependencies = [
+ "rand_core",
+ "temper-core",
+ "temper-gradient",
+ "temper-san",
+]
+
+[[package]]
 name = "faer"
 version = "0.24.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -503,6 +513,7 @@ dependencies = [
  "postcard",
  "serde",
  "temper-core",
+ "temper-gradient",
 ]
 
 [[package]]
@@ -534,6 +545,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "femto-pd"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-solve",
+ "temper-core",
+ "temper-gradient",
+]
+
+[[package]]
 name = "femto-solve"
 version = "0.1.0"
 dependencies = [
@@ -542,6 +564,15 @@ dependencies = [
  "proptest",
  "serde",
  "temper-core",
+]
+
+[[package]]
+name = "femto-xpbd"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "temper-core",
+ "temper-gradient",
 ]
 
 [[package]]
@@ -1064,6 +1095,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
+name = "pd-cantilever"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-dynamics",
+ "femto-pd",
+ "temper-core",
+]
+
+[[package]]
 name = "planning-qubo"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1505,6 +1546,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "temper-gradient"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "temper-core",
+]
+
+[[package]]
 name = "temper-nalgebra"
 version = "0.1.0"
 dependencies = [
@@ -1775,6 +1825,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "xpbd-scenes"
+version = "0.1.0"
+dependencies = [
+ "femto-core",
+ "femto-xpbd",
+ "temper-core",
 ]
 
 [[package]]
