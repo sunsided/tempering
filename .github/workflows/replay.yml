@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Not every runner image ships Rust (windows-11-arm did not at the time of writing).
+      # A safety net: all six images shipped Rust when this was written.
       - name: Install Rust if the image has none
         run: |
           if ! command -v cargo >/dev/null; then

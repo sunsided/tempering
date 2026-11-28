@@ -23,7 +23,7 @@ and release builds. It runs on pull requests that touch `crates/`, and nightly.
 | powerpc64le-unknown-linux-gnu | qemu-user | bit-identical |
 | s390x-unknown-linux-gnu (big-endian) | qemu-user | bit-identical |
 | i686-unknown-linux-gnu (SSE2) | qemu-user | bit-identical |
-| i586-unknown-linux-gnu (x87 only) | qemu-user | **same decisions, numbers off by one ulp in release builds**; checked within `1e-9` |
+| i586-unknown-linux-gnu (x87 only) | qemu-user | bit-identical in debug builds; **release builds make the same decisions with temperatures off by one ulp**, so the job checks the float trace within `1e-9` (the integer trace stays exact) |
 
 The integer trace is bit-identical everywhere, i586 included.
 
