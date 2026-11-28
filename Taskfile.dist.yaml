@@ -132,6 +132,17 @@ tasks:
       - for: { var: TARGETS }
         cmd: cargo +nightly fuzz run -O {{.ITEM}} -- -max_total_time={{.FUZZ_TIME}}
 
+  coverage:
+    desc: Coverage report (lcov.info, gitignored; HTML with -- --html)
+    preconditions:
+      - sh: cargo llvm-cov --version
+        msg: "cargo-llvm-cov not found - cargo install --locked cargo-llvm-cov"
+    cmds:
+      - cmd: cargo llvm-cov nextest --workspace --all-features -E '{{.NEXTEST_FILTER}}' --lcov --output-path lcov.info {{.CLI_ARGS}}
+        if: '[ "{{.NEXTEST}}" = "yes" ]'
+      - cmd: cargo llvm-cov --workspace --all-features --lcov --output-path lcov.info {{.CLI_ARGS}}
+        if: '[ "{{.NEXTEST}}" = "no" ]'
+
   bench:
     desc: "Run benchmarks (criterion flags after --: task bench -- --quick)"
     cmds:
@@ -316,3 +327,4 @@ tasks:
     cmds:
       - cargo clean
       - task: fuzz:clean
+      - rm -f lcov.info
