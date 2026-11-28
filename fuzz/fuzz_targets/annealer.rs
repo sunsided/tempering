@@ -70,6 +70,8 @@ struct Outcome {
     energy: i32,
     /// Best energy the annealer saw.
     best: i32,
+    /// Whether the annealer reached its step limit or final temperature.
+    complete: bool,
     /// Whether the run ended with an error.
     failed: bool,
 }
@@ -125,6 +127,7 @@ fn run(input: &Input, slices: &[u32]) -> Option<Outcome> {
         steps: annealer.state().step,
         energy: annealer.state().energy,
         best: annealer.state().best_energy,
+        complete: annealer.is_complete(),
         ring,
         failed,
     })
