@@ -47,10 +47,14 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
 | [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; optional, nothing else depends on it |
+| [`temper-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-nalgebra) | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals; `no_std`, optional adapter |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
 | [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 | [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
 | [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable |
+| [`femto-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-nalgebra) | Element matrices, nodal vectors and vertices as statically sized `nalgebra` types; `no_std`, optional `DMatrix` copies |
+| [`femto-glam`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-glam) | `Vec2`/`Vec3` vertex buffers as mesh nodes without copying, tensors as `glam` matrices; `no_std` |
+| [`femto-faer`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-faer) | Desktop only: assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG |
 
 ## Examples
 
