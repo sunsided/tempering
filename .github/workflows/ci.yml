@@ -85,6 +85,29 @@ jobs:
       - name: FEM solvers with the sequential reference reductions
         run: cargo test -p femto-solve -p femto-dynamics --all-targets
 
+  # The `test` job builds temper-qubo-arrayfire without libaf, so its device tests skip.
+  # This job installs ArrayFire's CPU backend from Ubuntu and runs them. No GPU involved.
+  arrayfire:
+    name: test (ArrayFire CPU backend)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ArrayFire (CPU backend)
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libarrayfire-unified-dev libarrayfire-cpu-dev
+      # The arrayfire crate looks for libaf in $AF_PATH/lib, not in the multiarch directory.
+      - name: Point AF_PATH at libaf
+        run: |
+          mkdir -p "$RUNNER_TEMP/arrayfire/lib"
+          ln -s /usr/lib/x86_64-linux-gnu/libaf* "$RUNNER_TEMP/arrayfire/lib/"
+          echo "AF_PATH=$RUNNER_TEMP/arrayfire" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arrayfire/lib" >> "$GITHUB_ENV"
+      - run: cargo test -p temper-qubo-arrayfire --features arrayfire --all-targets
+      - run: cargo run --release -p temper-qubo-arrayfire --features arrayfire --example break_even
+
   cross:
     name: build (${{ matrix.target }})
     runs-on: ubuntu-latest
@@ -101,8 +124,8 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup target add "$TARGET"
-      # The integration examples and femto-faer run on a host only: their dependencies need std.
-      - run: cargo build --workspace --target "$TARGET" --exclude femto-faer --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+      # The integration examples, femto-faer and temper-qubo-arrayfire run on a host only: they need std.
+      - run: cargo build --workspace --target "$TARGET" --exclude femto-faer --exclude temper-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - name: Checkpoints (serde) without an allocator
         run: cargo build --target "$TARGET" -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
