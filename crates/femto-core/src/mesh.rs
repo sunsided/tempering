@@ -1,8 +1,33 @@
-//! A borrowed view of a simplicial mesh.
+//! Borrowed meshes and the allocation-free routines that work on them.
 //!
 //! The crate never owns a mesh. Callers keep node coordinates and connectivity wherever
 //! they like, as long as they can lend them as two slices; [`MeshView`] bundles the two,
 //! checks the indices once, and builds cells on demand.
+//!
+//! Everything else here writes into caller storage:
+//!
+//! - [`topology`]: local edge and face tables of every cell type, and sorted tables of the
+//!   distinct edges or faces of a mesh.
+//! - [`adjacency`]: the cells around every node, in compressed-row form.
+//! - [`boundary`]: the facets that belong to one cell only, oriented outward.
+//! - [`refine`]: uniform refinement of triangles, quadrilaterals, tetrahedra and
+//!   hexahedra.
+//! - [`elevate`]: linear cells turned into six-node triangles, eight-node quadrilaterals
+//!   and ten-node tetrahedra.
+//!
+//! None of it is a mesher: the coarse mesh always comes from the caller. With the `alloc`
+//! feature, [`owned`] offers the same routines returning `Vec`s.
+
+pub mod adjacency;
+pub mod boundary;
+pub mod elevate;
+#[cfg(feature = "alloc")]
+pub mod owned;
+pub mod refine;
+mod subdivide;
+pub mod topology;
+
+pub use subdivide::{Sizes, Storage};
 
 use crate::element::{AffineCell, ElementNodes, SimplexVertices};
 use crate::{Error, Index, Scalar, ensure_len};

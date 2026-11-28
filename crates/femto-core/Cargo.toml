@@ -13,8 +13,11 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 
 [features]
 default = []
-# Reserved for future standard-library integration; enables nothing yet.
-std = ["temper-core/std"]
+# Owned meshes and `Vec`-returning versions of the mesh routines. Off by default; the
+# rest of the crate never allocates, with or without it.
+alloc = []
+# Reserved for future standard-library integration; enables `alloc` and nothing else yet.
+std = ["alloc", "temper-core/std"]
 # `Serialize` and `Deserialize` for the error type.
 serde = ["dep:serde", "temper-core/serde"]
 

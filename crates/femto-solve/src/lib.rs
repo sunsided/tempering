@@ -12,8 +12,8 @@
 //!     MF --> L[LinearOperator + Diagonal]
 //!     C --> L
 //!     L --> D[Constrained: Dirichlet mask]
-//!     D --> S[ConjugateGradient]
-//!     J[Jacobi or Identity] --> S
+//!     D --> S[ConjugateGradient, Minres, Gmres]
+//!     J[Identity, Jacobi, IncompleteCholesky] --> S
 //!     W[Workspace: caller buffer] --> S
 //!     B[Budget] --> S
 //! ```
@@ -22,17 +22,28 @@
 //! - [`assembly`]: element matrices scattered into a [`CsrMut`].
 //! - [`matrix_free`]: the same operators applied element by element, with no matrix.
 //! - [`Diagonal`]: what a Jacobi preconditioner needs from an operator.
-//! - [`preconditioner`]: [`Identity`](preconditioner::Identity) and
-//!   [`Jacobi`](preconditioner::Jacobi).
-//! - [`ConjugateGradient`]: a resumable, budgeted conjugate gradient solver.
+//! - [`preconditioner`]: the preconditioners [`Identity`](preconditioner::Identity),
+//!   [`Jacobi`](preconditioner::Jacobi) and
+//!   [`IncompleteCholesky`](preconditioner::IncompleteCholesky) (IC(0)).
+//! - [`ConjugateGradient`]: a resumable, budgeted conjugate gradient solver for symmetric
+//!   positive definite operators.
+//! - [`Minres`]: the same for symmetric operators that may be indefinite.
+//! - [`Gmres`]: restarted, right-preconditioned GMRES for operators without symmetry.
+//!
+//! | Solver | Operator | Memory (vectors) |
+//! |---|---|---|
+//! | [`ConjugateGradient`] | symmetric positive definite | 3, or 4 preconditioned |
+//! | [`Minres`] | symmetric | 6 |
+//! | [`Gmres`] | any | `m + 2` for restart length `m` |
 //!
 //! Assembled and matrix-free operators implement the same traits and are interchangeable in
 //! every solver. The crate is `#![no_std]`, never allocates and contains no `unsafe` code.
 //!
 //! # Budgets
 //!
-//! [`ConjugateGradient::advance`] takes a [`temper_core::Budget`]. One operator application
-//! is one work unit and one evaluation; one iteration is one step. A solve interrupted by
+//! [`ConjugateGradient::advance`], [`Minres::advance`] and [`Gmres::advance`] take a
+//! [`temper_core::Budget`]. One operator application is one work unit and one
+//! evaluation; one iteration is one step. A solve interrupted by
 //! its budget continues exactly where it stopped, and takes the same path however the work
 //! is sliced.
 //!
@@ -66,10 +77,15 @@
 //!
 //! # Checkpoints
 //!
-//! With the `serde` feature, [`ConjugateGradient`] and [`Criteria`] implement `Serialize`
-//! and `Deserialize`. The vectors of a solve live in the caller's [`Workspace`], so a
-//! checkpoint is the solver plus the workspace buffer and `x`; restoring both continues the
-//! solve bit-identically.
+//! With the `serde` feature, [`ConjugateGradient`], [`Minres`], [`Gmres`] and [`Criteria`]
+//! implement `Serialize` and `Deserialize`. The vectors of a solve live in the caller's
+//! workspace ([`Workspace`], [`MinresWorkspace`], [`GmresWorkspace`]), so a checkpoint is
+//! the solver plus the workspace buffer and `x`; restoring both continues the solve
+//! bit-identically. Reading validates what the constructors validate. An
+//! [`IncompleteCholesky`](preconditioner::IncompleteCholesky) factor is plain values in
+//! caller storage: save [`factor`](preconditioner::IncompleteCholesky::factor) and restore
+//! it with [`from_factor`](preconditioner::IncompleteCholesky::from_factor) instead of
+//! factoring again.
 //!
 //! # Features
 //!
@@ -83,7 +99,9 @@
 pub mod assembly;
 mod cg;
 pub mod csr;
+mod gmres;
 pub mod matrix_free;
+mod minres;
 mod operator;
 pub mod preconditioner;
 #[cfg(kani)]
@@ -97,5 +115,7 @@ pub use cg::{ConjugateGradient, Criteria, ResidualStats};
 pub use csr::{CsrMut, CsrView};
 pub use femto_core::Error;
 pub use femto_core::operator::LinearOperator;
+pub use gmres::{Gmres, GmresWorkspace};
+pub use minres::{Minres, MinresWorkspace};
 pub use operator::Diagonal;
 pub use workspace::Workspace;

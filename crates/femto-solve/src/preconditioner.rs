@@ -1,7 +1,15 @@
-//! Preconditioners for the conjugate gradient solver.
+//! Preconditioners for the Krylov solvers.
+//!
+//! | Preconditioner | Needs | Cost per application |
+//! |---|---|---|
+//! | [`Identity`] | nothing | none |
+//! | [`Jacobi`] | the operator's diagonal | one vector |
+//! | [`IncompleteCholesky`] | an assembled [`CsrView`](crate::CsrView) | two triangular solves |
 
+mod incomplete_cholesky;
 mod jacobi;
 
+pub use incomplete_cholesky::IncompleteCholesky;
 pub use jacobi::Jacobi;
 
 use femto_core::Error;

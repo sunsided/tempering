@@ -55,8 +55,14 @@ impl<S: Scalar> Criteria<S> {
         self
     }
 
+    /// Returns the residual norm at or below which a solve with right-hand side norm
+    /// `rhs_norm` has converged.
+    pub(crate) fn threshold(&self, rhs_norm: S) -> S {
+        (self.relative * rhs_norm).max(self.absolute)
+    }
+
     /// Returns `true` if both tolerances are finite and not negative.
-    fn is_valid(&self) -> bool {
+    pub(crate) fn is_valid(&self) -> bool {
         self.relative.is_finite()
             && self.absolute.is_finite()
             && self.relative >= S::ZERO
@@ -80,7 +86,7 @@ pub struct ResidualStats<S> {
 
 impl<S: Scalar> ResidualStats<S> {
     /// Statistics of a solve that has not started.
-    const fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Self {
             iterations: 0,
             rhs_norm: S::ZERO,

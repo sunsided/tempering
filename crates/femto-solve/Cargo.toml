@@ -1,6 +1,6 @@
 [package]
 name = "femto-solve"
-description = "Allocation-free linear solves for finite elements: CSR views, matrix-free operators, budgeted CG and Jacobi-PCG."
+description = "Allocation-free linear solves for finite elements: CSR views, matrix-free operators, budgeted CG, MINRES and GMRES with Jacobi and IC(0) preconditioning."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
