@@ -79,3 +79,19 @@ release = true
 [[package]]
 name = "femto"
 release = true
+
+[[package]]
+name = "temper-nalgebra"
+release = true
+
+[[package]]
+name = "femto-nalgebra"
+release = true
+
+[[package]]
+name = "femto-glam"
+release = true
+
+[[package]]
+name = "femto-faer"
+release = true
