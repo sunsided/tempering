@@ -83,7 +83,7 @@ jobs:
           fi
       - name: Absolute URLs in the READMEs crates.io renders
         run: |
-          if git ls-files 'README.md' 'crates/*/README.md' | xargs grep -noE '(\]\(|src=")[^)"]*' \
+          if git ls-files 'README.md' 'crates/*/README.md' | xargs grep -HnoE '(\]\(|src=")[^)"]*' \
             | grep -vE ':(\]\(|src=")(https?://|#|mailto:)'; then
             echo "use absolute URLs for these links (crates.io renders these READMEs)"
             exit 1

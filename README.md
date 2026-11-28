@@ -1,11 +1,22 @@
-# temper-spike
+# tempering
 
-A spike for budgeted, allocation-free simulated annealing in Rust, built to run the same way
-in a game loop, in a browser and on a microcontroller.
+[![CI](https://github.com/sunsided/tempering/actions/workflows/ci.yml/badge.svg)](https://github.com/sunsided/tempering/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/sunsided/tempering/graph/badge.svg)](https://codecov.io/gh/sunsided/tempering)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-`temper` is a working name.
+Budgeted, allocation-free solvers in Rust, built to run the same way in a game loop, in a
+browser and on a microcontroller. Two crate families share one set of execution contracts:
 
-## What is different
+- **tempering**: simulated annealing, parallel tempering and related methods over reversible
+  in-place moves.
+- **femto**: small finite elements: element kernels, operators, budgeted linear solvers and
+  soft-body dynamics.
+
+Both are `#![no_std]`, never allocate in their default build, contain no `unsafe` code, and
+advance by a deterministic budget, so a run can be sliced across frames without changing
+its result.
+
+## What is different about the annealer
 
 Most annealing crates ask for a new candidate state per iteration and evaluate it from
 scratch. Here the caller owns one state and the problem describes small reversible moves:
@@ -44,11 +55,11 @@ scratch. Here the caller owns one state and the problem describes small reversib
 Three library crates, each `no_std` by default. A subsystem without dependencies of its own
 is a module; a cargo feature is used only where it pulls in another crate or `std`.
 
-| Crate | Contents |
-|---|---|
-| [`tempering-core`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
-| [`tempering`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
-| [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
+| Crate | | Contents |
+|---|---|---|
+| [`tempering-core`](https://github.com/sunsided/tempering/tree/main/crates/tempering-core) | [![crates.io](https://img.shields.io/crates/v/tempering-core.svg)](https://crates.io/crates/tempering-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
+| [`tempering`](https://github.com/sunsided/tempering/tree/main/crates/tempering) | [![crates.io](https://img.shields.io/crates/v/tempering.svg)](https://crates.io/crates/tempering) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
+| [`femto`](https://github.com/sunsided/tempering/tree/main/crates/femto) | [![crates.io](https://img.shields.io/crates/v/femto.svg)](https://crates.io/crates/femto) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 
 ### Modules and features
 
@@ -71,31 +82,34 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 | `femto::faer` | `faer` | assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG; needs `std` |
 
 `tempering` and `femto` depend on `tempering-core` and not on each other.
-[`tempering-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering-qubo-arrayfire) is a fourth, separate crate because it
+[`tempering-qubo-arrayfire`](https://github.com/sunsided/tempering/tree/main/crates/tempering-qubo-arrayfire) is a fourth, separate crate because it
 links the native ArrayFire library: a spike that computes energies and local fields of many `tempering::qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path.
 
 ## Examples
 
 | Example | Shows |
 |---|---|
-| [`rectangle_packing`](https://github.com/sunsided/temper-spike/tree/main/examples/rectangle_packing) | annealing with delta energies and work budgets |
-| [`dungeon_incremental`](https://github.com/sunsided/temper-spike/tree/main/examples/dungeon_incremental) | incremental energy terms in a dungeon layout |
-| [`maze_zones`](https://github.com/sunsided/temper-spike/tree/main/examples/maze_zones) | placing entrance, exit, key, door, treasures and spawners on an [`amaze`](https://crates.io/crates/amaze) maze; tabu search as a second solver |
-| [`tactical_formation`](https://github.com/sunsided/temper-spike/tree/main/examples/tactical_formation) | a twelve-unit squad against threat, cover, line of sight, spacing and cohesion, annealed in frame budgets; basin hopping as a second solver |
-| [`embedded_fixed`](https://github.com/sunsided/temper-spike/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
-| [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests and convergence orders for every element, a manufactured heat problem and a cantilever for `femto` and `femto::solve` |
-| [`facility_refinement`](https://github.com/sunsided/temper-spike/tree/main/examples/facility_refinement) | annealing a facility layout, then refining the depot positions with L-BFGS |
-| [`xpbd_scenes`](https://github.com/sunsided/temper-spike/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto::xpbd`, with and without a frame budget |
-| [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto::dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
-| [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto::pd`, checked against Newton on the corotational material |
-| [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `tempering` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
+| [`rectangle_packing`](https://github.com/sunsided/tempering/tree/main/examples/rectangle_packing) | annealing with delta energies and work budgets |
+| [`dungeon_incremental`](https://github.com/sunsided/tempering/tree/main/examples/dungeon_incremental) | incremental energy terms in a dungeon layout |
+| [`maze_zones`](https://github.com/sunsided/tempering/tree/main/examples/maze_zones) | placing entrance, exit, key, door, treasures and spawners on an [`amaze`](https://crates.io/crates/amaze) maze; tabu search as a second solver |
+| [`tactical_formation`](https://github.com/sunsided/tempering/tree/main/examples/tactical_formation) | a twelve-unit squad against threat, cover, line of sight, spacing and cohesion, annealed in frame budgets; basin hopping as a second solver |
+| [`embedded_fixed`](https://github.com/sunsided/tempering/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
+| [`fem_validation`](https://github.com/sunsided/tempering/tree/main/examples/fem_validation) | patch tests and convergence orders for every element, a manufactured heat problem and a cantilever for `femto` and `femto::solve` |
+| [`facility_refinement`](https://github.com/sunsided/tempering/tree/main/examples/facility_refinement) | annealing a facility layout, then refining the depot positions with L-BFGS |
+| [`xpbd_scenes`](https://github.com/sunsided/tempering/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto::xpbd`, with and without a frame budget |
+| [`soft_body_tet`](https://github.com/sunsided/tempering/tree/main/examples/soft_body_tet) | a soft cantilever with `femto::dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
+| [`pd_cantilever`](https://github.com/sunsided/tempering/tree/main/examples/pd_cantilever) | a soft cantilever with `femto::pd`, checked against Newton on the corotational material |
+| [`kalman_stiffness`](https://github.com/sunsided/tempering/tree/main/examples/kalman_stiffness) | tracking the stiffness of two cantilever regions with an unscented Kalman filter from [`minikalman`](https://crates.io/crates/minikalman), one `femto` solve per sigma point |
+| [`uncertain_loads`](https://github.com/sunsided/tempering/tree/main/examples/uncertain_loads) | enclosing the tip displacement of a `femto` cantilever under uncertain loads and stiffness with a sparse polynomial zonotope from [`polyzonotope`](https://crates.io/crates/polyzonotope) |
+| [`width_vs_annealing`](https://github.com/sunsided/tempering/tree/main/examples/width_vs_annealing) | one courier problem, two solvers: width-based search from [`width-search`](https://crates.io/crates/width-search) against `tempering`, compared on plan cost and work |
+| [`truss_bridge`](https://github.com/sunsided/tempering/tree/main/examples/truss_bridge) | both halves together: `tempering` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
 
 ## Demos
 
-[`demos/`](https://github.com/sunsided/temper-spike/tree/main/demos) is a separate Cargo
+[`demos/`](https://github.com/sunsided/tempering/tree/main/demos) is a separate Cargo
 workspace, so that Bevy and the browser toolchain never enter the default build. It holds
 `tempering-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
-the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/temper-spike/blob/main/demos/README.md)
+the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/tempering/blob/main/demos/README.md)
 has the commands.
 
 ## Working with the planning-and-search crates
@@ -106,7 +120,7 @@ crates are optional. No core crate depends on them in its default build.
 - **Budgets.** With the `search-core` feature of `tempering-core`, a `Budget` is a
   `search_core::Budget<Work>`, and `tempering_core::search::advance_under` runs a budgeted solver
   under any `search-core` budget.
-  [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
+  [docs/search-core-alignment.md](https://github.com/sunsided/tempering/blob/main/docs/search-core-alignment.md)
   compares the two budget models.
 - **QUBO sampling.** `tempering::qubo` implements the `Sampler` interface of `planning-qubo` with
   simulated annealing and parallel tempering. Given the exactly-one groups of an encoded
@@ -148,35 +162,38 @@ energy. `Annealer::resync` replaces it with a fresh evaluation, and
 
 ## Development
 
+With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs; `task --list`
+shows the rest, such as `task build:cross` for the bare-metal and WebAssembly targets.
+Without it:
+
 ```sh
-cargo test --workspace
+cargo test --workspace --all-features
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo build --workspace --target thumbv6m-none-eabi
-cargo build --workspace --target wasm32-unknown-unknown
+cargo build -p tempering -p femto --target thumbv6m-none-eabi
 ```
 
-With [Task](https://taskfile.dev) installed, `task ci` runs everything CI runs.
+See [CONTRIBUTING.md](https://github.com/sunsided/tempering/blob/main/CONTRIBUTING.md) for branches, commits and reviews.
 
-Slower checks run nightly, and each has a task: [docs/verification.md](docs/verification.md)
+Slower checks run nightly, and each has a task: [docs/verification.md](https://github.com/sunsided/tempering/blob/main/docs/verification.md)
 lists what the Kani proofs, fuzz targets, mutation tests, Miri and the benchmark comparison
 cover.
 
-The minimum supported Rust version is 1.85; [docs/msrv.md](docs/msrv.md) says when it may
-change. Design decisions are recorded in [docs/adr](docs/adr/README.md), and the (inactive)
-release process in [docs/release.md](docs/release.md).
+The minimum supported Rust version is 1.85; [docs/msrv.md](https://github.com/sunsided/tempering/blob/main/docs/msrv.md) says when it may
+change. Design decisions are recorded in [docs/adr](https://github.com/sunsided/tempering/blob/main/docs/adr/README.md), and the (inactive)
+release process in [docs/release.md](https://github.com/sunsided/tempering/blob/main/docs/release.md).
 
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/sunsided/tempering/blob/main/LICENSE-APACHE) or
   <https://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+- MIT license ([LICENSE-MIT](https://github.com/sunsided/tempering/blob/main/LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option. The crates are not published yet (`publish = false`).
 
 The examples (`examples/` and each crate's `examples/` directory) are dedicated to the public
-domain under [CC0-1.0](LICENSES/CC0-1.0.txt), so their code can be copied into any project
+domain under [CC0-1.0](https://github.com/sunsided/tempering/blob/main/LICENSES/CC0-1.0.txt), so their code can be copied into any project
 without attribution.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion

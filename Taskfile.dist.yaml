@@ -199,7 +199,7 @@ tasks:
       # `if` instead of `! a | b`: Task's shell does not negate pipelines like bash does.
       # docs/, demos/ and examples/ READMEs are GitHub-only and keep their relative links.
       - |
-        if git ls-files 'README.md' 'crates/*/README.md' | xargs grep -noE '(\]\(|src=")[^)"]*' \
+        if git ls-files 'README.md' 'crates/*/README.md' | xargs grep -HnoE '(\]\(|src=")[^)"]*' \
           | grep -vE ':(\]\(|src=")(https?://|#|mailto:)'; then
           echo "use absolute URLs for these links (crates.io renders these READMEs)"
           exit 1
