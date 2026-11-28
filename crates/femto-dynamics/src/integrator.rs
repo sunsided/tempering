@@ -9,6 +9,7 @@ use crate::{Newton, NewtonConfig, NewtonStats, Objective};
 
 /// The time integration scheme.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Scheme<S> {
     /// Backward Euler: first order, unconditionally stable, strongly damping. The robust
     /// default for games.
@@ -185,6 +186,14 @@ impl<S: Scalar, P: Objective<S>> Objective<S> for TimeStep<'_, S, P> {
 /// stopped at its iteration limit first. In a game loop a committed approximate step is
 /// usually preferable to no step.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::IntegratorParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct Integrator<S> {
     /// The scheme.
     scheme: Scheme<S>,
@@ -392,3 +401,6 @@ fn commit<S: Scalar>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

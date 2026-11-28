@@ -104,10 +104,7 @@ impl<S: Scalar, E: Objective<S>> JacobianAction<S> for StaticProblem<'_, S, E> {
 impl<S: Scalar, E: Objective<S>> Objective<S> for StaticProblem<'_, S, E> {
     fn value(&self, x: &[S], scratch: &mut [S]) -> Result<S, Error> {
         let stored = self.energy.value(x, scratch)?;
-        let work = x
-            .iter()
-            .zip(self.load)
-            .fold(S::ZERO, |sum, (&position, &force)| sum + position * force);
+        let work = femto_solve::vector::dot(x, self.load);
 
         Ok(stored - work)
     }

@@ -21,6 +21,7 @@ pub trait BestTracker<P: ?Sized> {
 ///
 /// This is the default. It costs two comparisons per accepted move and no memory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct EnergyOnly;
 
 impl<P: ?Sized> BestTracker<P> for EnergyOnly {
@@ -34,6 +35,7 @@ impl<P: ?Sized> BestTracker<P> for EnergyOnly {
 ///
 /// `T` is whatever the caller handed over: the storage itself, or a mutable borrow of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Checkpoint<T> {
     /// The saved best state. Valid from construction on.
     snapshot: T,

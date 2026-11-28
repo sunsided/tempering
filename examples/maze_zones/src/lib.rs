@@ -15,7 +15,7 @@
 //! The moves come from `temper-moves`: a [`Swaps`](temper_moves::Swaps) of two zones,
 //! mixed with [`Places`], which moves one zone to any cell. The zones form a
 //! [`Sequence`](temper_moves::Sequence) of cells, so the library's swap applies directly.
-//! A [`TabuSearch`](temper_methods::TabuSearch) over the same moves serves as a second
+//! A `TabuSearch` from `temper-methods` over the same moves serves as a second
 //! solver.
 //!
 //! The library is `no_std` and allocation-free; the `std` feature adds the import from

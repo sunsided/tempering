@@ -19,6 +19,7 @@ const ITERATION_COST: Work = Work::new(1, 1, 1);
 /// The solve converges once the Euclidean norm of the residual `b - A x` is at most
 /// `max(relative * |b|, absolute)`.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Criteria<S> {
     /// Tolerance relative to the norm of the right-hand side. Not negative.
     pub relative: S,
@@ -65,6 +66,7 @@ impl<S: Scalar> Criteria<S> {
 
 /// Residual statistics of a solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ResidualStats<S> {
     /// Iterations performed since the solve started.
     pub iterations: u32,
@@ -101,6 +103,7 @@ impl<S: Scalar> ResidualStats<S> {
 
 /// Where a solve stands between two calls of [`ConjugateGradient::advance`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 enum Phase {
     /// Nothing has been computed; the next call forms the initial residual.
     Fresh,
@@ -136,6 +139,14 @@ enum Phase {
 /// With [`Identity`](crate::preconditioner::Identity) this is the plain conjugate gradient
 /// method; with [`Jacobi`](crate::preconditioner::Jacobi) it is Jacobi-PCG.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::ConjugateGradientParts<S>",
+        bound(deserialize = "S: Scalar + serde::Deserialize<'de>")
+    )
+)]
 pub struct ConjugateGradient<S> {
     /// When to stop.
     criteria: Criteria<S>,
@@ -489,3 +500,6 @@ fn direction_and_preconditioned<'w, S>(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "serde")]
+mod persist;

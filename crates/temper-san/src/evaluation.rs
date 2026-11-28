@@ -18,6 +18,7 @@
 /// assert_eq!(Evaluation::with_work(2.5_f64, 12).work_units, 12);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Evaluation<E> {
     /// Energy after the move minus energy before it. Negative means the move improves.
     pub delta: E,

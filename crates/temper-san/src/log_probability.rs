@@ -40,6 +40,11 @@ use crate::integer::ln_ratio_q16;
 /// assert_eq!(FixedLogProbability::from_ratio(0, four), FixedLogProbability::NEVER);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(transparent)
+)]
 pub struct FixedLogProbability(i32);
 
 impl FixedLogProbability {

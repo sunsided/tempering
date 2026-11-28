@@ -14,6 +14,7 @@ use crate::{Energy, LogProbability, TransactionalProblem};
 /// [`Energy::LogProbability`]: the energy type itself for floating-point energies, and
 /// [`FixedLogProbability`](crate::FixedLogProbability) for integer energies.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Proposed<M, L> {
     /// The proposed move.
     pub mv: M,

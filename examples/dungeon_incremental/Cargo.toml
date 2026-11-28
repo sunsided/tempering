@@ -4,6 +4,7 @@ description = "Example: annealing a dungeon layout in place with a spatial delta
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true

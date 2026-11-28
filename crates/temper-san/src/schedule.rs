@@ -2,6 +2,8 @@
 
 mod adaptive;
 mod fixed_point;
+#[cfg(feature = "serde")]
+mod persist;
 
 pub use adaptive::LamSwartz;
 pub use fixed_point::FixedGeometric;
@@ -10,6 +12,7 @@ use crate::{Error, Real};
 
 /// What a schedule is told about each decided proposal, see [`Schedule::observe`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Decision {
     /// Index of the decided proposal, counted from zero.
     pub step: u64,
@@ -83,6 +86,7 @@ impl<T, S: Schedule<T>, const N: usize> Schedule<[T; N]> for [S; N] {
 /// assert_eq!(Constant(2.5_f32).temperature(1_000_000), 2.5);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Constant<T>(pub T);
 
 impl<T: Copy> Schedule<T> for Constant<T> {
@@ -100,6 +104,14 @@ impl<T: Copy> Schedule<T> for Constant<T> {
 /// For large `k` the temperature underflows to zero, after which the annealer descends
 /// greedily.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::GeometricParts<S>",
+        bound(deserialize = "S: Real + serde::Deserialize<'de>")
+    )
+)]
 pub struct Geometric<S> {
     /// Temperature at step zero. Finite and positive.
     initial: S,
@@ -189,6 +201,14 @@ impl<S: Real> Schedule<S> for Geometric<S> {
 /// steps for `f32`, 2^53 for `f64`) neighboring steps round to the same value, so the
 /// schedule becomes piecewise constant there. It never increases.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "persist::LogarithmicParts<S>",
+        bound(deserialize = "S: Real + serde::Deserialize<'de>")
+    )
+)]
 pub struct Logarithmic<S> {
     /// Numerator of the schedule. Finite and positive.
     scale: S,

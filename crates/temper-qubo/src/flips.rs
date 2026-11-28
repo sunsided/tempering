@@ -6,7 +6,7 @@ use planning_qubo::Coefficient;
 use rand_core::Rng;
 use temper_san::{Energy, Proposal};
 
-use crate::{Model, QuboState};
+use crate::{Model, Move, QuboState};
 
 /// The order in which [`Flips`] visits the variables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -25,6 +25,8 @@ pub enum Order {
 /// a uniform pick is a symmetric kernel, and a fixed sweep is a composition of single-site
 /// updates that each preserve it. Wrap the proposal in
 /// [`Symmetric`](temper_san::Symmetric) to hand it to the annealer.
+///
+/// [`Moves`](crate::Moves) adds moves inside and between exactly-one groups to the flips.
 ///
 /// The proposal keeps the position of an in-order sweep, so a run that is stopped and
 /// resumed continues at the same variable.
@@ -87,7 +89,7 @@ impl Flips {
 ///
 /// The bias is below `bound / 2³²`; models with more than 2³² variables are out of reach
 /// of a single draw and of this sampler.
-fn uniform_below<R: Rng + ?Sized>(bound: usize, rng: &mut R) -> usize {
+pub(crate) fn uniform_below<R: Rng + ?Sized>(bound: usize, rng: &mut R) -> usize {
     let bound = u64::try_from(bound).unwrap_or(u64::MAX);
     let scaled = (u64::from(rng.next_u32()) * bound.min(1 << 32)) >> 32;
 
@@ -99,13 +101,13 @@ where
     T: Coefficient + Energy,
     M: Borrow<Model<T>>,
 {
-    /// Returns the index of the variable to flip.
+    /// Returns the flip of the next variable.
     ///
     /// # Panics
     ///
     /// Panics if the model has no variables.
-    fn propose<R: Rng + ?Sized>(&mut self, state: &QuboState<T, M>, rng: &mut R) -> usize {
-        self.pick(state.bits().len(), rng)
+    fn propose<R: Rng + ?Sized>(&mut self, state: &QuboState<T, M>, rng: &mut R) -> Move {
+        Move::flip(self.pick(state.bits().len(), rng))
     }
 }
 

@@ -9,7 +9,9 @@
 //! Two variants are implemented:
 //!
 //! - [`displacement_patch`]: the linear field is prescribed on the whole boundary and the
-//!   interior nodes must follow it. Runs on triangles and tetrahedra.
+//!   interior nodes must follow it. Runs on every element: triangles, quadrilaterals,
+//!   tetrahedra and hexahedra, linear and quadratic, on meshes whose interior nodes, the
+//!   midside nodes included, are moved off the grid.
 //! - [`traction_patch`]: a uniaxial traction is applied on one side with the minimal
 //!   supports, so that the Neumann load path is tested as well.
 
@@ -17,15 +19,18 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use femto_core::Error;
-use femto_core::element::{Edge2, SimplexVertices};
-use femto_core::kernel::{elasticity, load};
+use femto_core::element::{Edge2, Element, ElementNodes};
+use femto_core::kernel::load;
 use femto_core::material::{LinearIsotropic, small_strain};
 use femto_core::mesh::MeshView;
 use femto_core::quadrature::line;
 use femto_solve::matrix_free::Elasticity;
 
 use crate::Path;
-use crate::grid::{Mesh, rectangle, right_edges, unit_cube};
+use crate::grid::{
+    Mesh, hexahedra, quadratic_tetrahedra, quadratic_triangles, quadrilaterals, rectangle,
+    right_edges, serendipity_quadrilaterals, unit_cube,
+};
 use crate::solve::{Assembled, Solution, solve_dirichlet};
 
 /// Relative residual at which the linear solves of the patch tests stop.
@@ -51,7 +56,7 @@ fn on_boundary(coordinate: f64) -> bool {
 #[must_use]
 pub fn triangle_patch() -> Mesh<2, 3> {
     let mut mesh = rectangle(4, 4, 1.0, 1.0);
-    mesh.distort(0.06, |node| !node.iter().any(|&c| on_boundary(c)));
+    mesh.distort(0.06, is_interior);
 
     mesh
 }
@@ -61,9 +66,74 @@ pub fn triangle_patch() -> Mesh<2, 3> {
 #[must_use]
 pub fn tetrahedron_patch() -> Mesh<3, 4> {
     let mut mesh = unit_cube(3);
-    mesh.distort(0.07, |node| !node.iter().any(|&c| on_boundary(c)));
+    mesh.distort(0.07, is_interior);
 
     mesh
+}
+
+/// A 4 x 4 quadrilateral mesh of the unit square whose interior nodes are moved off the
+/// grid, so that no cell is a parallelogram.
+#[must_use]
+pub fn quadrilateral_patch() -> Mesh<2, 4> {
+    let mut mesh = quadrilaterals(4, 4, 1.0, 1.0);
+    mesh.distort(0.06, is_interior);
+
+    mesh
+}
+
+/// A 3 x 3 x 3 hexahedral mesh of the unit cube with distorted interior nodes.
+#[must_use]
+pub fn hexahedron_patch() -> Mesh<3, 8> {
+    let mut mesh = hexahedra(3);
+    mesh.distort(0.07, is_interior);
+
+    mesh
+}
+
+/// The quadratic version of [`triangle_patch`], with its interior midside nodes moved off
+/// the edge midpoints, so that interior edges are curved.
+#[must_use]
+pub fn quadratic_triangle_patch() -> Mesh<2, 6> {
+    let mut mesh = quadratic_triangles(&triangle_patch());
+    mesh.distort(0.015, is_interior);
+
+    mesh
+}
+
+/// The serendipity version of [`quadrilateral_patch`], with curved interior edges.
+#[must_use]
+pub fn serendipity_patch() -> Mesh<2, 8> {
+    let mut mesh = serendipity_quadrilaterals(&quadrilateral_patch());
+    mesh.distort(0.008, is_interior);
+
+    mesh
+}
+
+/// The quadratic version of [`tetrahedron_patch`], with straight edges.
+///
+/// Its edges stay straight because the four-point stiffness rule of
+/// [`Tet10`](femto_core::element::Tet10) integrates `det(J) * grad(N)` exactly only on
+/// straight-sided cells. On curved ten-node tetrahedra that term is cubic, and the patch
+/// test holds to the accuracy of the rule instead of to rounding; see
+/// [`curved_tetrahedron_patch`].
+#[must_use]
+pub fn quadratic_tetrahedron_patch() -> Mesh<3, 10> {
+    quadratic_tetrahedra(&tetrahedron_patch())
+}
+
+/// [`quadratic_tetrahedron_patch`] with its interior nodes moved again, which curves the
+/// interior edges. Patch test errors on it are quadrature errors, of order `1e-7` here.
+#[must_use]
+pub fn curved_tetrahedron_patch() -> Mesh<3, 10> {
+    let mut mesh = quadratic_tetrahedron_patch();
+    mesh.distort(0.012, is_interior);
+
+    mesh
+}
+
+/// Returns `true` for a node strictly inside the unit box.
+fn is_interior<const D: usize>(node: &[f64; D]) -> bool {
+    !node.iter().any(|&c| on_boundary(c))
 }
 
 /// Solves an elasticity problem on `mesh` through the requested operator path.
@@ -76,7 +146,7 @@ fn solve_elasticity<const D: usize, const N: usize>(
     path: Path,
 ) -> Result<Solution, Error>
 where
-    [[f64; D]; N]: SimplexVertices<f64, D, N>,
+    [[f64; D]; N]: ElementNodes<f64, D, N>,
 {
     match path {
         Path::Assembled => {
@@ -109,7 +179,7 @@ fn compare<const D: usize, const N: usize>(
     exact_stress: &[[f64; D]; D],
 ) -> Result<PatchResult, Error>
 where
-    [[f64; D]; N]: SimplexVertices<f64, D, N>,
+    [[f64; D]; N]: ElementNodes<f64, D, N>,
 {
     let mut displacement_error = 0.0_f64;
     let mut stress_error = 0.0_f64;
@@ -122,10 +192,18 @@ where
 
     for cell in 0..mesh.cell_count() {
         let displacements = mesh.gather::<D>(cell, &solution.values)?;
-        let stress = elasticity::stress(&mesh.cell(cell)?, material, &displacements);
+        let element = mesh.element(cell)?;
 
-        for (value, expected) in stress.iter().flatten().zip(exact_stress.iter().flatten()) {
-            stress_error = stress_error.max((value - expected).abs());
+        for point in <[[f64; D]; N] as ElementNodes<f64, D, N>>::Element::stiffness_rule().as_ref()
+        {
+            let gradient = element
+                .evaluate(point.position)?
+                .vector_gradient(&displacements);
+            let stress = material.stress(&small_strain(&gradient));
+
+            for (value, expected) in stress.iter().flatten().zip(exact_stress.iter().flatten()) {
+                stress_error = stress_error.max((value - expected).abs());
+            }
         }
     }
 
@@ -153,7 +231,7 @@ pub fn displacement_patch<const D: usize, const N: usize>(
     path: Path,
 ) -> Result<PatchResult, Error>
 where
-    [[f64; D]; N]: SimplexVertices<f64, D, N>,
+    [[f64; D]; N]: ElementNodes<f64, D, N>,
 {
     let view = mesh.view();
     let exact = |node: &[f64; D]| -> [f64; D] {

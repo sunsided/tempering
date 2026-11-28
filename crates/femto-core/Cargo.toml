@@ -1,9 +1,10 @@
 [package]
 name = "femto-core"
-description = "Allocation-free finite element kernels: scalars, quadrature, linear simplices, materials, boundary masks and operator contracts."
+description = "Allocation-free finite element kernels: scalars, quadrature, simplex, quadrilateral, hexahedral and quadratic elements, materials, boundary masks and operator contracts."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
@@ -14,10 +15,13 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 default = []
 # Reserved for future standard-library integration; enables nothing yet.
 std = ["temper-core/std"]
+# `Serialize` and `Deserialize` for the error type.
+serde = ["dep:serde", "temper-core/serde"]
 
 [dependencies]
 temper-core.workspace = true
 libm.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest.workspace = true

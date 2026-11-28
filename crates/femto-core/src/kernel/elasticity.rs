@@ -38,7 +38,7 @@ pub fn stiffness<S, C, const D: usize, const N: usize>(
 
 /// Returns the `D x D` block coupling the node with shape gradient `test` to the node with
 /// shape gradient `trial`.
-fn stiffness_block<S: Scalar, const D: usize>(
+pub(crate) fn stiffness_block<S: Scalar, const D: usize>(
     material: &LinearIsotropic<S>,
     volume: S,
     test: &[S; D],
