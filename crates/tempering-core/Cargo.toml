@@ -11,6 +11,10 @@ publish.workspace = true
 keywords = ["no-std", "budget", "optimization", "embedded", "gamedev"]
 categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--html-in-header", "docs/mermaid.html"]
+
 [features]
 default = []
 # Reserved for future standard-library integration; enables nothing yet.

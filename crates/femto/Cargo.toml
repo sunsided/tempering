@@ -11,6 +11,10 @@ publish.workspace = true
 keywords = ["fem", "finite-element", "no-std", "embedded", "gamedev"]
 categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-development"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--html-in-header", "docs/mermaid.html"]
+
 [features]
 default = []
 # Owned meshes and `Vec`-returning mesh routines in `mesh::owned`; with `nalgebra`, dense

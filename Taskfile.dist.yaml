@@ -171,6 +171,7 @@ tasks:
       - task: lint:clippy
       - task: lint:separators
       - task: lint:readme
+      - task: lint:mermaid
       - task: lint:license
       - task: lint:typos
       - task: lint:actions
@@ -204,6 +205,12 @@ tasks:
           exit 1
         fi
 
+  lint:mermaid:
+    desc: Render every mermaid diagram (Markdown and doc comments) to catch broken ones
+    cmds:
+      # Passes without mermaid-cli when there are no diagrams; set MMDC to override the command.
+      - python3 scripts/lint-mermaid.py
+
   lint:branch:
     desc: Check the branch name against the branching model (BRANCH=..., default current)
     cmds:
@@ -233,10 +240,10 @@ tasks:
       - uvx zizmor .github/
 
   doc:
-    desc: Build docs including private items, warnings as errors
+    desc: Build docs including private items, warnings as errors (mermaid diagrams rendered)
     aliases: [docs]
     env:
-      RUSTDOCFLAGS: -D warnings
+      RUSTDOCFLAGS: -D warnings --html-in-header {{.ROOT_DIR}}/docs/mermaid.html
     cmds:
       - cargo doc --workspace --all-features --no-deps --document-private-items
 
