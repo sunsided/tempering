@@ -166,6 +166,11 @@ drink poured into it, and the bar and joint stresses of a steel truss bridge und
 load. [demos/README.md](https://github.com/sunsided/tempering/blob/main/demos/README.md)
 has the commands.
 
+<p>
+  <img src="https://raw.githubusercontent.com/sunsided/tempering/main/docs/images/toolkit-cup.png" width="49%" alt="toolkit-cup: temperature field of a porcelain cup with a handle, 45 seconds after hot liquid was poured in, next to the mean temperatures of cup and liquid over time">
+  <img src="https://raw.githubusercontent.com/sunsided/tempering/main/docs/images/toolkit-bridge.png" width="49%" alt="toolkit-bridge: a steel Pratt truss under a moving 200 kN load, bars coloured by tension and compression, and the von Mises stress field of one gusset plate">
+</p>
+
 ## Working with the planning-and-search crates
 
 The integrations with the [planning-and-search](https://sunsided.github.io/planning-and-search/)

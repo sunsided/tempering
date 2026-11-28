@@ -31,6 +31,11 @@ structure, the finite element solve judges it. Only the FEM iteration count depe
 pacing: a frame that ends on a proposal too expensive for its work-unit budget has solved
 that proposal once in vain, and the next frame solves it again.
 
+<p>
+  <img src="../docs/images/toolkit-cup.png" width="49%" alt="toolkit-cup: temperature field of the cup 45 seconds after pouring, with the mean temperatures over time">
+  <img src="../docs/images/toolkit-bridge.png" width="49%" alt="toolkit-bridge: bar stresses of the Pratt truss under the vehicle, and the von Mises field of one gusset plate">
+</p>
+
 ## Running
 
 All commands from the repository root. With [Task](https://taskfile.dev), `task demos:bevy`,
