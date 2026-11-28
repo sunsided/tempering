@@ -38,7 +38,7 @@ diffusion::stiffness(&cell, 1.0, &mut stiffness);
 
 assert_eq!(stiffness[0], [1.0, -0.5, -0.5]);
 assert_eq!(stiffness[1], [-0.5, 0.5, 0.0]);
-# Ok::<(), femto::Error>(())
+Ok::<(), femto::Error>(())
 ```
 
 ## Features

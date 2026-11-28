@@ -119,6 +119,7 @@
 //! use rand_core::Rng;
 //! use tempering_core::{Budget, Error, StopReason};
 //! use tempering::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
+//! use tempering::rng::SplitMix64;
 //!
 //! /// Eight values; the energy counts adjacent pairs that are out of order.
 //! struct Line([u8; 8]);
@@ -171,24 +172,8 @@
 //!     }
 //! }
 //!
-//! # /// A small deterministic generator for the example.
-//! # struct Lcg(u64);
-//! # impl rand_core::TryRng for Lcg {
-//! #     type Error = core::convert::Infallible;
-//! #     fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
-//! #         self.try_next_u64().map(|value| (value >> 32) as u32)
-//! #     }
-//! #     fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
-//! #         self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-//! #         Ok(self.0)
-//! #     }
-//! #     fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
-//! #         dst.fill(0);
-//! #         Ok(())
-//! #     }
-//! # }
 //! let mut line = Line([5, 3, 8, 1, 7, 2, 6, 4]);
-//! let mut rng = Lcg(42); // any `rand_core::Rng`
+//! let mut rng = SplitMix64::new(42); // any `rand_core::Rng`
 //! let mut proposal = Symmetric(AdjacentSwap);
 //! let mut annealer = Annealer::new(Geometric::new(2.0, 0.99)?, &line)?.with_step_limit(2_000);
 //!
