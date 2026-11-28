@@ -7,7 +7,12 @@ all-features = true
 
 [advisories]
 # Advisories (vulnerable, unmaintained, yanked) fail by default; ignore entries need a reason.
-ignore = []
+ignore = [
+  # ttf-parser is unmaintained, with no fixed release. It reaches the toolkit-* demos through
+  # game-toolkit's text stack (glyphon -> cosmic-text -> fontdb), which parses the bundled
+  # fonts only. Drop this entry when fontdb moves off ttf-parser.
+  { id = "RUSTSEC-2026-0192", reason = "unmaintained, no upgrade; only via game-toolkit's font loading in the toolkit-* demos" },
+]
 
 [licenses]
 # Permissive licenses plus the weak-copyleft ones this project family uses (see docs/licensing.md).

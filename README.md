@@ -160,7 +160,10 @@ links the native ArrayFire library: a spike that computes energies and local fie
 [`demos/`](https://github.com/sunsided/tempering/tree/main/demos) is a separate Cargo
 workspace, so that Bevy and the browser toolchain never enter the default build. It holds
 `tempering-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
-the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/tempering/blob/main/demos/README.md)
+the texture atlas, and the truss bridge with its FEM stress overlay. Two more `femto` demos
+draw with [game-toolkit](https://crates.io/crates/game-toolkit): a cold cup heated by the hot
+drink poured into it, and the bar and joint stresses of a steel truss bridge under a moving
+load. [demos/README.md](https://github.com/sunsided/tempering/blob/main/demos/README.md)
 has the commands.
 
 ## Working with the planning-and-search crates

@@ -13,6 +13,7 @@ on:
       - "crates/tempering/**"
       - "examples/rectangle_packing/**"
       - "examples/truss_bridge/**"
+      - "examples/fem_validation/**"
       - "crates/femto*/**"
       - ".github/workflows/demos.yml"
 
@@ -38,6 +39,11 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo fmt --manifest-path "$MANIFEST" --all --check
+      # game-toolkit (the toolkit-* demos) always links audio (ALSA) and gamepad input
+      # (udev, D-Bus), so the native builds need their headers.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libdbus-1-dev pkg-config
       - run: cargo clippy --manifest-path "$MANIFEST" --workspace --all-targets -- -D warnings
       - run: cargo doc --manifest-path "$MANIFEST" --workspace --no-deps --document-private-items
         env:

@@ -14,6 +14,8 @@ onto an engine or a page.
 | [`bevy-atlas`](bevy-atlas) | Bevy app: the current and the best atlas layout drawn with gizmos, and a HUD. |
 | [`web-atlas`](web-atlas) | The same in the browser: a 52 KB WebAssembly module and a canvas page in [`web-atlas/www`](web-atlas/www). |
 | [`bevy-bridge`](bevy-bridge) | Bevy app: the truss bridge being designed, its structure on top and the FEM result below (tension and compression, deformed shape exaggerated forty times), and a HUD with the FEM iterations. |
+| [`toolkit-cup`](toolkit-cup) | [game-toolkit](https://crates.io/crates/game-toolkit) app: hot liquid poured into a cold porcelain cup with a handle, transient heat conduction in a cut through cup and liquid (backward Euler, a `femto` conjugate gradient solve per step), drawn as a temperature field next to the mean temperatures over time. |
+| [`toolkit-bridge`](toolkit-bridge) | game-toolkit app: a vehicle crossing a steel Pratt truss, every bar coloured by its axial stress, and the gusset plate of a selected joint as a plane-stress `femto` model loaded by the bar forces, drawn as a von Mises field. |
 | [`web-bridge`](web-bridge) | The same in the browser: a 71 KB WebAssembly module and a canvas page in [`web-bridge/www`](web-bridge/www). |
 
 Both apps show the HUD figures of the research report: current energy, best energy,
@@ -56,6 +58,20 @@ python3 -m http.server 8000 --directory demos/web-atlas/www   # then open localh
 cargo clippy --manifest-path demos/Cargo.toml --workspace --all-targets -- -D warnings
 cargo test --manifest-path demos/Cargo.toml --workspace --exclude bevy-atlas --exclude bevy-bridge
 ```
+
+```sh
+# game-toolkit, in a window. Cup: P pours, Space pauses, Up/Down change the speed, R empties
+# the cup. Bridge: drag the vehicle, click a joint (or Tab) to see its gusset plate.
+# `--screenshot PATH` saves one frame and quits.
+cargo run --release --manifest-path demos/Cargo.toml -p toolkit-cup
+cargo run --release --manifest-path demos/Cargo.toml -p toolkit-bridge
+```
+
+The game-toolkit demos are native only. game-toolkit always links audio and gamepad input,
+so building them (and therefore `cargo clippy --workspace` here) needs the ALSA, udev and
+D-Bus headers: `libasound2-dev libudev-dev libdbus-1-dev pkg-config` on Debian and Ubuntu.
+The cup's liquid conducts with ten times water's conductivity to stand in for convection;
+both demos model a two-dimensional cut, per meter of depth.
 
 The Bevy demo is built for X11 only, which keeps it free of system libraries at build time;
 on Wayland it runs through XWayland. At run time it needs `libxkbcommon-x11` and a Vulkan or

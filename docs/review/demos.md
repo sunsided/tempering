@@ -15,5 +15,9 @@ summary: The demos workspace stays separate, maps tempering::live onto an engine
   both together; Dependabot ignores it on purpose.
 - `task demos:check` mirrors the `check` job of `demos.yml`; `task demos:smoke` loads both
   pages in headless Chrome like the `web` job. Keep them in sync.
+- The `toolkit-*` demos draw with game-toolkit (EUPL-1.2, allowed in `demos/deny.toml`) and
+  are native only. game-toolkit links ALSA, udev and D-Bus, so the `check` job installs their
+  headers; keep that step while any toolkit demo is a workspace member. Their solver modules
+  (`geometry`, `heat`, `traffic`, `gusset`) stay free of game-toolkit and carry the tests.
 - The demos inherit the project license from `demos/Cargo.toml`, which must match the
   root expression.

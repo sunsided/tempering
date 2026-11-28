@@ -314,6 +314,12 @@ tasks:
     cmds:
       - cargo run --release -p bevy-{{.DEMO | default "atlas"}} -- {{.CLI_ARGS}}
 
+  demos:toolkit:
+    desc: "Run a game-toolkit demo: DEMO=cup (default) or DEMO=bridge"
+    dir: demos
+    cmds:
+      - cargo run --release -p toolkit-{{.DEMO | default "cup"}} -- {{.CLI_ARGS}}
+
   demos:web:
     desc: Build both browser demos into demos/web-*/www/pkg
     cmds:

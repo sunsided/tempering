@@ -10,6 +10,8 @@ members = [
     "bevy-bridge",
     "web-atlas",
     "web-bridge",
+    "toolkit-cup",
+    "toolkit-bridge",
 ]
 
 [workspace.package]
@@ -27,6 +29,10 @@ tempering-core = { path = "../crates/tempering-core" }
 tempering = { path = "../crates/tempering" }
 rectangle-packing = { path = "../examples/rectangle_packing" }
 truss-bridge = { path = "../examples/truss_bridge" }
+fem-validation = { path = "../examples/fem_validation" }
+femto = { path = "../crates/femto" }
+# Native only: the toolkit-* demos are not built for the browser.
+game-toolkit = "0.11.5"
 bridge-session = { path = "bridge-session" }
 atlas-session = { path = "atlas-session" }
 tempering-bevy = { path = "tempering-bevy" }
