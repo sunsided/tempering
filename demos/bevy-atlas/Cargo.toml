@@ -12,7 +12,7 @@ publish.workspace = true
 [dependencies]
 atlas-session.workspace = true
 temper-bevy.workspace = true
-temper-live.workspace = true
+temper-san.workspace = true
 # Rendering, windowing, gizmos and UI text only: no audio, gamepads, 3D or asset formats,
 # so the demo needs no system libraries to build. X11 only; Wayland sessions run it
 # through XWayland.

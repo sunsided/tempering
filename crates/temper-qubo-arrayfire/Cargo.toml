@@ -1,6 +1,6 @@
 [package]
 name = "temper-qubo-arrayfire"
-description = "Spike: the energies and local fields of many temper-qubo replicas at once, as one batched dense matrix product on ArrayFire, with the sparse CPU path behind the same trait."
+description = "Spike: the energies and local fields of many temper-san QUBO replicas at once, as one batched dense matrix product on ArrayFire, with the sparse CPU path behind the same trait."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,14 +18,13 @@ default = []
 arrayfire = ["dep:arrayfire"]
 
 [dependencies]
-temper-qubo = { path = "../temper-qubo", version = "0.1.0" }
+temper-san = { workspace = true, features = ["qubo"] }
 planning-qubo.workspace = true
 arrayfire = { version = "3.8.0", default-features = false, features = ["algorithm", "arithmetic", "blas", "data", "indexing"], optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 rand_core.workspace = true
-temper-san.workspace = true
 
 [[test]]
 name = "it"

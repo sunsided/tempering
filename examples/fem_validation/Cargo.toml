@@ -16,9 +16,8 @@ std = []
 
 [dependencies]
 temper-core.workspace = true
-femto-core.workspace = true
-femto-solve.workspace = true
 libm.workspace = true
+femto.workspace = true
 
 [[bin]]
 name = "heat_tri"

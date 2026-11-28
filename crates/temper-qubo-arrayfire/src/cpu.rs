@@ -1,9 +1,9 @@
-//! The CPU path: one sparse row walk per replica, on the model of `temper-qubo`.
+//! The CPU path: one sparse row walk per replica, on the model of `temper_san::qubo`.
 
 use core::borrow::Borrow;
 
 use planning_qubo::Coefficient;
-use temper_qubo::Model;
+use temper_san::qubo::Model;
 
 use crate::batch::{check_energies, check_fields};
 use crate::{BatchEnergy, Replicas};
@@ -16,18 +16,18 @@ use crate::{BatchEnergy, Replicas};
 /// replicas times about half the pair entries, on one thread. It is the baseline the
 /// [`ArrayFire`](crate::ArrayFire) backend is measured against.
 ///
-/// `QuboState` in `temper-qubo` computes the same fields the other way round, one row sum
+/// `QuboState` in `temper_san::qubo` computes the same fields the other way round, one row sum
 /// per variable with a test of every neighbor; that gather is the slower of the two on
 /// random assignments, and the `break_even` example times both.
 ///
 /// `M` is how the backend refers to the model, as for
-/// [`QuboState`](temper_qubo::QuboState): an owned [`Model`], a reference or an `Arc`.
+/// [`QuboState`](temper_san::qubo::QuboState): an owned [`Model`], a reference or an `Arc`.
 ///
 /// # Examples
 ///
 /// ```
 /// use planning_qubo::Qubo;
-/// use temper_qubo::Model;
+/// use temper_san::qubo::Model;
 /// use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
 ///
 /// let mut qubo = Qubo::<i64>::new(2);

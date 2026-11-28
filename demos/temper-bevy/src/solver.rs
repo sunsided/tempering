@@ -1,7 +1,7 @@
 //! The [`Solver`] component and the [`Paused`] marker.
 
 use bevy_ecs::component::Component;
-use temper_live::Session;
+use temper_san::live::Session;
 
 use crate::{SolverBudget, SolverStatus};
 

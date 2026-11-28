@@ -40,8 +40,23 @@
 //! - [`Observer`]: a callback or a [`Recorder`] over a caller-provided slice that sees every
 //!   decided proposal of [`Annealer::advance_with`].
 //!
-//! The crate is `#![no_std]`, never allocates and contains no `unsafe` code. The optional
-//! `std` feature adds the threaded executor of parallel tempering and nothing else.
+//!
+//! Built on the kernel, each in a module of its own:
+//!
+//! - [`moves`]: reusable neighbourhood operators with exact undo for sequences, selections,
+//!   partitions, graphs and continuous points.
+//! - [`factors`]: factor-graph energies, with delta evaluation derived from the graph.
+//! - [`methods`]: further local-search methods on the kernel: generalized (Tsallis)
+//!   annealing, Ingber's ASA, basin hopping, tabu search, population annealing and simulated
+//!   quantum annealing.
+//! - [`live`]: an engine-neutral frame driver with per-frame budgets, pacing and telemetry.
+//! - `nalgebra` (feature `nalgebra`): anneal a function of a statically sized nalgebra vector.
+//! - `qubo` (feature `qubo`): a classical sampler for `planning-qubo` models, by annealing
+//!   and parallel tempering.
+//!
+//! The crate is `#![no_std]` and contains no `unsafe` code. Nothing allocates except the
+//! `qubo` module, which needs `alloc` as `planning-qubo` does. The optional `std` feature
+//! adds the threaded executor of parallel tempering and nothing else.
 //!
 //! # Checkpoints
 //!
@@ -195,6 +210,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "qubo")]
+extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
@@ -205,15 +222,23 @@ mod best;
 pub mod contract;
 mod energy;
 mod evaluation;
+pub mod factors;
 mod fixed;
 mod integer;
 mod lexicographic;
+pub mod live;
 mod log_probability;
+pub mod methods;
+pub mod moves;
+#[cfg(feature = "nalgebra")]
+pub mod nalgebra;
 mod observer;
 mod problem;
 #[cfg(kani)]
 mod proofs;
 mod proposal;
+#[cfg(feature = "qubo")]
+pub mod qubo;
 mod real;
 pub mod rng;
 mod schedule;

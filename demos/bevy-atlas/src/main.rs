@@ -2,7 +2,7 @@
 //!
 //! The left panel shows the current layout, the right panel the best layout found so far.
 //! Rectangles that overlap another one are drawn red, rectangles that stick out of the atlas
-//! orange, all others green. The HUD shows the figures of [`temper_live::Telemetry`] and of
+//! orange, all others green. The HUD shows the figures of [`temper_san::live::Telemetry`] and of
 //! the last frame.
 //!
 //! ```text

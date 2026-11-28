@@ -2,8 +2,8 @@
 //! annealed formation, and replay across frame budgets.
 
 use tactical_formation::{Battlefield, Formation, FormationMove, UNITS, WIDTH};
-use temper_moves::{Kernel, Mix, Nudges, Step, Swaps};
 use temper_san::contract::{delta_residual, undo_restores};
+use temper_san::moves::{Kernel, Mix, Nudges, Step, Swaps};
 use temper_san::rng::Xoshiro256PlusPlus;
 use temper_san::{Annealer, Budget, Geometric, Proposal, ReversibleProblem, StopReason, Symmetric};
 

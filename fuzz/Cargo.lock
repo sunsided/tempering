@@ -41,18 +41,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "femto-core"
+name = "femto"
 version = "0.1.0"
 dependencies = [
  "libm",
- "temper-core",
-]
-
-[[package]]
-name = "femto-solve"
-version = "0.1.0"
-dependencies = [
- "femto-core",
  "temper-core",
 ]
 
@@ -161,8 +153,7 @@ name = "temper-fuzz"
 version = "0.0.0"
 dependencies = [
  "arbitrary",
- "femto-core",
- "femto-solve",
+ "femto",
  "libfuzzer-sys",
  "rand_core",
  "temper-san",

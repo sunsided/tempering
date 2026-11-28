@@ -1,7 +1,7 @@
 //! [`Demo`]: the run, its pacing and the figures of the last frame.
 
 use atlas_session::{Layout, Run, Summary};
-use temper_live::{Error, Frame, Pacer, PacerSettings, Session, Telemetry, run_frame};
+use temper_san::live::{Error, Frame, Pacer, PacerSettings, Session, Telemetry, run_frame};
 
 /// Number of `u32` values per rectangle in [`Demo::rects`]: x, y, width, height, flags.
 pub const RECT_FIELDS: usize = 5;

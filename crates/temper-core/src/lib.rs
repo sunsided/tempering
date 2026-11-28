@@ -12,6 +12,9 @@
 //!
 //! # Features
 //!
+//! - `gradient`: the [`gradient`] module: differentiation contracts, finite-difference checks
+//!   and a budgeted L-BFGS, shared by the annealer and the finite element solvers. Pulls in
+//!   `libm`.
 //! - `search-core`: the [`search`] module, which lets a [`Budget`] act as a budget of the
 //!   planning-and-search crates and runs a solver of this family under one of theirs. Pulls
 //!   in `search-core` without its default features, so the crate stays allocation-free.
@@ -45,6 +48,8 @@
 
 mod budget;
 mod error;
+#[cfg(feature = "gradient")]
+pub mod gradient;
 mod progress;
 #[cfg(kani)]
 mod proofs;

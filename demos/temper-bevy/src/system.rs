@@ -5,7 +5,7 @@ use bevy_ecs::message::MessageWriter;
 use bevy_ecs::query::Without;
 use bevy_ecs::system::Query;
 use bevy_platform::time::Instant;
-use temper_live::{Error, Frame, Session, run_frame};
+use temper_san::live::{Error, Frame, Session, run_frame};
 
 use crate::{Paused, Solver, SolverBudget, SolverFailed, SolverFinished, SolverStatus};
 
@@ -71,7 +71,7 @@ fn pace(budget: &mut SolverBudget, frame: &Frame, seconds: f64) {
 /// Folds one frame into the status.
 fn record(
     status: &mut SolverStatus,
-    telemetry: temper_live::Telemetry,
+    telemetry: temper_san::live::Telemetry,
     frame: Frame,
     seconds: f64,
 ) {

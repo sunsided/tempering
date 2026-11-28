@@ -19,11 +19,11 @@ use fem_validation::cantilever::Beam;
 use fem_validation::grid::{Mesh, rectangle, right_edges};
 use fem_validation::patch::traction_load;
 use fem_validation::solve::solve_dirichlet;
-use femto_core::Error;
-use femto_core::material::LinearIsotropic;
-use femto_core::mesh::MeshView;
-use femto_solve::matrix_free::Elasticity;
-use femto_solve::{Diagonal, LinearOperator};
+use femto::Error;
+use femto::material::LinearIsotropic;
+use femto::mesh::MeshView;
+use femto::solve::matrix_free::Elasticity;
+use femto::solve::{Diagonal, LinearOperator};
 
 /// Grid squares through the height of the beam. Even, so a node sits at mid-height.
 const CELLS_HIGH: usize = 2;

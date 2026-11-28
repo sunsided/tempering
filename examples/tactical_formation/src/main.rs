@@ -4,9 +4,9 @@
 //! Usage: `tactical_formation [seed]`.
 
 use tactical_formation::{Battlefield, Formation, HEIGHT, LAYOUT, Report, UNITS, Unit, WIDTH};
-use temper_methods::BasinHopping;
-use temper_methods::basin::Settings;
-use temper_moves::{Kernel, Mix, Nudges, Step, Swaps};
+use temper_san::methods::BasinHopping;
+use temper_san::methods::basin::Settings;
+use temper_san::moves::{Kernel, Mix, Nudges, Step, Swaps};
 use temper_san::rng::Xoshiro256PlusPlus;
 use temper_san::{Annealer, Budget, Error, Geometric, StopReason, Symmetric};
 

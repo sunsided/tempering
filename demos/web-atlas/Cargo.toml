@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 atlas-session.workspace = true
-temper-live.workspace = true
+temper-san.workspace = true
 wasm-bindgen.workspace = true
 
 [[test]]

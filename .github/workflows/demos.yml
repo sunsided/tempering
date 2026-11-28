@@ -11,7 +11,6 @@ on:
       - "demos/**"
       - "crates/temper-core/**"
       - "crates/temper-san/**"
-      - "crates/temper-live/**"
       - "examples/rectangle_packing/**"
       - "examples/truss_bridge/**"
       - "crates/femto*/**"

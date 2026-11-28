@@ -3,7 +3,7 @@
 
 use facility_refinement::moves::Moves;
 use facility_refinement::{DEPOTS, MAP, Placement, sites};
-use temper_gradient::{Differentiable, check};
+use temper_core::gradient::{Differentiable, check};
 use temper_san::rng::Xoshiro256PlusPlus;
 use temper_san::{Proposal, contract};
 
@@ -20,7 +20,7 @@ fn placement() -> Placement {
 fn gradient_and_hessian_vector_pass_the_checks() {
     let placement = placement();
     let mut x = [0.0; 2 * DEPOTS];
-    temper_gradient::Parameterized::read_parameters(&placement, &mut x);
+    temper_core::gradient::Parameterized::read_parameters(&placement, &mut x);
     let direction = [1.0, -0.5, 0.3, 0.8, -1.2, 0.4, 0.9, -0.7];
     let mut workspace = vec![0.0; check::hessian_vector_workspace_len(&placement)];
 
@@ -43,7 +43,7 @@ fn gradient_and_hessian_vector_pass_the_checks() {
 fn value_is_the_energy() {
     let placement = placement();
     let mut x = [0.0; 2 * DEPOTS];
-    temper_gradient::Parameterized::read_parameters(&placement, &mut x);
+    temper_core::gradient::Parameterized::read_parameters(&placement, &mut x);
 
     let value = placement.value(&x, &mut []);
     let energy = temper_san::ReversibleProblem::energy(&placement);

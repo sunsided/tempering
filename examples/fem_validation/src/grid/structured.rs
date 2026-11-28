@@ -32,7 +32,7 @@ pub fn quadrilaterals(nx: usize, ny: usize, width: f64, height: f64) -> Mesh<2, 
 }
 
 /// The unit cube split into `n^3` positively oriented hexahedra, with the node order of
-/// [`Hex8`](femto_core::element::Hex8).
+/// [`Hex8`](femto::element::Hex8).
 #[must_use]
 pub fn hexahedra(n: usize) -> Mesh<3, 8> {
     let side = n + 1;

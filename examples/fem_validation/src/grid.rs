@@ -14,7 +14,7 @@ pub use structured::{hexahedra, interval, quadrilaterals};
 
 use alloc::vec::Vec;
 
-use femto_core::mesh::MeshView;
+use femto::mesh::MeshView;
 
 /// A mesh with owned storage: `D`-dimensional nodes and cells of `N` nodes.
 #[derive(Debug, Clone, PartialEq)]

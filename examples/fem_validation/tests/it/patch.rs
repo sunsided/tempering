@@ -7,8 +7,8 @@ use fem_validation::patch::{
     quadratic_tetrahedron_patch, quadratic_triangle_patch, quadrilateral_patch, serendipity_patch,
     tetrahedron_patch, traction_patch, triangle_patch,
 };
-use femto_core::element::ElementNodes;
-use femto_core::material::LinearIsotropic;
+use femto::element::ElementNodes;
+use femto::material::LinearIsotropic;
 
 /// Young's modulus of the patch material.
 const YOUNG: f64 = 1000.0;

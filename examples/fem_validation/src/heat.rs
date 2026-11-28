@@ -17,11 +17,11 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 
-use femto_core::Error;
-use femto_core::element::{Element, ElementNodes, Integrable};
-use femto_core::kernel::integrated::load;
-use femto_core::quadrature::{QuadraturePoint, cube, line, square, tetrahedron, triangle};
-use femto_solve::matrix_free::Diffusion;
+use femto::Error;
+use femto::element::{Element, ElementNodes, Integrable};
+use femto::kernel::integrated::load;
+use femto::quadrature::{QuadraturePoint, cube, line, square, tetrahedron, triangle};
+use femto::solve::matrix_free::Diffusion;
 
 use crate::Path;
 use crate::grid::{Mesh, count, rectangle};

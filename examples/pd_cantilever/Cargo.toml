@@ -1,6 +1,6 @@
 [package]
 name = "pd-cantilever"
-description = "Example: a soft cantilever with femto-pd, checked against the static Newton solution of femto-dynamics for the same energy."
+description = "Example: a soft cantilever with femto::pd, checked against the static Newton solution of femto::dynamics for the same energy."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,9 +16,7 @@ std = []
 
 [dependencies]
 temper-core.workspace = true
-femto-core.workspace = true
-femto-dynamics.workspace = true
-femto-pd.workspace = true
+femto.workspace = true
 
 [[bin]]
 name = "pd_cantilever"

@@ -112,7 +112,7 @@ a move that changes nothing, which costs no solve.
 Annealing moves a joint in quarter-meter steps, and at the end of a run it rarely moves one
 at all. `refine::refine` takes the best design, freezes its topology and sections, and
 treats the 28 coordinates of the joints above the deck as continuous. The energy is then a
-smooth function of those coordinates, and `temper-gradient`'s bounded L-BFGS minimizes it
+smooth function of those coordinates, and `temper_core::gradient`'s bounded L-BFGS minimizes it
 inside the same ±0.75 m boxes the annealer uses. Joints that no member touches stay put.
 
 The gradient is analytic: mass is a sum of lengths; compliance is self-adjoint, so its

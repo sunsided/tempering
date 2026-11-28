@@ -1,6 +1,6 @@
 //! The placement problem: which cell each zone of the level occupies.
 
-use temper_moves::{Sequence, SequenceMove};
+use temper_san::moves::{Sequence, SequenceMove};
 use temper_san::{Evaluation, ReversibleProblem, Snapshot};
 
 use crate::{Maze, ZoneMove};
@@ -106,7 +106,7 @@ impl Report {
 ///
 /// Zone `i` has role [`Role::of(i)`](Role::of) and sits on cell `cells[i]`. No two zones
 /// share a cell; every move keeps it that way. The zones are a
-/// [`Sequence`] of cells, so a [`Swap`](temper_moves::Swap) exchanges the cells of two
+/// [`Sequence`] of cells, so a [`Swap`](temper_san::moves::Swap) exchanges the cells of two
 /// zones.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Zones<'m, const N: usize> {

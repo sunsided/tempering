@@ -1,6 +1,6 @@
 //! A session that fails on its third frame.
 
-use temper_live::{Budget, Error, Progress, Session, StopReason, Telemetry, Work};
+use temper_san::live::{Budget, Error, Progress, Session, StopReason, Telemetry, Work};
 
 /// Spends one step per frame and reports a non-finite energy on the third.
 #[derive(Debug, Default)]

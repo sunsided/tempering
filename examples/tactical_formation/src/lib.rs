@@ -12,9 +12,9 @@
 //! - cohesion: the squad stays together, the medic near its centre,
 //! - walls: no unit inside one.
 //!
-//! The moves come from `temper-moves`: [`Nudges`](temper_moves::Nudges) perturbs one
+//! The moves come from `temper_san::moves`: [`Nudges`](temper_san::moves::Nudges) perturbs one
 //! coordinate by a Gaussian step that shrinks with the temperature and reflects at the
-//! map edges, and [`Swaps`](temper_moves::Swaps) exchanges the positions of two units,
+//! map edges, and [`Swaps`](temper_san::moves::Swaps) exchanges the positions of two units,
 //! which moves roles instead of bodies. Evaluating a nudge visits the moved unit's
 //! fields, its eleven pairs and the squad's running sums: about fifteen terms instead
 //! of the eighty of a full evaluation.

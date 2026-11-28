@@ -7,11 +7,11 @@
 #![no_main]
 
 use arbitrary::Arbitrary;
-use femto_core::element::{ElementNodes, LinearSimplex, SimplexVertices};
-use femto_core::mesh::MeshView;
-use femto_core::operator::LinearOperator;
-use femto_solve::Diagonal;
-use femto_solve::matrix_free::Diffusion;
+use femto::element::{ElementNodes, LinearSimplex, SimplexVertices};
+use femto::mesh::MeshView;
+use femto::operator::LinearOperator;
+use femto::solve::Diagonal;
+use femto::solve::matrix_free::Diffusion;
 use libfuzzer_sys::fuzz_target;
 use temper_fuzz::capped;
 
@@ -39,7 +39,7 @@ fn exercise<S, const D: usize, const N: usize>(
     vector_len: usize,
     fill: S,
 ) where
-    S: femto_core::Scalar,
+    S: femto::Scalar,
     [[S; D]; N]: SimplexVertices<S, D, N> + ElementNodes<S, D, N>,
     <[[S; D]; N] as SimplexVertices<S, D, N>>::Cell: LinearSimplex<S, D, N>,
 {
@@ -77,7 +77,7 @@ fn exercise<S, const D: usize, const N: usize>(
 /// Checks that a cell the mesh handed out as valid has finite, positive geometry.
 fn assert_usable<S, C, const D: usize, const N: usize>(cell: &C)
 where
-    S: femto_core::Scalar,
+    S: femto::Scalar,
     C: LinearSimplex<S, D, N>,
 {
     assert!(cell.measure().is_finite() && cell.measure() > S::ZERO);

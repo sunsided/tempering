@@ -18,13 +18,13 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_core::Error;
-use femto_core::element::{Edge2, Element, ElementNodes};
-use femto_core::kernel::load;
-use femto_core::material::{LinearIsotropic, small_strain};
-use femto_core::mesh::MeshView;
-use femto_core::quadrature::line;
-use femto_solve::matrix_free::Elasticity;
+use femto::Error;
+use femto::element::{Edge2, Element, ElementNodes};
+use femto::kernel::load;
+use femto::material::{LinearIsotropic, small_strain};
+use femto::mesh::MeshView;
+use femto::quadrature::line;
+use femto::solve::matrix_free::Elasticity;
 
 use crate::Path;
 use crate::grid::{
@@ -112,7 +112,7 @@ pub fn serendipity_patch() -> Mesh<2, 8> {
 /// The quadratic version of [`tetrahedron_patch`], with straight edges.
 ///
 /// Its edges stay straight because the four-point stiffness rule of
-/// [`Tet10`](femto_core::element::Tet10) integrates `det(J) * grad(N)` exactly only on
+/// [`Tet10`](femto::element::Tet10) integrates `det(J) * grad(N)` exactly only on
 /// straight-sided cells. On curved ten-node tetrahedra that term is cubic, and the patch
 /// test holds to the accuracy of the rule instead of to rounding; see
 /// [`curved_tetrahedron_patch`].

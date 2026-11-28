@@ -23,6 +23,7 @@ supersedes the old one, and the old one's status links to it.
 | [0012](0012-shared-abstractions-need-two-implementations.md) | Shared abstractions need evidence from two implementations | Accepted |
 | [0013](0013-license.md) | License: MIT OR Apache-2.0 | Accepted |
 | [0014](0014-one-workspace-until-core-is-published.md) | One workspace until `temper-core` 0.1 is published | Proposed |
+| [0015](0015-modules-not-crates.md) | Three library crates; modules for subsystems, features for dependencies | Accepted |
 
 ## Template
 

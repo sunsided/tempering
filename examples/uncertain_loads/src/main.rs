@@ -12,7 +12,7 @@ const SAMPLES: u32 = 5;
 /// The weights of `w_tip - w_mid`, the deflection of the tip relative to mid-span.
 const RELATIVE: [f64; 2] = [-1.0, 1.0];
 
-fn main() -> Result<(), femto_core::Error> {
+fn main() -> Result<(), femto::Error> {
     let model = Cantilever::new()?;
     let uncertainty = Uncertainty::NOMINAL;
     let set = sparse_polynomial(&model, &uncertainty);
@@ -52,10 +52,7 @@ fn main() -> Result<(), femto_core::Error> {
 }
 
 /// Returns the smallest and largest `w_tip - w_mid` over a grid of full solves.
-fn sampled_range(
-    model: &Cantilever,
-    uncertainty: &Uncertainty,
-) -> Result<[f64; 2], femto_core::Error> {
+fn sampled_range(model: &Cantilever, uncertainty: &Uncertainty) -> Result<[f64; 2], femto::Error> {
     let mut range = [f64::INFINITY, f64::NEG_INFINITY];
 
     for case in grid(uncertainty) {

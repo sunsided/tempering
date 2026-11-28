@@ -18,16 +18,25 @@ std = ["temper-core/std"]
 # `Serialize` and `Deserialize` for annealers, schedules, parallel-tempering runs, statistics
 # and the shipped generators, so a run can be checkpointed and resumed bit-identically.
 serde = ["dep:serde", "temper-core/serde"]
+# Adapter to nalgebra: anneal a function of a statically sized nalgebra vector (`nalgebra`).
+nalgebra = ["dep:nalgebra"]
+# A classical sampler for planning-qubo models (`qubo`). Needs `alloc`.
+qubo = ["dep:planning-qubo", "temper-core/search-core"]
 
 [dependencies]
 temper-core.workspace = true
 libm.workspace = true
 rand_core.workspace = true
 serde = { workspace = true, optional = true }
+# The range covers 0.33.2 (Rust 1.85, the MSRV) up to 0.35; Cargo.lock keeps 0.33.3.
+nalgebra = { version = ">=0.33.2, <0.36", default-features = false, features = ["libm"], optional = true }
+planning-qubo = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest.workspace = true
 postcard.workspace = true
+allocation-counter = "0.8.1"
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 
 [[test]]
 name = "it"
@@ -37,6 +46,42 @@ path = "tests/it/main.rs"
 [[test]]
 name = "statistical"
 path = "tests/statistical/main.rs"
+
+[[test]]
+name = "factors"
+path = "tests/factors/main.rs"
+
+[[test]]
+name = "moves"
+path = "tests/moves/main.rs"
+
+[[test]]
+name = "methods"
+path = "tests/methods/main.rs"
+
+[[test]]
+name = "live"
+path = "tests/live/main.rs"
+
+[[test]]
+name = "nalgebra"
+path = "tests/nalgebra/main.rs"
+required-features = ["nalgebra"]
+
+[[test]]
+name = "qubo"
+path = "tests/qubo/main.rs"
+required-features = ["qubo"]
+
+[[example]]
+name = "qubo_assignment"
+path = "examples/qubo_assignment.rs"
+required-features = ["qubo"]
+
+[[bench]]
+name = "samplers"
+harness = false
+required-features = ["qubo"]
 
 [lints]
 workspace = true

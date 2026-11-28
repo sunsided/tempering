@@ -13,7 +13,6 @@ publish.workspace = true
 rectangle-packing.workspace = true
 temper-core.workspace = true
 temper-san.workspace = true
-temper-live.workspace = true
 
 [[test]]
 name = "it"

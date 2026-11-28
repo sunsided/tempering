@@ -2,7 +2,7 @@
 
 Question: can parallel tempering or restarted annealing evaluate the energies of many
 replicas at once, as one dense matrix product on ArrayFire, and where does that beat the
-sparse CPU path of `temper-qubo`?
+sparse CPU path of `temper_san::qubo`?
 
 The spike is the optional crate [`temper-qubo-arrayfire`](../crates/temper-qubo-arrayfire).
 It computes, for a batch of `R` replicas stored as the columns of `X`,
@@ -11,7 +11,7 @@ It computes, for a batch of `R` replicas stored as the columns of `X`,
 - all energies `E = c + Σᵢ Xᵢ (aᵢ + ½ (B X)ᵢ)`,
 
 behind one `BatchEnergy` trait with two backends: `Cpu` (sparse rows of
-`temper_qubo::Model`, one replica after the other) and `ArrayFire` (feature `arrayfire`,
+`temper_san::qubo::Model`, one replica after the other) and `ArrayFire` (feature `arrayfire`,
 dense `B` on the device, one `matmul` per batch, transfers included in every call). On
 integer models with small coefficients both agree to the bit; the tests and the example
 check that.
@@ -24,7 +24,7 @@ check that.
 - `cargo run --release -p temper-qubo-arrayfire --features arrayfire --example break_even`,
   each value the mean over at least 300 ms. Raw output below.
 - Columns, all in µs per replica, all for "every field and the energy of every replica":
-  - `gather`: `QuboState::set_bits`, the full refresh of `temper-qubo` (a row sum with a
+  - `gather`: `QuboState::set_bits`, the full refresh of `temper_san::qubo` (a row sum with a
     test per neighbor, for every variable).
   - `CPU`: the `Cpu` backend, which adds the row of every set variable to its neighbors.
     The same work without a branch per entry; 3 to 4 times faster than `gather`, so it is

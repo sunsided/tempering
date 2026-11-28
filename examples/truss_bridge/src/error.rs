@@ -12,7 +12,7 @@ pub enum Error {
     /// The stiffness solve ran into its iteration limit before reaching its tolerance.
     NotConverged,
     /// The gradient refinement of the joint positions failed.
-    Refine(temper_gradient::Error),
+    Refine(temper_core::gradient::Error),
 }
 
 impl fmt::Display for Error {
@@ -40,8 +40,8 @@ impl From<femto::Error> for Error {
     }
 }
 
-impl From<temper_gradient::Error> for Error {
-    fn from(inner: temper_gradient::Error) -> Self {
+impl From<temper_core::gradient::Error> for Error {
+    fn from(inner: temper_core::gradient::Error) -> Self {
         Self::Refine(inner)
     }
 }

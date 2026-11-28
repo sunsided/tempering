@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crate: [temper-core, temper-san, temper-factors, femto-core, femto-solve]
+        crate: [temper-core, temper-san, femto]
     env:
       CRATE: ${{ matrix.crate }}
     steps:
@@ -84,10 +84,12 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      # The annealing kernel, factor graphs, element kernels and linear solvers. The other
+      # modules have no code Miri could find more in than the ordinary tests, only slow runs.
       - name: Library unit tests under Miri
         run: >-
-          cargo +nightly miri test --lib
-          -p temper-core -p temper-san -p temper-factors -p femto-core -p femto-solve
+          cargo +nightly miri test --lib -p temper-core -p temper-san -p femto
+          -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd::
 
   mutants:
     name: mutants

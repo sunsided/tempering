@@ -13,7 +13,7 @@
 //!     Z --> C --> P
 //! ```
 
-use femto_core::Error;
+use femto::Error;
 use minikalman::prelude::*;
 use minikalman::unscented::builder::{
     KalmanFilterBuilder, KalmanFilterObservationType, KalmanFilterType,
