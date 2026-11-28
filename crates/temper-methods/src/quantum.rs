@@ -605,6 +605,53 @@ mod tests {
         }
     }
 
+    /// The conversion holds on a dense QUBO whose pair weights do not sum to anything
+    /// special.
+    #[test]
+    fn qubo_conversion_preserves_dense_energies() {
+        let linear = [0.4_f64, -1.3, 2.2, -0.6];
+        let pair = |i: usize, j: usize| -> f64 {
+            let table = [
+                [0.0, 1.5, -2.0, 0.7],
+                [1.5, 0.0, 3.0, -1.1],
+                [-2.0, 3.0, 0.0, 0.4],
+                [0.7, -1.1, 0.4, 0.0],
+            ];
+
+            table[i][j]
+        };
+        let starts = [0, 3, 6, 9, 12];
+        let pairs: [(usize, f64); 12] = core::array::from_fn(|entry| {
+            let (i, k) = (entry / 3, entry % 3);
+            let j = if k < i { k } else { k + 1 };
+
+            (j, pair(i, j))
+        });
+        let mut bias = [0.0; 4];
+        let mut couplings = [(0, 0.0); 12];
+        let constant =
+            ising_from_qubo(&linear, &starts, &pairs, &mut bias, &mut couplings).unwrap();
+        let model = SparseIsing::new(&bias, &starts, &couplings).unwrap();
+
+        for bits in 0..16_u8 {
+            let x = |i: usize| f64::from((bits >> i) & 1);
+            let mut qubo = (0..4).map(|i| linear[i] * x(i)).sum::<f64>();
+
+            for i in 0..4 {
+                for j in i + 1..4 {
+                    qubo += pair(i, j) * x(i) * x(j);
+                }
+            }
+
+            let s: [i8; 4] = core::array::from_fn(|i| if (bits >> i) & 1 == 1 { 1 } else { -1 });
+
+            assert!(
+                (ising_energy(&model, &s) + constant - qubo).abs() < 1e-12,
+                "bits {bits}"
+            );
+        }
+    }
+
     /// Malformed rows are refused.
     #[test]
     fn malformed_rows_are_refused() {

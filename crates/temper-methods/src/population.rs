@@ -501,4 +501,35 @@ mod tests {
         assert_eq!(ancestors, [1; 4]);
         assert_eq!(distinct(&ancestors), 1);
     }
+
+    /// Lower energies get larger weights when the next stage is colder.
+    #[test]
+    fn colder_stage_favours_low_energies() {
+        let weights = Weights::new(&[0.0_f64, 1.0, 2.0], 0.7);
+
+        assert!(weights.relative[0] > weights.relative[1]);
+        assert!(weights.relative[1] > weights.relative[2]);
+    }
+
+    /// Every replica gets the floor or the ceiling of its expected number of copies.
+    #[test]
+    fn copies_round_the_expected_counts() {
+        let energies = [0.3_f64, 2.0, 0.0, 1.1, 4.0, 0.9, 2.5];
+        let weights = Weights::new(&energies, 0.8);
+
+        for offset in [0.0, 0.17, 0.5, 0.93] {
+            let ancestors = weights.systematic(offset);
+
+            for (replica, &weight) in weights.relative.iter().enumerate() {
+                let copies = ancestors.iter().filter(|&&a| a == replica).count();
+                let copies = f64::from(u32::try_from(copies).expect("at most 7 copies"));
+                let expected = weight / weights.total * 7.0;
+
+                assert!(
+                    (copies - expected).abs() < 1.0,
+                    "offset {offset}, replica {replica}: {copies} copies, {expected} expected"
+                );
+            }
+        }
+    }
 }
