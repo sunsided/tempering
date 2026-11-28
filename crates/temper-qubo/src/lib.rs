@@ -12,6 +12,8 @@
 //!   [`Annealer`](temper_san::Annealer) themselves, for example with threshold accepting,
 //!   an adaptive schedule or an observer.
 //! - [`Flips`]: the single-bit flip proposal, in sweep order or uniformly random.
+//! - [`Groups`] and [`Moves`]: moves inside and between exactly-one groups, which change a
+//!   choice without breaking its constraint.
 //! - `factors` (feature `factors`): QUBO terms as factors of a `temper-factors` graph, to
 //!   mix them with terms that are not quadratic.
 //!
@@ -33,6 +35,11 @@
 //!   same sample on every target.
 //! - **Replica exchange.** [`Tempering`] crosses the penalty barriers that a single
 //!   annealing run freezes behind.
+//!
+//! - **Group moves.** One-hot constraints put a penalty wall between any two valid
+//!   choices, and the wall grows with the penalty weight. Tell a sampler where the
+//!   [`Groups`] are, and it also proposes moves that stay inside the constraints, so the
+//!   penalty weight no longer decides whether the optimum is found.
 //!
 //! # Budgets
 //!
@@ -73,11 +80,14 @@ extern crate alloc;
 
 mod annealing;
 mod best;
+mod change;
 mod error;
 #[cfg(feature = "factors")]
 pub mod factors;
 mod flips;
+mod groups;
 mod model;
+mod moves;
 mod settings;
 mod state;
 mod tempered;
@@ -85,9 +95,12 @@ mod tempered;
 mod tempering;
 
 pub use annealing::Annealing;
-pub use error::SampleError;
+pub use change::Move;
+pub use error::{GroupOutOfRange, SampleError};
 pub use flips::{Flips, Order};
+pub use groups::Groups;
 pub use model::Model;
+pub use moves::Moves;
 pub use settings::Settings;
 pub use state::QuboState;
 pub use tempered::Tempered;

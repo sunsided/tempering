@@ -4,6 +4,7 @@ description = "Allocation-free budget, progress, error and scratch-memory contra
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
@@ -16,9 +17,15 @@ default = []
 std = []
 # Interoperability with the budgets of the planning-and-search crates, see `temper_core::search`.
 search-core = ["dep:search-core"]
+# `Serialize` and `Deserialize` for budgets, work counters, progress reports and errors.
+serde = ["dep:serde"]
 
 [dependencies]
 search-core = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+postcard.workspace = true
 
 [lints]
 workspace = true

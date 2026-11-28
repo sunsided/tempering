@@ -49,6 +49,7 @@ pub trait Acceptance<E: Energy> {
 /// Delegates to [`Energy::accept`]: a move is accepted with probability
 /// `min(1, exp(-delta / T) · q(x | y) / q(y | x))`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Metropolis;
 
 impl<E: Energy> Acceptance<E> for Metropolis {
@@ -75,6 +76,7 @@ impl<E: Energy> Acceptance<E> for Metropolis {
 ///
 /// See [`Energy::within_threshold`] for the comparison each energy type uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Threshold;
 
 impl<E: Energy> Acceptance<E> for Threshold {
@@ -99,6 +101,7 @@ impl<E: Energy> Acceptance<E> for Threshold {
 /// kernel and stays there; use
 /// [`AnnealState::steps_since_best`](crate::AnnealState::steps_since_best) to notice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Descent;
 
 impl<E: Energy> Acceptance<E> for Descent {
@@ -121,6 +124,7 @@ impl<E: Energy> Acceptance<E> for Descent {
 /// Unlike [`Descent`] the state never changes without progress, so every accepted move is a
 /// new best. The search cannot cross a plateau.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct StrictDescent;
 
 impl<E: Energy> Acceptance<E> for StrictDescent {

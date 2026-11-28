@@ -10,6 +10,7 @@
 //! | [`elasticity`] | `eps(v) : C : eps(u)`: linear elasticity | [`LinearSimplex`] |
 //! | [`load`] | `v * f`: sources, body forces, boundary fluxes and tractions | [`AffineCell`] |
 //! | [`mass`] | `rho * v * u`: inertia and reaction terms | [`AffineCell`] |
+//! | [`integrated`] | all of the above, by quadrature | every [`Element`] |
 //!
 //! # Layout of vector-valued quantities
 //!
@@ -19,8 +20,10 @@
 //!
 //! [`LinearSimplex`]: crate::element::LinearSimplex
 //! [`AffineCell`]: crate::element::AffineCell
+//! [`Element`]: crate::element::Element
 
 pub mod diffusion;
 pub mod elasticity;
+pub mod integrated;
 pub mod load;
 pub mod mass;

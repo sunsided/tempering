@@ -31,6 +31,11 @@ use crate::Error;
 /// assert_eq!(FixedTemperature::from_integer(3).to_bits(), 3 << 16);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(transparent)
+)]
 pub struct FixedTemperature(u64);
 
 impl FixedTemperature {

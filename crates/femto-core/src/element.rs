@@ -1,15 +1,35 @@
-//! Affine cells: straight-sided simplices with linear shape functions.
+//! Cells: affine simplices with closed-form geometry, and isoparametric elements.
 //!
 //! | Cell | Space | Nodes | Role |
 //! |---|---|---|---|
-//! | [`Tri3`] | 2D | 3 | area element |
-//! | [`Tet4`] | 3D | 4 | volume element |
-//! | [`Edge2`] | 2D | 2 | boundary of a [`Tri3`] mesh |
+//! | [`Tri3`] | 2D | 3 | linear triangle, affine |
+//! | [`Tet4`] | 3D | 4 | linear tetrahedron, affine |
+//! | [`Line2`], [`Line3`] | 1D | 2, 3 | bar or 1D diffusion element |
+//! | [`Quad4`] | 2D | 4 | bilinear quadrilateral |
+//! | [`Tri6`] | 2D | 6 | quadratic triangle |
+//! | [`Quad8`] | 2D | 8 | serendipity quadrilateral |
+//! | [`Hex8`] | 3D | 8 | trilinear hexahedron |
+//! | [`Tet10`] | 3D | 10 | quadratic tetrahedron |
+//! | [`Edge2`] | 2D | 2 | boundary of a [`Tri3`] or [`Quad4`] mesh |
 //! | [`Face3`] | 3D | 3 | boundary of a [`Tet4`] mesh |
+//! | [`Edge3`] | 2D | 3 | boundary of a [`Tri6`] or [`Quad8`] mesh |
+//! | [`Face4`] | 3D | 4 | boundary of a [`Hex8`] mesh |
+//! | [`Face6`] | 3D | 6 | boundary of a [`Tet10`] mesh |
 //!
-//! A cell is built from its vertex coordinates, validated once, and then answers questions
+//! A cell is built from its node coordinates, validated once, and then answers questions
 //! about its geometry. It does not know the mesh it came from: callers keep nodes and
 //! connectivity in whatever storage they like and construct cells on the fly.
+//!
+//! # Two kinds of cells
+//!
+//! The affine simplices [`Tri3`] and [`Tet4`] have constant shape gradients, cached at
+//! construction, and implement [`LinearSimplex`]; the closed-form kernels of
+//! [`kernel`](crate::kernel) use them without quadrature. Every volume cell, affine or
+//! not, implements [`Element`]: shape values, gradients and the measure density per
+//! reference point, plus the quadrature rules that suit it. The quadrature-based kernels
+//! of [`kernel::integrated`](crate::kernel::integrated) work with any [`Element`], and
+//! [`ElementNodes`] maps a node array to its element type for mesh-level code. The shape
+//! functions themselves live in [`shape`].
 //!
 //! # Reference coordinates and shape functions
 //!
@@ -34,13 +54,22 @@
 //! edge and `R` its reference dimension. A cell that passes has shape gradients that are
 //! finite and meaningful in the precision of its scalar type.
 
+mod affine;
 mod edge2;
 mod face3;
+mod facet;
+mod integration;
+mod isoparametric;
+mod jacobian;
+pub mod shape;
 mod tet4;
 mod tri3;
 
 pub use edge2::Edge2;
 pub use face3::Face3;
+pub use facet::{Edge3, Face4, Face6, Facet};
+pub use integration::{Element, ElementNodes, Evaluation, Integrable};
+pub use isoparametric::{Hex8, Isoparametric, Line2, Line3, Quad4, Quad8, Tet10, Tri6};
 pub use tet4::Tet4;
 pub use tri3::Tri3;
 
@@ -196,18 +225,41 @@ fn ensure_not_degenerate<S: Scalar, const D: usize, const N: usize>(
     measure: S,
     reference_dimension: usize,
 ) -> Result<(), Error> {
-    let longest_edge = longest_edge_squared(vertices).sqrt();
-    let mut threshold = S::from_f64(16.0) * S::EPSILON;
-
-    for _ in 0..reference_dimension {
-        threshold *= longest_edge;
-    }
+    let threshold = degeneracy_threshold(vertices, reference_dimension);
 
     if measure.is_finite() && threshold.is_finite() && measure > threshold {
         return Ok(());
     }
 
     Err(Error::DegenerateElement)
+}
+
+/// Returns `16 * EPSILON * h^R`, the smallest measure (or Jacobian determinant) a cell with
+/// the given nodes may have, with `h` the largest distance between two nodes and `R` the
+/// reference dimension.
+///
+/// The result is NaN or infinite if a coordinate is; callers treat that as degenerate.
+fn degeneracy_threshold<S: Scalar, const D: usize, const N: usize>(
+    nodes: &[[S; D]; N],
+    reference_dimension: usize,
+) -> S {
+    let longest_edge = longest_edge_squared(nodes).sqrt();
+    let mut threshold = S::from_f64(16.0) * S::EPSILON;
+
+    for _ in 0..reference_dimension {
+        threshold *= longest_edge;
+    }
+
+    let finite = nodes
+        .iter()
+        .flatten()
+        .all(|coordinate| coordinate.is_finite());
+
+    if finite {
+        threshold
+    } else {
+        S::from_f64(f64::NAN)
+    }
 }
 
 #[cfg(test)]

@@ -54,6 +54,8 @@ jobs:
             echo "split the file into modules instead of using separator comments"
             exit 1
           fi
+      - name: Every crate inherits the workspace license
+        run: scripts/check-license-inheritance.sh
 
   doc:
     name: doc
@@ -79,6 +81,9 @@ jobs:
           persist-credentials: false
       - run: cargo test --workspace --all-targets --all-features
       - run: cargo test --workspace --all-features --doc
+      # --all-features turns on `simd`; the sequential reference sums need their own run.
+      - name: FEM solvers with the sequential reference reductions
+        run: cargo test -p femto-solve -p femto-dynamics --all-targets
 
   cross:
     name: build (${{ matrix.target }})
@@ -96,7 +101,10 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup target add "$TARGET"
-      - run: cargo build --workspace --target "$TARGET"
+      # The integration examples run on a host only: their dependencies need std.
+      - run: cargo build --workspace --target "$TARGET" --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+      - name: Checkpoints (serde) without an allocator
+        run: cargo build --target "$TARGET" -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
   embedded:
     name: embedded (thumbv6m firmware)
@@ -128,8 +136,9 @@ jobs:
       - name: Read rust-version
         run: echo "MSRV=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)" >> "$GITHUB_ENV"
       - run: rustup toolchain install "$MSRV" --profile minimal
-      # Library targets only: dev-dependencies are free to need a newer compiler.
-      - run: cargo "+$MSRV" check --workspace --all-features
+      # Library targets only: dev-dependencies are free to need a newer compiler. Examples
+      # whose dependencies need a newer compiler set their own rust-version and are left out.
+      - run: cargo "+$MSRV" check --workspace --all-features --exclude uncertain-loads --exclude width-vs-annealing
 
   deny:
     name: deny

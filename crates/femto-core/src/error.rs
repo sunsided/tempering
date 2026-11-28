@@ -9,6 +9,7 @@ use core::fmt;
 ///
 /// The enum is `#[non_exhaustive]`: the solver and dynamics crates add variants as they grow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum Error {
     /// The vertices of a cell span no volume, or a coordinate is not finite.
