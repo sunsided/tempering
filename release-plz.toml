@@ -95,3 +95,9 @@ release = true
 [[package]]
 name = "femto-faer"
 release = true
+
+# A spike: an optional ArrayFire backend for batched QUBO evaluation. Not released until it
+# graduates from a spike.
+[[package]]
+name = "temper-qubo-arrayfire"
+release = false
