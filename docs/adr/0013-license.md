@@ -1,6 +1,6 @@
 # 0013. License: MIT OR Apache-2.0
 
-Status: Accepted
+Status: Accepted; the examples clause is superseded by [0018](0018-examples-cc0.md)
 Date: 2026-11-27
 
 ## Context

@@ -210,7 +210,7 @@ tasks:
       - sh scripts/check-branch.sh "{{.BRANCH}}" "{{.BRANCH_FLOW}}"
 
   lint:license:
-    desc: Fail when a crate does not inherit the workspace license (`license.workspace = true`)
+    desc: Fail when a crate declares the wrong license (libraries inherit the workspace one, examples are CC0-1.0)
     cmds:
       - scripts/check-license-inheritance.sh
 

@@ -175,6 +175,10 @@ Licensed under either of
 
 at your option. The crates are not published yet (`publish = false`).
 
+The examples (`examples/` and each crate's `examples/` directory) are dedicated to the public
+domain under [CC0-1.0](LICENSES/CC0-1.0.txt), so their code can be copied into any project
+without attribution.
+
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion
 in this work by you, as defined in the Apache-2.0 license, shall be dual licensed as above,
 without any additional terms or conditions.
