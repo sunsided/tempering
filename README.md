@@ -16,6 +16,57 @@ Both are `#![no_std]`, never allocate in their default build, contain no `unsafe
 advance by a deterministic budget, so a run can be sliced across frames without changing
 its result.
 
+## Who this is for
+
+Anyone who has to find a good arrangement or a physically plausible shape, but can only spend
+a fixed slice of work at a time and needs the same answer on every machine.
+
+**The usual suspects.** Problems simulated annealing and finite elements are known for:
+
+- Scheduling and timetabling: shifts, exams, sports fixtures, jobs onto machines.
+- Packing and layout: texture atlases, sheet cutting, warehouse slots, facility siting
+  ([`facility_refinement`](https://github.com/sunsided/tempering/tree/main/examples/facility_refinement)).
+- Routing and ordering: delivery tours, pick paths, 2-opt and or-opt neighbourhoods
+  ([`width_vs_annealing`](https://github.com/sunsided/tempering/tree/main/examples/width_vs_annealing)).
+- Combinatorial models in QUBO form, sampled with annealing or parallel tempering
+  (`tempering::qubo`).
+- Structural analysis: stiffness, stress and deflection of trusses, beams and solids, and
+  designs scored by them ([`truss_bridge`](https://github.com/sunsided/tempering/tree/main/examples/truss_bridge),
+  [`fem_validation`](https://github.com/sunsided/tempering/tree/main/examples/fem_validation)).
+
+**Game development.** The budget is the point: a solver gets a few hundred work units per
+frame, never stalls the frame, and is paused, resumed or checkpointed with the game.
+
+- Procedural generation that respects rules: dungeon rooms that connect and do not overlap
+  ([`dungeon_incremental`](https://github.com/sunsided/tempering/tree/main/examples/dungeon_incremental)), key, door and treasure placement in a
+  maze ([`maze_zones`](https://github.com/sunsided/tempering/tree/main/examples/maze_zones)), spawn points, loot tables, level pacing.
+- Runtime texture and sprite atlas packing, including on the player's machine
+  ([`rectangle_packing`](https://github.com/sunsided/tempering/tree/main/examples/rectangle_packing), live in the browser and in Bevy via
+  [`demos/`](https://github.com/sunsided/tempering/tree/main/demos)).
+- Tactical AI: squad formations against threat, cover and line of sight, re-planned while the
+  game runs ([`tactical_formation`](https://github.com/sunsided/tempering/tree/main/examples/tactical_formation)).
+- Soft bodies without a physics engine: ropes, cloth and jelly with XPBD, projective
+  dynamics or hyperelastic tetrahedra that degrade instead of dropping frames
+  ([`xpbd_scenes`](https://github.com/sunsided/tempering/tree/main/examples/xpbd_scenes), [`soft_body_tet`](https://github.com/sunsided/tempering/tree/main/examples/soft_body_tet)).
+- Deterministic lockstep and replays: integer energies and portable generators give
+  bit-identical runs on every platform, so peers and replay files agree on the result.
+- Construction puzzles: the static FEM solve that scores designs in the bridge demo can
+  just as well judge whether a player's bridge or tower holds, and show where it is stressed.
+
+**Further afield.**
+
+- On-device optimization on microcontrollers without an FPU or allocator: re-planning a
+  timetable or a sensor schedule on a Cortex-M0 ([`embedded_fixed`](https://github.com/sunsided/tempering/tree/main/examples/embedded_fixed)).
+- Control loops and robotics, where each tick has a hard work budget: footstep or grasp
+  placement, formation flying, re-planning between control cycles.
+- Digital twins: tracking material stiffness from measurements with a Kalman filter over
+  FEM solves ([`kalman_stiffness`](https://github.com/sunsided/tempering/tree/main/examples/kalman_stiffness)), or bounding a deflection under
+  uncertain loads ([`uncertain_loads`](https://github.com/sunsided/tempering/tree/main/examples/uncertain_loads)).
+- Interactive design tools in the browser: layouts, seating plans or floor plans that
+  improve while the user drags things around, at frame rate and in WebAssembly.
+- Classic annealing territory that also fits the move-and-undo model: chip and FPGA
+  placement, map label placement, graph drawing, keyboard layouts, lattice protein folding.
+
 ## What is different about the annealer
 
 Most annealing crates ask for a new candidate state per iteration and evaluate it from
