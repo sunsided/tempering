@@ -101,8 +101,8 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup target add "$TARGET"
-      # The integration examples run on a host only: their dependencies need std.
-      - run: cargo build --workspace --target "$TARGET" --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+      # The integration examples and femto-faer run on a host only: their dependencies need std.
+      - run: cargo build --workspace --target "$TARGET" --exclude femto-faer --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - name: Checkpoints (serde) without an allocator
         run: cargo build --target "$TARGET" -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
 
