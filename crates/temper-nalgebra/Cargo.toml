@@ -14,7 +14,7 @@ categories = ["no-std::no-alloc", "algorithms", "mathematics", "science"]
 [dependencies]
 temper-san.workspace = true
 rand_core.workspace = true
-nalgebra = { version = ">=0.33.2, <0.35", default-features = false, features = ["libm"] }
+nalgebra = { version = ">=0.33.2, <0.36", default-features = false, features = ["libm"] }
 
 [dev-dependencies]
 temper-core.workspace = true
