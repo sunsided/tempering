@@ -86,7 +86,8 @@ which are listed in `exclude_re` with the reason each cannot change behavior. Th
 for the others pin boundaries the existing tests missed: a sample exactly equal to the
 acceptance ratio, a frozen tie whose sample equals the Hastings correction, a degenerate
 triangle exactly at the bound, the material checks one condition at a time, and the bit
-layout of `QuboState::randomize`. The last run: 418 caught, 0 missed, 113 unviable.
+layout of `QuboState::randomize`. The last run, which includes the isoparametric elements and facets from main: 499 caught,
+0 missed, 152 unviable.
 
 ## Miri
 

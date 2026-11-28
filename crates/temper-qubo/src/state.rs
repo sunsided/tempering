@@ -368,4 +368,21 @@ mod tests {
             state.model().energy(state.bits())
         );
     }
+
+    /// A move of several variables is charged one unit per variable plus every row entry
+    /// it scans for their pair coefficients.
+    #[test]
+    fn multi_flips_charge_each_variable_and_every_scan() {
+        let state = QuboState::new(chain());
+        let change = Move::of(&[0, 2, 5]).unwrap();
+        let scanned: u64 = [(0, 2), (0, 5), (2, 5)]
+            .iter()
+            .map(|&(first, second)| state.model().pair(first, second).1)
+            .sum();
+
+        assert_eq!(
+            ReversibleProblem::evaluate(&state, &change).work_units,
+            3 + scanned
+        );
+    }
 }

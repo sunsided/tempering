@@ -173,3 +173,53 @@ where
         Ok(density * S::from_f64(F::REFERENCE_MEASURE))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Edge3, Facet, raw_density};
+    use crate::Error;
+    use crate::element::Integrable;
+    use crate::element::shape::Line3;
+    use crate::testing::{assert_all_close, assert_close};
+
+    /// A straight quadratic edge from the origin to `(3, 4)`, five long.
+    fn slanted() -> Edge3<f64> {
+        Edge3::new([[0.0, 0.0], [3.0, 4.0], [1.5, 2.0]]).unwrap()
+    }
+
+    /// The right normal of a straight edge is its direction turned clockwise, of unit
+    /// length, everywhere along the edge.
+    #[test]
+    fn right_normal_turns_the_direction_clockwise() {
+        for xi in [-0.5, 0.0, 0.25, 0.75] {
+            assert_all_close(&slanted().right_normal([xi]), &[0.8, -0.6], 1e-14);
+        }
+    }
+
+    /// Integrating a constant gives the constant times the length.
+    #[test]
+    fn constants_integrate_to_constant_times_length() {
+        let integral = slanted().integrate(&Edge3::<f64>::rule(), |_| 2.0).unwrap();
+
+        assert_close(integral, 10.0, 1e-13);
+    }
+
+    /// A density is admissible only if it is finite and strictly above the threshold.
+    #[test]
+    fn density_must_exceed_the_threshold() {
+        let edge = slanted();
+        let density = raw_density::<f64, Line3, 2, 1, 3>(&edge.nodes, [0.25]);
+        let at_threshold = Facet {
+            threshold: density,
+            ..edge
+        };
+        let collapsed = Facet {
+            nodes: [[1.0, 1.0]; 3],
+            ..edge
+        };
+
+        assert_eq!(at_threshold.density([0.25]), Err(Error::InvertedElement));
+        assert_eq!(collapsed.density([0.25]), Err(Error::InvertedElement));
+        assert!(edge.density([0.25]).is_ok());
+    }
+}
