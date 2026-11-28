@@ -19,7 +19,7 @@ alloc = ["nalgebra/alloc", "dep:femto-solve"]
 [dependencies]
 femto-core.workspace = true
 femto-solve = { workspace = true, optional = true }
-nalgebra = { version = ">=0.33.2, <0.35", default-features = false, features = ["libm"] }
+nalgebra = { version = ">=0.33.2, <0.36", default-features = false, features = ["libm"] }
 
 [[test]]
 name = "it"
