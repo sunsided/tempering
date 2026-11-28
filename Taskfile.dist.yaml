@@ -172,6 +172,7 @@ tasks:
       - task: lint:separators
       - task: lint:readme
       - task: lint:mermaid
+      - task: lint:review
       - task: lint:license
       - task: lint:typos
       - task: lint:actions
@@ -210,6 +211,16 @@ tasks:
     cmds:
       # Passes without mermaid-cli when there are no diagrams; set MMDC to override the command.
       - python3 scripts/lint-mermaid.py
+
+  lint:review:
+    desc: Check that the docs/review/ index and the generated Copilot instructions are current
+    cmds:
+      - python3 scripts/review-index.py --check
+
+  review:index:
+    desc: Regenerate docs/review/README.md and .github/instructions/ from the review topics
+    cmds:
+      - python3 scripts/review-index.py
 
   lint:branch:
     desc: Check the branch name against the branching model (BRANCH=..., default current)

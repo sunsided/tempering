@@ -1,0 +1,19 @@
+---
+applyTo: "demos/**,.github/workflows/demos.yml"
+---
+
+<!-- generated from docs/review/demos.md by scripts/review-index.py; edit the source instead -->
+
+# Demos
+
+- `demos/` is its own Cargo workspace with its own lockfile and `deny.toml`. No crate of
+  the main workspace may depend on Bevy, wasm-bindgen or anything in `demos/`
+  ([ADR 0011](../adr/0011-engine-integration-outside-core.md)).
+- Engine-neutral logic (sessions, pacing, telemetry) belongs in `tempering::live`; the demo
+  crates only map it onto Bevy or a canvas page.
+- `wasm-bindgen` is pinned with `=` to the CLI version `build-web.sh` and CI install. Bump
+  both together; Dependabot ignores it on purpose.
+- `task demos:check` mirrors the `check` job of `demos.yml`; `task demos:smoke` loads both
+  pages in headless Chrome like the `web` job. Keep them in sync.
+- The demos inherit the project license from `demos/Cargo.toml`, which must match the
+  root expression.
