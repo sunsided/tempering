@@ -27,6 +27,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "beb9e990c0a33699f1984d85a6abead615ccc72dd8130bf3e15dcabe2ca149c9"
 
 [[package]]
+name = "amaze"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "daca7bb06b4e767c9933a10875226ff3147610af2d903df92a7f7a0f3b66502f"
+dependencies = [
+ "rand",
+]
+
+[[package]]
 name = "anes"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -876,6 +885,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "maze-zones"
+version = "0.1.0"
+dependencies = [
+ "amaze",
+ "rand_core",
+ "temper-methods",
+ "temper-moves",
+ "temper-san",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1253,6 +1273,7 @@ version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
 dependencies = [
+ "chacha20",
  "getrandom",
  "rand_core",
 ]
@@ -1528,6 +1549,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tactical-formation"
+version = "0.1.0"
+dependencies = [
+ "rand_core",
+ "temper-methods",
+ "temper-moves",
+ "temper-san",
+]
+
+[[package]]
 name = "temper-core"
 version = "0.1.0"
 dependencies = [
@@ -1552,6 +1583,28 @@ dependencies = [
  "libm",
  "proptest",
  "temper-core",
+]
+
+[[package]]
+name = "temper-methods"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "rand_core",
+ "temper-core",
+ "temper-moves",
+ "temper-san",
+]
+
+[[package]]
+name = "temper-moves"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "rand_core",
+ "temper-san",
 ]
 
 [[package]]

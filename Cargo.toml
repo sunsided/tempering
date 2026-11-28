@@ -17,6 +17,8 @@ publish = false
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
 temper-san = { path = "crates/temper-san", version = "0.1.0" }
 temper-factors = { path = "crates/temper-factors", version = "0.1.0" }
+temper-moves = { path = "crates/temper-moves", version = "0.1.0" }
+temper-methods = { path = "crates/temper-methods", version = "0.1.0" }
 temper-gradient = { path = "crates/temper-gradient", version = "0.1.0" }
 femto = { path = "crates/femto", version = "0.1.0" }
 femto-core = { path = "crates/femto-core", version = "0.1.0" }
