@@ -4,6 +4,7 @@ description = "Bevy plugin that advances temper solvers by a work budget per fra
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
