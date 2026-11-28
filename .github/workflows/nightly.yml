@@ -1,5 +1,6 @@
 # Slow and cross-platform checks that would only add noise to a pull request.
-# Keep in sync with the `test:statistical`, `test:replay`, `test:prop`, `verify:kani`,
+# The cross-platform replay runs live in replay.yml.
+# Keep in sync with the `test:statistical`, `test:prop`, `verify:kani`,
 # `verify:miri`, `test:mutants`, `fuzz` and `bench:regression` tasks in Taskfile.dist.yaml.
 name: Nightly
 
@@ -33,27 +34,6 @@ jobs:
           persist-credentials: false
       - name: Success rates on the 20-city reference tour
         run: cargo test --release -p temper-san --test statistical -- --ignored
-
-  replay:
-    name: replay (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    env:
-      # Float traces must match the recorded bit patterns, not only within tolerance.
-      TEMPER_REPLAY_STRICT: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Replay fixtures, unoptimized
-        run: cargo test -p temper-san --test it replay
-      - name: Replay fixtures, optimized
-        run: cargo test --release -p temper-san --test it replay
 
   proptest:
     name: property tests (10000 cases)
