@@ -1,6 +1,6 @@
 [package]
 name = "tempering-fuzz"
-description = "cargo-fuzz targets for the temper and femto crates."
+description = "cargo-fuzz targets for the tempering and femto crates."
 version = "0.0.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"

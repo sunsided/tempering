@@ -17,7 +17,7 @@ pub struct Solver<S: Session + Send + Sync + 'static>(pub S);
 
 /// Marks a solver that is not advanced until the marker is removed.
 ///
-/// Pausing does not change where the run goes, only when: temper solvers do not depend on
+/// Pausing does not change where the run goes, only when: tempering and femto solvers do not depend on
 /// how their work is spread over frames.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Paused;

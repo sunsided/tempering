@@ -56,7 +56,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "temper: texture atlas".into(),
+                title: "tempering: texture atlas".into(),
                 resolution: (1400, 820).into(),
                 ..default()
             }),

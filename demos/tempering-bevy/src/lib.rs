@@ -1,6 +1,6 @@
-//! Bevy plugin that advances temper solvers by a work budget per frame.
+//! Bevy plugin that advances tempering and femto solvers by a work budget per frame.
 //!
-//! A temper solver never runs to completion in one call: it is advanced by a budget and
+//! A tempering or femto solver never runs to completion in one call: it is advanced by a budget and
 //! resumes exactly where it stopped. That fits a game loop, where each frame can afford a
 //! few milliseconds of optimization. This crate is the Bevy side of that, and the only
 //! place in the repository that depends on Bevy. Everything engine-neutral (sessions,

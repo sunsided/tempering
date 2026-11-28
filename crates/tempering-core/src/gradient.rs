@@ -2,8 +2,8 @@
 //! allocation.
 //!
 //! Annealing settles discrete decisions; gradients settle continuous ones. This module holds
-//! the continuous half of that split, written in the same style as the rest of `temper`:
-//! `#![no_std]`, no heap, no `unsafe`, every solver resumable under a
+//! the continuous half of that split, written in the same style as the rest of the tempering
+//! and femto crates: `#![no_std]`, no heap, no `unsafe`, every solver resumable under a
 //! [`crate::Budget`].
 //!
 //! ```mermaid

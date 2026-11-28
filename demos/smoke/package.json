@@ -1,5 +1,5 @@
 {
-  "name": "temper-demos-smoke",
+  "name": "tempering-demos-smoke",
   "private": true,
   "description": "Loads each browser demo in headless Chromium and checks that it animates without errors.",
   "type": "module",

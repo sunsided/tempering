@@ -1,6 +1,6 @@
 # Demos
 
-Live views of temper solvers, in a Cargo workspace of their own: Bevy and the browser
+Live views of tempering and femto solvers, in a Cargo workspace of their own: Bevy and the browser
 toolchain are heavy, and the main workspace (`no_std`, cross-built for Cortex-M) must never
 depend on them. Everything engine-neutral lives in
 [`tempering::live`](../crates/tempering/src/live.rs) in the main workspace; the crates here only map it

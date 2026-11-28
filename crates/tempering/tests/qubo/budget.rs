@@ -45,7 +45,7 @@ where
     (run.sample.bits.to_vec(), run.sample.energy, steps)
 }
 
-/// Annealing stops after exactly `n` proposals, for a closure and for a `temper` budget.
+/// Annealing stops after exactly `n` proposals, for a closure and for a `tempering-core` budget.
 #[test]
 fn annealing_runs_exactly_the_limit() {
     let qubo = assignment_model();

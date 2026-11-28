@@ -58,7 +58,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "temper: truss bridge".into(),
+                title: "tempering: truss bridge".into(),
                 resolution: (1400, 900).into(),
                 ..default()
             }),

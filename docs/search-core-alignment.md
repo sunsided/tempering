@@ -54,8 +54,8 @@ Nothing in `tempering-core` changed shape. The optional feature `search-core` (o
 
 | Direction | Conversion |
 |---|---|
-| `temper` budget used by a search | `impl search_core::Budget<Work> for tempering_core::Budget`: exhausted once the limited counter reaches the limit |
-| `search-core` budget used by a `temper` solver | `search::advance_under(budget, unit, \|b\| solver.advance(.., b))`: asks the budget before every `unit` of work (usually `Budget::Steps(1)`), sums the `Progress` |
+| `tempering-core` budget used by a search | `impl search_core::Budget<Work> for tempering_core::Budget`: exhausted once the limited counter reaches the limit |
+| `search-core` budget used by a tempering or femto solver | `search::advance_under(budget, unit, \|b\| solver.advance(.., b))`: asks the budget before every `unit` of work (usually `Budget::Steps(1)`), sums the `Progress` |
 | Outcome | `impl From<StopReason> for search_core::Status`: `BudgetExhausted` is `OutOfBudget`, the rest is `Finished` |
 
 `advance_under` asks a solver with an empty budget when the outer budget is exhausted. That

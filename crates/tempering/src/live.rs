@@ -1,4 +1,4 @@
-//! Engine-neutral frame driver for temper solvers.
+//! Engine-neutral frame driver for tempering and femto solvers.
 //!
 //! A game loop, a browser `requestAnimationFrame` callback and a Bevy system all want the
 //! same thing from a solver: spend a bounded amount of work per frame, then show what

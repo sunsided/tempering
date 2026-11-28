@@ -6,7 +6,7 @@ use tempering_core::{Budget, Error, Progress};
 ///
 /// Implementations own everything the run needs between frames (state, schedule, random
 /// number generator), so a frame is one call with a budget and nothing else. The budget is
-/// decremented in place and never overdrawn, the contract of every temper solver.
+/// decremented in place and never overdrawn, the contract of every tempering and femto solver.
 pub trait Session {
     /// Advances the run until `budget` is exhausted or the run is complete.
     ///

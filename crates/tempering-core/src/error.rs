@@ -1,8 +1,8 @@
-//! The static error type shared by all `temper` crates.
+//! The static error type shared by the tempering and femto crates.
 
 use core::fmt;
 
-/// Errors reported by `temper` solvers and their supporting contracts.
+/// Errors reported by tempering and femto solvers and their supporting contracts.
 ///
 /// The type is `Copy`, carries no heap-allocated payload and formats without allocation, so
 /// it is usable on targets without an allocator and cheap to return from hot loops.

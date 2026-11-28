@@ -1,6 +1,6 @@
 [package]
 name = "tempering-bevy"
-description = "Bevy plugin that advances temper solvers by a work budget per frame."
+description = "Bevy plugin that advances tempering and femto solvers by a work budget per frame."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -42,7 +42,7 @@ impl Default for PacerSettings {
 /// browser, `Instant` on a desktop or in Bevy) and passes it to [`record`](Self::record). The same sequence of measurements therefore gives the same
 /// budgets on every platform, which keeps tests deterministic.
 ///
-/// Since temper solvers do not depend on how their work is sliced, pacing changes how fast a
+/// Since tempering and femto solvers do not depend on how their work is sliced, pacing changes how fast a
 /// run progresses, never where it goes.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pacer {

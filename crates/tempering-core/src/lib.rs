@@ -1,4 +1,4 @@
-//! Shared execution contracts for the `temper` solver family.
+//! Shared execution contracts for the tempering and femto solvers.
 //!
 //! This crate holds only what every solver needs regardless of the mathematics it implements:
 //!

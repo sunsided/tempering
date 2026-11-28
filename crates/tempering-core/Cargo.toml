@@ -1,6 +1,6 @@
 [package]
 name = "tempering-core"
-description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the temper solvers."
+description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the tempering and femto solvers."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
