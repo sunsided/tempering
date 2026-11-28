@@ -14,7 +14,7 @@
 //! The grid comes from [`fem_validation::grid::rectangle`] and reaches past the right wall
 //! far enough to hold the handle. Cells that are neither cup nor liquid are air and dropped,
 //! and so are the nodes only they used, so every node of the mesh carries heat capacity.
-//! The handle follows the grid squares, so its round edges are stepped.
+//! The handle follows whole grid squares, so its round edges are stepped.
 
 use fem_validation::grid::rectangle;
 use femto::Error;
@@ -82,10 +82,15 @@ impl Cup {
         let mut cells = Vec::new();
         let mut regions = Vec::new();
 
-        for cell in &grid.cells {
-            if let Some(region) = classify(centroid(&grid.nodes, cell)) {
-                cells.push(*cell);
-                regions.push(region);
+        // The grid splits every square into two triangles, stored one after the other. Both
+        // halves of a square go to the same region, decided at the square's centre: deciding
+        // per triangle would leave single triangles sticking out of the handle's stepped edge.
+        for square in grid.cells.as_chunks::<2>().0 {
+            let [a, b] = square.map(|cell| centroid(&grid.nodes, &cell));
+
+            if let Some(region) = classify([f64::midpoint(a[0], b[0]), f64::midpoint(a[1], b[1])]) {
+                cells.extend_from_slice(square);
+                regions.extend([region; 2]);
             }
         }
 
