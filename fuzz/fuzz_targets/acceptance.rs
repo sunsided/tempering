@@ -12,7 +12,7 @@
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
 use temper_fuzz::rng::Replay;
-use temper_san::{
+use tempering::{
     Acceptance, Descent, FixedGeometric, FixedLogProbability, FixedTemperature, Geometric,
     Metropolis, Real, Schedule, StrictDescent, Threshold, accept_integer, accept_integer_hastings,
     decide, log_acceptance,

@@ -6,7 +6,7 @@ use core::fmt;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
     /// The annealer rejected a setting or met a value it cannot work with.
-    Anneal(temper_san::Error),
+    Anneal(tempering::Error),
     /// The finite element solve failed, for example because a buffer has the wrong size.
     Fem(femto::Error),
     /// The stiffness solve ran into its iteration limit before reaching its tolerance.
@@ -28,8 +28,8 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
-impl From<temper_san::Error> for Error {
-    fn from(inner: temper_san::Error) -> Self {
+impl From<tempering::Error> for Error {
+    fn from(inner: tempering::Error) -> Self {
         Self::Anneal(inner)
     }
 }

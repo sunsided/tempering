@@ -16,7 +16,7 @@ default = []
 std = []
 
 [dependencies]
-temper-san.workspace = true
+tempering.workspace = true
 rand_core.workspace = true
 
 [[bin]]

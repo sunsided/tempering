@@ -128,9 +128,9 @@ jobs:
       # std-only `faer` feature of femto is off by default, so femto builds as no_std.
       - run: cargo build --workspace --target "$TARGET" --exclude temper-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - name: The no_std adapter and QUBO features
-        run: cargo build --target "$TARGET" -p temper-san -p femto --features temper-san/nalgebra,temper-san/qubo,femto/nalgebra,femto/glam,femto/gradient
+        run: cargo build --target "$TARGET" -p tempering -p femto --features tempering/nalgebra,tempering/qubo,femto/nalgebra,femto/glam,femto/gradient
       - name: Checkpoints (serde) without an allocator
-        run: cargo build --target "$TARGET" -p temper-core -p temper-san -p femto --features temper-core/serde,temper-san/serde,femto/serde
+        run: cargo build --target "$TARGET" -p temper-core -p tempering -p femto --features temper-core/serde,tempering/serde,femto/serde
 
   embedded:
     name: embedded (thumbv6m firmware)

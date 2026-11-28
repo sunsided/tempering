@@ -12,7 +12,7 @@ publish.workspace = true
 [dependencies]
 fem-validation = { path = "../fem_validation" }
 minikalman = { version = "0.9.1", default-features = false, features = ["alloc", "libm"] }
-temper-san.workspace = true
+tempering.workspace = true
 rand_core.workspace = true
 femto.workspace = true
 

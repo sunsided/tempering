@@ -12,10 +12,10 @@
 //! - treasures sit in dead ends, spread out,
 //! - spawners keep away from the entrance and from each other and guard the treasures.
 //!
-//! The moves come from `temper_san::moves`: a [`Swaps`](temper_san::moves::Swaps) of two zones,
+//! The moves come from `tempering::moves`: a [`Swaps`](tempering::moves::Swaps) of two zones,
 //! mixed with [`Places`], which moves one zone to any cell. The zones form a
-//! [`Sequence`](temper_san::moves::Sequence) of cells, so the library's swap applies directly.
-//! A `TabuSearch` from `temper_san::methods` over the same moves serves as a second
+//! [`Sequence`](tempering::moves::Sequence) of cells, so the library's swap applies directly.
+//! A `TabuSearch` from `tempering::methods` over the same moves serves as a second
 //! solver.
 //!
 //! The library is `no_std` and allocation-free; the `std` feature adds the import from

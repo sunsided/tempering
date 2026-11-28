@@ -11,7 +11,7 @@ delta. Requiring deltas, on the other hand, makes simple problems hard to write.
 
 ## Decision
 
-`temper-san` has two problem shapes. `ReversibleProblem::evaluate(&self, mv)` returns an
+`tempering` has two problem shapes. `ReversibleProblem::evaluate(&self, mv)` returns an
 `Evaluation { delta, work_units }` before the move is applied; `apply` receives that delta.
 `TransactionalProblem { begin, commit, rollback }` lets apply-first problems compute the
 delta after applying. Every `ReversibleProblem` is a `TransactionalProblem` through a blanket

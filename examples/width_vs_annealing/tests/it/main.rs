@@ -63,7 +63,7 @@ fn annealing_reaches_the_optimum() {
 /// The constant-time evaluation of a swap agrees with re-pricing the whole route.
 #[test]
 fn swap_deltas_match_full_evaluation() {
-    use temper_san::ReversibleProblem;
+    use tempering::ReversibleProblem;
 
     let town = Town::example();
     let mut route = annealing::Route::new(&town, (0..town.packages().len()).collect());

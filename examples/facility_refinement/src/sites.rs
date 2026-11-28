@@ -1,6 +1,6 @@
 //! The deterministic set of customers the example serves.
 
-use temper_san::rng::SplitMix64;
+use tempering::rng::SplitMix64;
 
 use crate::{CUSTOMERS, MAP};
 

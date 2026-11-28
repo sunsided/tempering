@@ -5,10 +5,10 @@
 
 use amaze::generators::RecursiveBacktracker4;
 use maze_zones::{Direction, Maze, Places, Report, Role, ZONES, ZoneMove, Zones, from_amaze};
-use temper_san::methods::TabuSearch;
-use temper_san::moves::{Mix, Swaps};
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Annealer, Budget, Error, Geometric, Symmetric};
+use tempering::methods::TabuSearch;
+use tempering::moves::{Mix, Swaps};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Annealer, Budget, Error, Geometric, Symmetric};
 
 /// Columns of the maze.
 const WIDTH: usize = 12;

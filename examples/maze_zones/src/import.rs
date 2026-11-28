@@ -1,7 +1,7 @@
 //! Building a [`Maze`] from an `amaze` wall grid.
 
 use amaze::preamble::{Direction4, GridCoord2D, Wall4Grid};
-use temper_san::Error;
+use tempering::Error;
 
 use crate::{Direction, Maze};
 

@@ -13,7 +13,7 @@ use femto::solve::preconditioner::{Identity, Jacobi};
 use femto::solve::{ConjugateGradient, Criteria, CsrMut, CsrView, Diagonal, Workspace};
 use libfuzzer_sys::fuzz_target;
 use temper_fuzz::capped;
-use temper_san::Budget;
+use tempering::Budget;
 
 /// One fuzz case: the three CSR arrays, vectors to multiply with and entries to touch.
 #[derive(Debug, Arbitrary)]

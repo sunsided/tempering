@@ -347,7 +347,7 @@ dependencies = [
  "criterion",
  "proptest",
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -380,7 +380,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "semihosting",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -452,7 +452,7 @@ version = "0.1.0"
 dependencies = [
  "rand_core",
  "temper-core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -798,7 +798,7 @@ dependencies = [
  "femto",
  "minikalman",
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -841,7 +841,7 @@ version = "0.1.0"
 dependencies = [
  "amaze",
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -1325,7 +1325,7 @@ dependencies = [
  "proptest",
  "rand_core",
  "stats_alloc",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -1581,7 +1581,7 @@ name = "tactical-formation"
 version = "0.1.0"
 dependencies = [
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -1603,11 +1603,11 @@ dependencies = [
  "criterion",
  "planning-qubo",
  "rand_core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
-name = "temper-san"
+name = "tempering"
 version = "0.1.0"
 dependencies = [
  "allocation-counter",
@@ -1722,7 +1722,7 @@ dependencies = [
  "femto",
  "rand_core",
  "temper-core",
- "temper-san",
+ "tempering",
 ]
 
 [[package]]
@@ -1800,7 +1800,7 @@ version = "0.1.0"
 dependencies = [
  "rand_core",
  "temper-core",
- "temper-san",
+ "tempering",
  "width-search",
 ]
 

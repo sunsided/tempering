@@ -28,7 +28,7 @@ and may change rounding; the scalar path remains the reference.
 
 ## Consequences
 
-- Replay fixtures (`crates/temper-san/tests/fixtures/*.trace`) pin tier 2; the replay
+- Replay fixtures (`crates/tempering/tests/fixtures/*.trace`) pin tier 2; the replay
   workflow replays them strictly on x86-64 and aarch64 Linux, Windows and macOS and on five
   emulated targets. The one known exception, x87-only i586, is listed in
   [docs/determinism.md](../determinism.md).

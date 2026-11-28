@@ -3,7 +3,7 @@
 //! 32 rectangular rooms on a 128 by 128 grid start as a random, overlapping scatter and are
 //! annealed into a layout that can be built: no two rooms overlap, nothing sticks out of the
 //! grid and every room can be walked to from the entrance. The example exists to show what
-//! `temper-san` is built around: a proposal is *evaluated on the untouched state* from the
+//! `tempering` is built around: a proposal is *evaluated on the untouched state* from the
 //! few energy terms it affects, and only accepted moves mutate anything.
 //!
 //! # The problem
@@ -112,7 +112,7 @@
 //!
 //! assert!(outcome.best.total() < outcome.initial.total());
 //! assert_eq!(dungeon.breakdown(), outcome.best);
-//! # Ok::<(), temper_san::Error>(())
+//! # Ok::<(), tempering::Error>(())
 //! ```
 
 #![no_std]

@@ -1,7 +1,7 @@
 //! The squad, its objective and its moves.
 
-use temper_san::moves::{Float, Nudge, Point, Sequence, SequenceMove, Swap};
-use temper_san::{Evaluation, ReversibleProblem, Snapshot};
+use tempering::moves::{Float, Nudge, Point, Sequence, SequenceMove, Swap};
+use tempering::{Evaluation, ReversibleProblem, Snapshot};
 
 use crate::Battlefield;
 use crate::battlefield::distance;

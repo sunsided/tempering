@@ -1,6 +1,6 @@
 // Drives the WebAssembly annealer from requestAnimationFrame and draws what it reports.
 // The Rust side never reads a clock: this page measures each frame and reports the time
-// back, and the pacer in `temper_san::live` turns that into the next frame's work budget.
+// back, and the pacer in `tempering::live` turns that into the next frame's work budget.
 
 import init, { AtlasDemo } from "./pkg/web_atlas.js";
 

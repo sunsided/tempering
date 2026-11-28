@@ -1,8 +1,8 @@
-//! The transactional contract of `temper-san`, checked on the bridge.
+//! The transactional contract of `tempering`, checked on the bridge.
 
-use temper_san::contract::{rollback_restores, trial_residual};
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Proposal, TransactionalProblem};
+use tempering::contract::{rollback_restores, trial_residual};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Proposal, TransactionalProblem};
 use truss_bridge::moves::Redesign;
 
 use crate::{ground, scramble};

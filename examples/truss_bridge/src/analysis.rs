@@ -5,7 +5,7 @@ use femto::boundary::DofMask;
 use femto::operator::Constrained;
 use femto::solve::preconditioner::Jacobi;
 use femto::solve::{ConjugateGradient, Criteria, Workspace};
-use temper_san::StopReason;
+use tempering::StopReason;
 
 use crate::Error;
 use crate::design::Design;

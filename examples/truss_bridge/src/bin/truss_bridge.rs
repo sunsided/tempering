@@ -13,7 +13,7 @@
 
 use std::fmt::Write as _;
 
-use temper_san::Budget;
+use tempering::Budget;
 use truss_bridge::analysis::Response;
 use truss_bridge::layout::MOVABLE;
 use truss_bridge::layout::{COLUMNS, NODES, PIN, ROLLER, ROWS, is_anchor, node};

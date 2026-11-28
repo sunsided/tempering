@@ -4,7 +4,7 @@
 //! the random stream or of rounding does not break the test, while a real regression does.
 //! One seed keeps the test under twenty seconds in a debug build; the README lists others.
 
-use temper_san::Budget;
+use tempering::Budget;
 use truss_bridge::{Outcome, Session, Settings};
 
 /// Runs the default scenario in frames of 20 000 work units, like the binary.

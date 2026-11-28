@@ -21,7 +21,7 @@ use crate::gradient::vector::{add_scaled, copy_shifted};
 ///   [`Lbfgs`](crate::gradient::Lbfgs) treats it as a rejected step.
 /// - Both methods are pure: they depend on `x` and on the state of `self` only.
 ///
-/// The methods are infallible on purpose, like the problem traits of `temper-san`: the
+/// The methods are infallible on purpose, like the problem traits of `tempering`: the
 /// common failure, an undefined point, already has a representation in the value.
 pub trait Differentiable<F> {
     /// Number of unknowns.

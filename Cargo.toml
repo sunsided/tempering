@@ -15,7 +15,7 @@ publish = false
 
 [workspace.dependencies]
 temper-core = { path = "crates/temper-core", version = "0.1.0" }
-temper-san = { path = "crates/temper-san", version = "0.1.0" }
+tempering = { path = "crates/tempering", version = "0.1.0" }
 femto = { path = "crates/femto", version = "0.1.0" }
 search-core = { version = "0.3.2", default-features = false }
 planning-qubo = "0.2.0"

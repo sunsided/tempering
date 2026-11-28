@@ -1,7 +1,7 @@
 //! The moves of the packing problem and the kernel that proposes them.
 
 use rand_core::Rng;
-use temper_san::Proposal;
+use tempering::Proposal;
 
 use crate::{ATLAS, Atlas, Placement, RECTS};
 
@@ -98,7 +98,7 @@ const SHIFT_REACH: u32 = 48;
 ///
 /// Every component is its own inverse or draws offsets from a distribution that is symmetric
 /// around zero, so the kernel is symmetric and can be wrapped in
-/// [`Symmetric`](temper_san::Symmetric). A translation whose target would leave the atlas is
+/// [`Symmetric`](tempering::Symmetric). A translation whose target would leave the atlas is
 /// turned into one that stays in place rather than being clamped to the edge, because
 /// clamping would make edge positions more likely to be proposed than to be left.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

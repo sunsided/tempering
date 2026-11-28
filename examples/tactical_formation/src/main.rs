@@ -4,11 +4,11 @@
 //! Usage: `tactical_formation [seed]`.
 
 use tactical_formation::{Battlefield, Formation, HEIGHT, LAYOUT, Report, UNITS, Unit, WIDTH};
-use temper_san::methods::BasinHopping;
-use temper_san::methods::basin::Settings;
-use temper_san::moves::{Kernel, Mix, Nudges, Step, Swaps};
-use temper_san::rng::Xoshiro256PlusPlus;
-use temper_san::{Annealer, Budget, Error, Geometric, StopReason, Symmetric};
+use tempering::methods::BasinHopping;
+use tempering::methods::basin::Settings;
+use tempering::moves::{Kernel, Mix, Nudges, Step, Swaps};
+use tempering::rng::Xoshiro256PlusPlus;
+use tempering::{Annealer, Budget, Error, Geometric, StopReason, Symmetric};
 
 /// Proposals of the annealing run.
 const STEPS: u64 = 60_000;
@@ -97,7 +97,7 @@ fn hop(field: &Battlefield, seed: u64) -> Result<Formation<'_>, Error> {
         settings,
         &formation,
         [[0.0; 2]; UNITS],
-        temper_san::Checkpoint::new([[0.0; 2]; UNITS]),
+        tempering::Checkpoint::new([[0.0; 2]; UNITS]),
     )?;
 
     let budget = u32::try_from(STEPS).expect("the step count fits u32");
@@ -108,7 +108,7 @@ fn hop(field: &Battlefield, seed: u64) -> Result<Formation<'_>, Error> {
         &mut rng,
         &mut Budget::Steps(budget),
     )?;
-    temper_san::Snapshot::restore_from(&mut formation, hopping.best().snapshot());
+    tempering::Snapshot::restore_from(&mut formation, hopping.best().snapshot());
 
     Ok(formation)
 }
@@ -146,7 +146,7 @@ fn print_report(formation: &Formation<'_>) {
     println!(
         "  energy {:6.1}: exposure {:5.1}, blind shooters {}, crowded pairs {}, spread {:4.1} tiles, \
          medic {:3.1} tiles off centre, in walls {}",
-        temper_san::ReversibleProblem::energy(formation),
+        tempering::ReversibleProblem::energy(formation),
         report.exposure,
         report.blind_shooters,
         report.crowded_pairs,

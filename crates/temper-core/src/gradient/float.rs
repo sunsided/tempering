@@ -8,7 +8,7 @@ use core::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
 /// Implemented for `f32` and `f64`. Square roots come from the pure-Rust `libm` on every
 /// target, so the same inputs take the same code path on a desktop and on a microcontroller.
 ///
-/// The trait is deliberately small. `temper-san` (`Real`) and `femto` (`Scalar`) have
+/// The trait is deliberately small. `tempering` (`Real`) and `femto` (`Scalar`) have
 /// their own float traits with the same two implementations; this crate depends on
 /// neither, so that refining an annealed state does not pull in the finite element stack
 /// and differentiating a finite element energy does not pull in the annealer.

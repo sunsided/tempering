@@ -1,6 +1,6 @@
 # Rectangle packing
 
-Packs 64 rectangles into a fixed 1024 x 1024 texture atlas with `temper-san`.
+Packs 64 rectangles into a fixed 1024 x 1024 texture atlas with `tempering`.
 
 - **Moves:** translate, rotate, swap.
 - **Penalties:** overlap between rectangles, overflow past the atlas edge.

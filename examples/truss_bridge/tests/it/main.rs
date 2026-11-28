@@ -6,8 +6,8 @@ mod mechanisms;
 mod outcome;
 mod refine;
 
-use temper_san::Proposal;
-use temper_san::rng::Xoshiro256PlusPlus;
+use tempering::Proposal;
+use tempering::rng::Xoshiro256PlusPlus;
 use truss_bridge::moves::Redesign;
 use truss_bridge::{Bridge, Design, Weights};
 
@@ -19,7 +19,7 @@ fn ground() -> Bridge {
 /// Walks `bridge` through `moves` random proposals, each one committed, so that tests see
 /// designs far from the ground structure.
 fn scramble(bridge: &mut Bridge, moves: u32, seed: u64) {
-    use temper_san::TransactionalProblem;
+    use tempering::TransactionalProblem;
 
     let mut rng = Xoshiro256PlusPlus::seed_from_u64(seed);
 

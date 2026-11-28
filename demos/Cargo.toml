@@ -24,7 +24,7 @@ publish = false
 
 [workspace.dependencies]
 temper-core = { path = "../crates/temper-core" }
-temper-san = { path = "../crates/temper-san" }
+tempering = { path = "../crates/tempering" }
 rectangle-packing = { path = "../examples/rectangle_packing" }
 truss-bridge = { path = "../examples/truss_bridge" }
 bridge-session = { path = "bridge-session" }

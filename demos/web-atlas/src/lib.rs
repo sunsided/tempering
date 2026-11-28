@@ -6,7 +6,7 @@
 //! measures how long a frame took and hands the time back, so the same code is tested
 //! natively.
 //!
-//! - [`Demo`]: the engine-neutral core: a run, a [`Pacer`](temper_san::live::Pacer) and the
+//! - [`Demo`]: the engine-neutral core: a run, a [`Pacer`](tempering::live::Pacer) and the
 //!   figures of the last frame.
 //! - [`AtlasDemo`]: the `wasm-bindgen` wrapper exported to JavaScript.
 //!

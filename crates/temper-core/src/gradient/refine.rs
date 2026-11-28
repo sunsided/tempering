@@ -16,7 +16,7 @@
 //! The problem implements [`Parameterized`]: it reads and writes its continuous parameters
 //! as a flat vector, and as a [`Differentiable`] it evaluates its energy at any parameter
 //! vector with the current discrete structure held fixed. Nothing here depends on
-//! `temper-san`: any state with that shape can be refined, including one that was never
+//! `tempering`: any state with that shape can be refined, including one that was never
 //! annealed.
 //!
 //! After [`Refinement::advance`] has written the parameters back, the energy of the problem

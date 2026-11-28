@@ -19,7 +19,7 @@ use minikalman::unscented::builder::{
     KalmanFilterBuilder, KalmanFilterObservationType, KalmanFilterType,
 };
 use rand_core::Rng;
-use temper_san::rng::Xoshiro256PlusPlus;
+use tempering::rng::Xoshiro256PlusPlus;
 
 use crate::Cantilever;
 

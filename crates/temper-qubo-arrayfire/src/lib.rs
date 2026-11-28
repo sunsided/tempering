@@ -1,13 +1,13 @@
-//! Spike: the energies of many `temper_san::qubo` replicas at once, on ArrayFire.
+//! Spike: the energies of many `tempering::qubo` replicas at once, on ArrayFire.
 //!
 //! Parallel tempering and restarts of simulated annealing run many replicas of one QUBO
-//! model. On the CPU, `temper_san::qubo` evaluates each replica on its own, by walking sparse
+//! model. On the CPU, `tempering::qubo` evaluates each replica on its own, by walking sparse
 //! rows. This crate asks whether a GPU can do a whole batch as one dense matrix product,
 //! `H = B X + a`, with the replicas as the columns of `X`, and where that breaks even.
 //!
 //! ```mermaid
 //! flowchart LR
-//!     M["temper_san::qubo::Model"] --> C["Cpu: one row walk per replica"]
+//!     M["tempering::qubo::Model"] --> C["Cpu: one row walk per replica"]
 //!     M --> A["ArrayFire: one B X for the batch"]
 //!     R[Replicas] --> C
 //!     R --> A
@@ -17,7 +17,7 @@
 //!
 //! - [`Replicas`]: the assignments of a batch, column-major, ready to upload.
 //! - [`BatchEnergy`]: the interface, energies only or energies and all local fields.
-//! - [`Cpu`]: the CPU path, the compressed rows of [`temper_san::qubo::Model`].
+//! - [`Cpu`]: the CPU path, the compressed rows of [`tempering::qubo::Model`].
 //! - `ArrayFire` (feature `arrayfire`): the dense batched path on any ArrayFire device.
 //!
 //! # Where it breaks even
@@ -59,7 +59,7 @@
 //!
 //! ```
 //! use planning_qubo::assignment;
-//! use temper_san::qubo::Model;
+//! use tempering::qubo::Model;
 //! use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
 //!
 //! /// Returns the lowest energy of the batch.

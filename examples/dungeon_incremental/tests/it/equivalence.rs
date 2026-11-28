@@ -6,8 +6,8 @@
 
 use dungeon_incremental::{Dungeon, MAX_SHIFT, Move, ROOMS, RoomMoves, SplitMix64};
 use proptest::prelude::{Just, Strategy, any, prop_assert, prop_assert_eq, prop_oneof, proptest};
-use temper_san::contract::{delta_residual, undo_restores};
-use temper_san::{Proposal, ReversibleProblem};
+use tempering::contract::{delta_residual, undo_restores};
+use tempering::{Proposal, ReversibleProblem};
 
 /// Largest number of moves in one random walk.
 const MAX_WALK: usize = 96;

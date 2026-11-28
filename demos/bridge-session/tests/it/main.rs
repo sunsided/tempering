@@ -1,7 +1,7 @@
 //! Integration tests of `bridge-session`.
 
 use bridge_session::{Run, Settings};
-use temper_san::live::{Budget, Pacer, PacerSettings, Session, Telemetry, run_frame};
+use tempering::live::{Budget, Pacer, PacerSettings, Session, Telemetry, run_frame};
 use truss_bridge::layout::{MEMBERS, NODES};
 
 /// Settings of a short run, fast enough for debug builds.

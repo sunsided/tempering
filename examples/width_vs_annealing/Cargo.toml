@@ -1,6 +1,6 @@
 [package]
 name = "width-vs-annealing"
-description = "One courier problem, two solvers: width-based search from width-search and simulated annealing from temper-san, compared on plan cost and work."
+description = "One courier problem, two solvers: width-based search from width-search and simulated annealing from tempering, compared on plan cost and work."
 version.workspace = true
 edition.workspace = true
 # width-search needs Rust 1.86; the workspace MSRV check leaves this example out.
@@ -13,7 +13,7 @@ publish.workspace = true
 [dependencies]
 rand_core.workspace = true
 temper-core.workspace = true
-temper-san.workspace = true
+tempering.workspace = true
 width-search = "0.4.0"
 
 [[test]]

@@ -12,7 +12,7 @@ publish.workspace = true
 [dependencies]
 truss-bridge.workspace = true
 temper-core.workspace = true
-temper-san.workspace = true
+tempering.workspace = true
 
 [[test]]
 name = "it"

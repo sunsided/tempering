@@ -12,7 +12,7 @@ would also couple their release cycles and their compile times.
 
 ## Decision
 
-The annealing family (`temper-san`, `temper-factors`, `temper-qubo`) and the FEM family
+The annealing family (`tempering`, `temper-factors`, `temper-qubo`) and the FEM family
 (`femto`, `femto-core`, `femto-solve`, `femto-dynamics`) are separate crates. Neither family
 depends on the other. Both depend only on the small shared `temper-core` (budgets, work
 counters, errors, workspaces). Code that uses both, such as the SA-plus-FEM bridge demo,

@@ -3,7 +3,7 @@
 
 use facility_refinement::solve::{self, Outcome, Settings};
 use facility_refinement::{DEPOTS, MAP, Placement, sites};
-use temper_san::rng::Xoshiro256PlusPlus;
+use tempering::rng::Xoshiro256PlusPlus;
 
 /// Seed of the customer set.
 const SITES: u64 = 7;

@@ -1,6 +1,6 @@
 //! Designs that cannot carry the load are priced, never crash, and never win.
 
-use temper_san::TransactionalProblem;
+use tempering::TransactionalProblem;
 use truss_bridge::layout::{COLUMNS, MEMBER_NODES, MEMBERS, node};
 use truss_bridge::{Bridge, Design, Section, Weights};
 

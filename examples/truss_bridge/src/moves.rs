@@ -1,7 +1,7 @@
 //! The proposal kernel: change one member's section or nudge one joint.
 
 use rand_core::Rng;
-use temper_san::Proposal;
+use tempering::Proposal;
 
 use crate::bridge::Bridge;
 use crate::catalog::{SECTIONS, Section};
@@ -42,7 +42,7 @@ fn index_below<R: Rng + ?Sized>(rng: &mut R, bound: usize) -> usize {
 /// A step that would leave the allowed range is proposed as a move that changes nothing.
 /// That keeps the kernel symmetric: from every design, each neighbor is proposed with the
 /// same probability as the way back, so plain Metropolis acceptance is correct. Wrap the
-/// generator in [`Symmetric`](temper_san::Symmetric) to hand it to the annealer.
+/// generator in [`Symmetric`](tempering::Symmetric) to hand it to the annealer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Redesign;
 
@@ -86,7 +86,7 @@ impl Proposal<Bridge> for Redesign {
 
 #[cfg(test)]
 mod tests {
-    use temper_san::rng::Xoshiro256PlusPlus;
+    use tempering::rng::Xoshiro256PlusPlus;
 
     use super::*;
     use crate::layout::is_movable;

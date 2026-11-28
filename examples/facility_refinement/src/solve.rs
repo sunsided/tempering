@@ -5,7 +5,7 @@ use core::fmt;
 use rand_core::Rng;
 use temper_core::gradient::{Bounds, Differentiable, LbfgsConfig, Refinement};
 use temper_core::{Budget, StopReason};
-use temper_san::{Annealer, Checkpoint, Geometric, ReversibleProblem, Symmetric};
+use tempering::{Annealer, Checkpoint, Geometric, ReversibleProblem, Symmetric};
 
 use crate::moves::Moves;
 use crate::{DEPOTS, Layout, MAP, Placement};

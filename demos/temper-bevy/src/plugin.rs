@@ -4,7 +4,7 @@ use core::marker::PhantomData;
 
 use bevy_app::{App, Plugin, Update};
 use bevy_ecs::schedule::{IntoScheduleConfigs, SystemSet};
-use temper_san::live::Session;
+use tempering::live::Session;
 
 use crate::{SolverFailed, SolverFinished, advance_solvers};
 

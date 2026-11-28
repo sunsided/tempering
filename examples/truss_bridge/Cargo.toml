@@ -1,6 +1,6 @@
 [package]
 name = "truss-bridge"
-description = "Example: annealing the topology, node positions and section classes of a truss bridge with temper-san, scored by a static femto solve."
+description = "Example: annealing the topology, node positions and section classes of a truss bridge with tempering, scored by a static femto solve."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -15,7 +15,7 @@ default = []
 std = []
 
 [dependencies]
-temper-san.workspace = true
+tempering.workspace = true
 femto.workspace = true
 rand_core.workspace = true
 temper-core = { workspace = true, features = ["gradient"] }

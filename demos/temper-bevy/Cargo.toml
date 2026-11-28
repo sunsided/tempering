@@ -15,7 +15,7 @@ categories = ["game-development", "algorithms"]
 bevy_app.workspace = true
 bevy_ecs.workspace = true
 bevy_platform.workspace = true
-temper-san.workspace = true
+tempering.workspace = true
 
 [dev-dependencies]
 atlas-session.workspace = true

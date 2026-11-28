@@ -10,7 +10,7 @@ on:
     paths:
       - "demos/**"
       - "crates/temper-core/**"
-      - "crates/temper-san/**"
+      - "crates/tempering/**"
       - "examples/rectangle_packing/**"
       - "examples/truss_bridge/**"
       - "crates/femto*/**"

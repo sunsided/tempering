@@ -1,7 +1,7 @@
 //! The proposal: reassign a customer, or shift a depot by a temperature-sized step.
 
 use rand_core::Rng;
-use temper_san::Proposal;
+use tempering::Proposal;
 
 use crate::{CUSTOMERS, DEPOTS, MAP, Move, Placement};
 

@@ -2,7 +2,7 @@
 //!
 //! A courier delivers packages across a grid town ([`town`]). The same instance is handed
 //! to [`width_search`], which plans over actions and states ([`width`]), and to
-//! [`temper_san`], which optimizes the delivery order ([`annealing`]). Both answers are
+//! [`tempering`], which optimizes the delivery order ([`annealing`]). Both answers are
 //! checked and priced by one plan executor, [`Town::execute`].
 //!
 //! The two are not rivals. Width-based search finds a valid plan with no cost model and

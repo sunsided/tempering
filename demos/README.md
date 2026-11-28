@@ -3,14 +3,14 @@
 Live views of temper solvers, in a Cargo workspace of their own: Bevy and the browser
 toolchain are heavy, and the main workspace (`no_std`, cross-built for Cortex-M) must never
 depend on them. Everything engine-neutral lives in
-[`temper_san::live`](../crates/temper-san/src/live.rs) in the main workspace; the crates here only map it
+[`tempering::live`](../crates/tempering/src/live.rs) in the main workspace; the crates here only map it
 onto an engine or a page.
 
 | Crate | Contents |
 |---|---|
 | [`temper-bevy`](temper-bevy) | Bevy plugin: `Solver<S>` components advanced by a fixed or paced budget per frame, `SolverStatus` for HUDs, `Paused`, and `SolverFinished` / `SolverFailed` messages. Depends on `bevy_app`, `bevy_ecs` and `bevy_platform` only. |
 | [`atlas-session`](atlas-session) | The `rectangle_packing` run packaged for the demos: a session from seed and proposal count, drawable layouts with overlaps flagged, packing figures. |
-| [`bridge-session`](bridge-session) | The `truss_bridge` run (annealing scored by a static `femto` solve) as a `temper_san::live::Session`, with cumulative FEM counters, a re-analysis of the best design, and drawings with stresses and displacements. |
+| [`bridge-session`](bridge-session) | The `truss_bridge` run (annealing scored by a static `femto` solve) as a `tempering::live::Session`, with cumulative FEM counters, a re-analysis of the best design, and drawings with stresses and displacements. |
 | [`bevy-atlas`](bevy-atlas) | Bevy app: the current and the best atlas layout drawn with gizmos, and a HUD. |
 | [`web-atlas`](web-atlas) | The same in the browser: a 52 KB WebAssembly module and a canvas page in [`web-atlas/www`](web-atlas/www). |
 | [`bevy-bridge`](bevy-bridge) | Bevy app: the truss bridge being designed, its structure on top and the FEM result below (tension and compression, deformed shape exaggerated forty times), and a HUD with the FEM iterations. |
@@ -19,7 +19,7 @@ onto an engine or a page.
 Both apps show the HUD figures of the research report: current energy, best energy,
 temperature, accepted and rejected proposals, work units per frame, and the solver time per
 frame next to its target. The work-unit budget of each frame comes from
-`temper_san::live::Pacer`, which follows a target time per frame from the measured throughput.
+`tempering::live::Pacer`, which follows a target time per frame from the measured throughput.
 Pacing changes how many frames a run takes, never its path. Seed 2026 ends at the
 documented best energies natively, in Bevy and in the browser: 370,840 (91.0 % fill) for
 the atlas with 2,000,000 proposals, 913.8 kg for the bridge with 40,000.
