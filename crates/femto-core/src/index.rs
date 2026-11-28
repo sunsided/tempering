@@ -7,7 +7,7 @@ use core::fmt::Debug;
 /// Implemented for `u16`, `u32` and `usize`. Meshes and sparse matrices are generic over it
 /// so that a small problem on a microcontroller can keep its connectivity in 16-bit
 /// indices.
-pub trait Index: Copy + Ord + Debug {
+pub trait Index: Copy + Ord + Debug + Default {
     /// Widens the index to `usize`.
     ///
     /// On a target whose `usize` is narrower than the index type, values that do not fit

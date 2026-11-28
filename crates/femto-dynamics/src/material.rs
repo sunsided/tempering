@@ -10,16 +10,19 @@
 //! |---|---|---|
 //! | [`Corotational`] | cheap, exact for rigid rotations, linear in the stretch | rejected with an error |
 //! | [`StableNeoHookean`] | soft bodies with strong volume preservation | handled: energy stays finite and pushes back |
+//! | [`SaintVenantKirchhoff`] | large rotations, moderate strains, thin structures | evaluated, but offers no resistance against collapse |
 //!
-//! Both are parameterized by the Lamé parameters of
+//! All three are parameterized by the Lamé parameters of
 //! [`LinearIsotropic`](femto_core::material::LinearIsotropic) and agree with linear
 //! elasticity for small strains.
 
 mod corotational;
 mod neo_hookean;
+mod saint_venant;
 
 pub use corotational::Corotational;
 pub use neo_hookean::StableNeoHookean;
+pub use saint_venant::SaintVenantKirchhoff;
 
 use femto_core::{Error, Scalar};
 
@@ -71,7 +74,7 @@ mod tests {
     use femto_core::Error;
     use femto_core::material::LinearIsotropic;
 
-    use super::{Corotational, Hyperelastic, StableNeoHookean};
+    use super::{Corotational, Hyperelastic, SaintVenantKirchhoff, StableNeoHookean};
     use crate::tensor::{self, Mat3};
     use crate::testing::{assert_tensor_close, rotation};
 
@@ -204,6 +207,31 @@ mod tests {
     #[test]
     fn stable_neo_hookean_is_consistent() {
         assert_consistent(&StableNeoHookean::new(&linear()).unwrap());
+    }
+
+    /// The St. Venant–Kirchhoff material is consistent and frame indifferent.
+    #[test]
+    fn saint_venant_kirchhoff_is_consistent() {
+        assert_consistent(&SaintVenantKirchhoff::new(&linear()));
+    }
+
+    /// Under uniaxial compression the St. Venant–Kirchhoff resisting stress peaks at a
+    /// stretch of `1 / sqrt(3)` and vanishes at full collapse, where the energy stays
+    /// finite: the documented weakness.
+    #[test]
+    fn saint_venant_kirchhoff_softens_under_compression() {
+        let material = SaintVenantKirchhoff::new(&linear());
+        let squeeze = |stretch: f64| [[stretch, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+        let resistance = |stretch: f64| -material.first_piola(&squeeze(stretch)).unwrap()[0][0];
+        let peak = resistance(1.0 / 3.0_f64.sqrt());
+
+        assert!(peak > resistance(0.7) && peak > resistance(0.4));
+        assert!(resistance(0.0).abs() < 1e-12);
+        assert!(material.energy_density(&squeeze(0.0)).unwrap().is_finite());
+        assert!(
+            (material.energy_density(&squeeze(-1.0)).unwrap()).abs() < 1e-12,
+            "a mirrored element costs no energy"
+        );
     }
 
     /// The corotational material rejects an inverted element; the stable Neo-Hookean one
