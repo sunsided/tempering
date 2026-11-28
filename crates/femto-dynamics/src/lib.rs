@@ -41,9 +41,9 @@
 #![forbid(unsafe_code)]
 
 mod body;
-mod explicit;
 #[cfg(feature = "gradient")]
 mod differentiable;
+mod explicit;
 mod integrator;
 pub mod material;
 mod newton;
@@ -53,9 +53,9 @@ pub mod tensor;
 mod testing;
 
 pub use body::{ElasticBody, gravity_load, lumped_mass};
-pub use explicit::{Explicit, ExplicitScheme};
 #[cfg(feature = "gradient")]
 pub use differentiable::AsDifferentiable;
+pub use explicit::{Explicit, ExplicitScheme};
 pub use femto_core::Error;
 pub use integrator::{Integrator, Scheme, State};
 pub use newton::{Newton, NewtonConfig, NewtonStats, Preconditioning};
