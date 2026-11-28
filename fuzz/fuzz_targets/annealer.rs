@@ -11,10 +11,10 @@
 
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
-use temper_fuzz::capped;
-use temper_fuzz::ring::{Claimed, Ring};
-use temper_fuzz::rng::Replay;
 use tempering::{Annealer, Budget, FixedGeometric, FixedTemperature, StopReason};
+use tempering_fuzz::capped;
+use tempering_fuzz::ring::{Claimed, Ring};
+use tempering_fuzz::rng::Replay;
 
 /// Which counter the budgets of a run limit.
 #[derive(Debug, Clone, Copy, Arbitrary)]

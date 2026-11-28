@@ -12,7 +12,7 @@ use femto::mesh::MeshView;
 use femto::solve::csr::{build_pattern, pattern_capacity};
 use femto::solve::{CsrMut, CsrView, assembly};
 use libfuzzer_sys::fuzz_target;
-use temper_fuzz::capped;
+use tempering_fuzz::capped;
 
 /// One fuzz case: connectivity, problem size and the sizes of the output buffers.
 #[derive(Debug, Arbitrary)]

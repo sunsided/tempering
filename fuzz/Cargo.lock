@@ -145,17 +145,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "temper-fuzz"
-version = "0.0.0"
-dependencies = [
- "arbitrary",
- "femto",
- "libfuzzer-sys",
- "rand_core",
- "tempering",
-]
-
-[[package]]
 name = "tempering"
 version = "0.1.0"
 dependencies = [
@@ -167,6 +156,17 @@ dependencies = [
 [[package]]
 name = "tempering-core"
 version = "0.1.0"
+
+[[package]]
+name = "tempering-fuzz"
+version = "0.0.0"
+dependencies = [
+ "arbitrary",
+ "femto",
+ "libfuzzer-sys",
+ "rand_core",
+ "tempering",
+]
 
 [[package]]
 name = "unicode-ident"

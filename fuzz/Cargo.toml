@@ -1,5 +1,5 @@
 [package]
-name = "temper-fuzz"
+name = "tempering-fuzz"
 description = "cargo-fuzz targets for the temper and femto crates."
 version = "0.0.0"
 edition = "2024"

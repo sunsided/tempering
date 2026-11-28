@@ -13,7 +13,7 @@ use femto::operator::LinearOperator;
 use femto::solve::Diagonal;
 use femto::solve::matrix_free::Diffusion;
 use libfuzzer_sys::fuzz_target;
-use temper_fuzz::capped;
+use tempering_fuzz::capped;
 
 /// One fuzz case: a triangle mesh, a tetrahedron mesh and the vectors to use them with.
 #[derive(Debug, Arbitrary)]
