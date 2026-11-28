@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crate: [temper-core, tempering, femto]
+        crate: [tempering-core, tempering, femto]
     env:
       CRATE: ${{ matrix.crate }}
     steps:
@@ -88,7 +88,7 @@ jobs:
       # modules have no code Miri could find more in than the ordinary tests, only slow runs.
       - name: Library unit tests under Miri
         run: >-
-          cargo +nightly miri test --lib -p temper-core -p tempering -p femto
+          cargo +nightly miri test --lib -p tempering-core -p tempering -p femto
           -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd::
 
   mutants:

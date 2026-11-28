@@ -6,7 +6,7 @@ use std::vec;
 use std::vec::Vec;
 
 use crate::boundary::DofMask;
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 use super::{Explicit, ExplicitScheme};
 use crate::dynamics::State;

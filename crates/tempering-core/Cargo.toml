@@ -1,0 +1,44 @@
+[package]
+name = "tempering-core"
+description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the temper solvers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["no-std", "budget", "optimization", "embedded", "gamedev"]
+categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development"]
+
+[features]
+default = []
+# Reserved for future standard-library integration; enables nothing yet.
+std = []
+# Interoperability with the budgets of the planning-and-search crates, see `tempering_core::search`.
+search-core = ["dep:search-core"]
+# Differentiation contracts, finite-difference checks and a budgeted L-BFGS in `gradient`.
+gradient = ["dep:libm"]
+# `Serialize` and `Deserialize` for budgets, work counters, progress reports and errors.
+serde = ["dep:serde"]
+
+[dependencies]
+search-core = { workspace = true, optional = true }
+libm = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "gradient"
+path = "tests/gradient/main.rs"
+required-features = ["gradient"]
+
+[lints]
+workspace = true

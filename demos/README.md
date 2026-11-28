@@ -8,7 +8,7 @@ onto an engine or a page.
 
 | Crate | Contents |
 |---|---|
-| [`temper-bevy`](temper-bevy) | Bevy plugin: `Solver<S>` components advanced by a fixed or paced budget per frame, `SolverStatus` for HUDs, `Paused`, and `SolverFinished` / `SolverFailed` messages. Depends on `bevy_app`, `bevy_ecs` and `bevy_platform` only. |
+| [`tempering-bevy`](tempering-bevy) | Bevy plugin: `Solver<S>` components advanced by a fixed or paced budget per frame, `SolverStatus` for HUDs, `Paused`, and `SolverFinished` / `SolverFailed` messages. Depends on `bevy_app`, `bevy_ecs` and `bevy_platform` only. |
 | [`atlas-session`](atlas-session) | The `rectangle_packing` run packaged for the demos: a session from seed and proposal count, drawable layouts with overlaps flagged, packing figures. |
 | [`bridge-session`](bridge-session) | The `truss_bridge` run (annealing scored by a static `femto` solve) as a `tempering::live::Session`, with cumulative FEM counters, a re-analysis of the best design, and drawings with stresses and displacements. |
 | [`bevy-atlas`](bevy-atlas) | Bevy app: the current and the best atlas layout drawn with gizmos, and a HUD. |

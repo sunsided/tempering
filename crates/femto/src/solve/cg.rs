@@ -2,7 +2,7 @@
 
 use crate::operator::LinearOperator;
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, StopReason, Work};
+use tempering_core::{Budget, Progress, StopReason, Work};
 
 use crate::solve::Workspace;
 use crate::solve::preconditioner::Preconditioner;
@@ -172,11 +172,11 @@ impl<S: Scalar> ConjugateGradient<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
     /// tolerance is negative or not finite.
     pub fn new(criteria: Criteria<S>) -> Result<Self, Error> {
         if !criteria.is_valid() {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -448,8 +448,8 @@ where
     ensure_len(dim, rhs.len())?;
     ensure_len(dim, x.len())?;
     ensure_len(dim, workspace.dim())?;
-    temper_core::ensure_capacity(preconditioned, workspace.preconditioned.len())?;
-    temper_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
+    tempering_core::ensure_capacity(preconditioned, workspace.preconditioned.len())?;
+    tempering_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
 
     Ok(())
 }

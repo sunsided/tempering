@@ -42,7 +42,7 @@
 //! # Budgets
 //!
 //! [`ConjugateGradient::advance`], [`Minres::advance`] and [`Gmres::advance`] take a
-//! [`temper_core::Budget`]. One operator application is one work unit and one
+//! [`tempering_core::Budget`]. One operator application is one work unit and one
 //! evaluation; one iteration is one step. A solve interrupted by
 //! its budget continues exactly where it stopped, and takes the same path however the work
 //! is sliced.
@@ -52,7 +52,7 @@
 //! Solving a small symmetric positive definite system stored in CSR form:
 //!
 //! ```
-//! use temper_core::{Budget, StopReason};
+//! use tempering_core::{Budget, StopReason};
 //! use femto::solve::preconditioner::Identity;
 //! use femto::solve::{ConjugateGradient, Criteria, CsrView, Workspace};
 //!

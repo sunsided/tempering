@@ -1,9 +1,9 @@
 //! [`Run`]: the annealing session of one atlas instance.
 
 use rectangle_packing::{ATLAS, Atlas, Mover, Placement, RECTS, SplitMix64, Terms, cooling};
-use temper_core::{Budget, Error, Progress};
 use tempering::live::{AnnealSession, Session, Telemetry};
 use tempering::{Annealer, Checkpoint, Geometric, Metropolis, Symmetric};
+use tempering_core::{Budget, Error, Progress};
 
 use crate::Layout;
 

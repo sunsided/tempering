@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use bridge_session::{Drawing, Joint, Line, Run};
-use temper_bevy::Solver;
+use tempering_bevy::Solver;
 
 use crate::{Bridge, Demo};
 

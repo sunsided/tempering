@@ -4,7 +4,7 @@ Question: can parallel tempering or restarted annealing evaluate the energies of
 replicas at once, as one dense matrix product on ArrayFire, and where does that beat the
 sparse CPU path of `tempering::qubo`?
 
-The spike is the optional crate [`temper-qubo-arrayfire`](../crates/temper-qubo-arrayfire).
+The spike is the optional crate [`tempering-qubo-arrayfire`](../crates/tempering-qubo-arrayfire).
 It computes, for a batch of `R` replicas stored as the columns of `X`,
 
 - all local fields `H = B X + a`, which give every flip delta of every replica, and
@@ -21,7 +21,7 @@ check that.
 - Machine: cloud container, 4 vCPU Intel Xeon @ 2.1 GHz (Skylake, AVX-512), no GPU.
 - ArrayFire 3.3.2 from Ubuntu 24.04 (`libarrayfire-cpu-dev`, `-unified-dev`, `-opencl3`),
   with OpenBLAS (pthreads). The Rust bindings are `arrayfire` 3.8.0.
-- `cargo run --release -p temper-qubo-arrayfire --features arrayfire --example break_even`,
+- `cargo run --release -p tempering-qubo-arrayfire --features arrayfire --example break_even`,
   each value the mean over at least 300 ms. Raw output below.
 - Columns, all in µs per replica, all for "every field and the energy of every replica":
   - `gather`: `QuboState::set_bits`, the full refresh of `tempering::qubo` (a row sum with a
@@ -96,7 +96,7 @@ sudo apt-get install libarrayfire-unified-dev libarrayfire-cpu-dev
 mkdir -p ~/arrayfire/lib && ln -s /usr/lib/x86_64-linux-gnu/libaf* ~/arrayfire/lib/
 export AF_PATH=~/arrayfire LD_LIBRARY_PATH=~/arrayfire/lib
 cargo clean -p arrayfire   # its build script does not watch AF_PATH
-cargo run --release -p temper-qubo-arrayfire --features arrayfire --example break_even
+cargo run --release -p tempering-qubo-arrayfire --features arrayfire --example break_even
 ```
 
 Without the library, `--all-features` still builds and the device tests, benchmark rows

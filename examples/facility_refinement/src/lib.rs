@@ -21,7 +21,7 @@
 //!
 //! - [`sites`]: the deterministic customer set.
 //! - [`Placement`]: the state, a `tempering::ReversibleProblem` over both kinds of move and
-//!   a `temper_core::gradient::Parameterized` function of the depot positions, with an analytic
+//!   a `tempering_core::gradient::Parameterized` function of the depot positions, with an analytic
 //!   gradient and Hessian-vector product.
 //! - [`moves`]: the proposal, whose depot shifts shrink with the temperature.
 //! - [`solve`]: the driver that anneals, refines and reports.

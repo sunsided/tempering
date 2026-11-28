@@ -90,7 +90,7 @@ impl Cantilever {
     ///
     /// # Errors
     ///
-    /// Returns `temper_core::Error::InvalidParameter` (wrapped) for a modulus that is not
+    /// Returns `tempering_core::Error::InvalidParameter` (wrapped) for a modulus that is not
     /// positive and finite, and any error of the solve.
     pub fn deflections(&self, root_modulus: f64, tip_modulus: f64) -> Result<[f64; 2], Error> {
         let operator = TwoRegions {

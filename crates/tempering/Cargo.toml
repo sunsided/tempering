@@ -14,17 +14,17 @@ categories = ["no-std::no-alloc", "algorithms", "embedded", "game-development", 
 [features]
 default = []
 # Enables the threaded executor of parallel tempering, `ParallelTempering::advance_parallel`.
-std = ["temper-core/std"]
+std = ["tempering-core/std"]
 # `Serialize` and `Deserialize` for annealers, schedules, parallel-tempering runs, statistics
 # and the shipped generators, so a run can be checkpointed and resumed bit-identically.
-serde = ["dep:serde", "temper-core/serde"]
+serde = ["dep:serde", "tempering-core/serde"]
 # Adapter to nalgebra: anneal a function of a statically sized nalgebra vector (`nalgebra`).
 nalgebra = ["dep:nalgebra"]
 # A classical sampler for planning-qubo models (`qubo`). Needs `alloc`.
-qubo = ["dep:planning-qubo", "temper-core/search-core"]
+qubo = ["dep:planning-qubo", "tempering-core/search-core"]
 
 [dependencies]
-temper-core.workspace = true
+tempering-core.workspace = true
 libm.workspace = true
 rand_core.workspace = true
 serde = { workspace = true, optional = true }

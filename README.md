@@ -46,7 +46,7 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 
 | Crate | Contents |
 |---|---|
-| [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
+| [`tempering-core`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
 | [`tempering`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
 | [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
 
@@ -54,8 +54,8 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 
 | Path | Feature | Contents |
 |---|---|---|
-| `temper_core::gradient` | `gradient` | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
-| `temper_core::search` | `search-core` | interoperability with the budgets of the planning-and-search crates |
+| `tempering_core::gradient` | `gradient` | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
+| `tempering_core::search` | `search-core` | interoperability with the budgets of the planning-and-search crates |
 | `tempering::moves` | | Reusable neighbourhood operators with exact undo: swap, relocate, 2-opt, or-opt, insert/remove, split/merge, rewiring, double-edge swap, Gaussian/Cauchy/uniform nudges; fixed-weight `Mix`; `path_delta` for tours |
 | `tempering::factors` | | Factor-graph energies: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
 | `tempering::methods` | | Further methods on the kernel: generalized (Tsallis) annealing, Ingber's ASA, basin hopping, tabu search, population annealing, simulated quantum annealing |
@@ -63,15 +63,15 @@ is a module; a cargo feature is used only where it pulls in another crate or `st
 | `tempering::nalgebra` | `nalgebra` | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals |
 | `tempering::qubo` | `qubo` | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; needs `alloc` |
 | `femto::solve` | | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
-| `femto::dynamics` | | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable; with `gradient`, any objective as a `temper_core::gradient` function |
+| `femto::dynamics` | | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable; with `gradient`, any objective as a `tempering_core::gradient` function |
 | `femto::xpbd` | | Extended position-based dynamics: compliant `Distance`, `Volume` and `Attachment` constraints, tuples of constraint groups, ground planes with friction, substeps that degrade under a frame budget |
 | `femto::pd` | | Projective dynamics on `Tet4` meshes: ARAP strain, spring and pin constraints, one constant SPD system per step solved with Jacobi-PCG, iterations that degrade under a frame budget |
 | `femto::nalgebra` | `nalgebra` | Element matrices, nodal vectors and vertices as statically sized `nalgebra` types; `DMatrix` copies with `alloc` |
 | `femto::glam` | `glam` | `Vec2`/`Vec3` vertex buffers as mesh nodes without copying, tensors as `glam` matrices |
 | `femto::faer` | `faer` | assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG; needs `std` |
 
-`tempering` and `femto` depend on `temper-core` and not on each other.
-[`temper-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo-arrayfire) is a fourth, separate crate because it
+`tempering` and `femto` depend on `tempering-core` and not on each other.
+[`tempering-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/tempering-qubo-arrayfire) is a fourth, separate crate because it
 links the native ArrayFire library: a spike that computes energies and local fields of many `tempering::qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path.
 
 ## Examples
@@ -94,7 +94,7 @@ links the native ArrayFire library: a spike that computes energies and local fie
 
 [`demos/`](https://github.com/sunsided/temper-spike/tree/main/demos) is a separate Cargo
 workspace, so that Bevy and the browser toolchain never enter the default build. It holds
-`temper-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
+`tempering-bevy`, the Bevy plugin, and two live demos, each as a Bevy app and in the browser:
 the texture atlas, and the truss bridge with its FEM stress overlay. [demos/README.md](https://github.com/sunsided/temper-spike/blob/main/demos/README.md)
 has the commands.
 
@@ -103,8 +103,8 @@ has the commands.
 The integrations with the [planning-and-search](https://sunsided.github.io/planning-and-search/)
 crates are optional. No core crate depends on them in its default build.
 
-- **Budgets.** With the `search-core` feature of `temper-core`, a `Budget` is a
-  `search_core::Budget<Work>`, and `temper_core::search::advance_under` runs a budgeted solver
+- **Budgets.** With the `search-core` feature of `tempering-core`, a `Budget` is a
+  `search_core::Budget<Work>`, and `tempering_core::search::advance_under` runs a budgeted solver
   under any `search-core` budget.
   [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
   compares the two budget models.

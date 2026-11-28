@@ -21,7 +21,7 @@ mod input;
 
 use bevy::prelude::*;
 use bridge_session::{Run, Settings};
-use temper_bevy::{PacerSettings, Solver, SolverBudget, TemperPlugin, TemperSystems};
+use tempering_bevy::{PacerSettings, Solver, SolverBudget, TemperPlugin, TemperSystems};
 
 /// Seed used when none is given on the command line; the one the example documents.
 const DEFAULT_SEED: u64 = 2026;

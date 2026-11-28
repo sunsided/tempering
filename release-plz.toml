@@ -49,7 +49,7 @@ commit_parsers = [
 # Releases are opt-in per crate, so new examples and demos are never tagged by accident.
 # A library crate joins the release train by adding an entry here.
 [[package]]
-name = "temper-core"
+name = "tempering-core"
 release = true
 
 [[package]]
@@ -63,5 +63,5 @@ release = true
 # A spike: an optional ArrayFire backend for batched QUBO evaluation. Not released until it
 # graduates from a spike.
 [[package]]
-name = "temper-qubo-arrayfire"
+name = "tempering-qubo-arrayfire"
 release = false

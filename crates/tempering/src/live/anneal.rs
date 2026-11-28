@@ -5,7 +5,7 @@ use crate::{
     TransactionalProblem,
 };
 use rand_core::Rng;
-use temper_core::{Budget, Error, Progress};
+use tempering_core::{Budget, Error, Progress};
 
 use crate::live::{Reading, Session, Telemetry};
 

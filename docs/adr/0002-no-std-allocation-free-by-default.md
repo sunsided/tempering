@@ -13,7 +13,7 @@ loop is also a latency hazard on desktop: a frame-budgeted solver should not tou
 Every library crate is `#![no_std]`. The default feature set is empty and builds without
 `alloc`: no `Vec`, `Box`, `Arc`, `String`, `HashMap`, system time or threads. Error types
 carry no strings. Buffers are caller-provided slices or arrays (`Workspace`,
-`temper_core::scratch`). `alloc` and `std` are opt-in features that add convenience, such
+`tempering_core::scratch`). `alloc` and `std` are opt-in features that add convenience, such
 as owned workspaces or the threaded `advance_parallel`, never required functionality.
 
 ## Consequences

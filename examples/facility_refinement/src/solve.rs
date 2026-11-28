@@ -3,9 +3,9 @@
 use core::fmt;
 
 use rand_core::Rng;
-use temper_core::gradient::{Bounds, Differentiable, LbfgsConfig, Refinement};
-use temper_core::{Budget, StopReason};
 use tempering::{Annealer, Checkpoint, Geometric, ReversibleProblem, Symmetric};
+use tempering_core::gradient::{Bounds, Differentiable, LbfgsConfig, Refinement};
+use tempering_core::{Budget, StopReason};
 
 use crate::moves::Moves;
 use crate::{DEPOTS, Layout, MAP, Placement};
@@ -73,9 +73,9 @@ pub struct Outcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Failure {
     /// The annealer rejected its settings or met a non-finite cost.
-    Annealing(temper_core::Error),
+    Annealing(tempering_core::Error),
     /// The refinement failed.
-    Refinement(temper_core::gradient::Error),
+    Refinement(tempering_core::gradient::Error),
 }
 
 impl fmt::Display for Failure {
@@ -140,12 +140,12 @@ pub fn run<R: Rng + ?Sized>(
 ///
 /// # Errors
 ///
-/// Returns [`temper_core::Error::InvalidParameter`] for an invalid schedule.
+/// Returns [`tempering_core::Error::InvalidParameter`] for an invalid schedule.
 pub fn anneal<R: Rng + ?Sized>(
     placement: &mut Placement,
     rng: &mut R,
     settings: &Settings,
-) -> Result<f64, temper_core::Error> {
+) -> Result<f64, tempering_core::Error> {
     let schedule = Geometric::between(
         settings.initial_temperature,
         settings.final_temperature,
@@ -177,7 +177,7 @@ pub fn anneal<R: Rng + ?Sized>(
 pub fn refine(
     placement: &mut Placement,
     settings: &Settings,
-) -> Result<Outcome, temper_core::gradient::Error> {
+) -> Result<Outcome, tempering_core::gradient::Error> {
     let before = ReversibleProblem::energy(placement);
     let lower = [0.0; 2 * DEPOTS];
     let upper = [MAP; 2 * DEPOTS];
@@ -214,7 +214,7 @@ pub fn refine(
 /// The depot positions of `placement` as a flat vector.
 fn parameters(placement: &Placement) -> [f64; 2 * DEPOTS] {
     let mut x = [0.0; 2 * DEPOTS];
-    temper_core::gradient::Parameterized::read_parameters(placement, &mut x);
+    tempering_core::gradient::Parameterized::read_parameters(placement, &mut x);
 
     x
 }

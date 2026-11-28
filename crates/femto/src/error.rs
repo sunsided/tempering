@@ -38,7 +38,7 @@ pub enum Error {
     /// A nonlinear solve could not find a step that reduces its merit function.
     LineSearchFailed,
     /// An error of the shared execution contracts, such as a workspace that is too small.
-    Core(temper_core::Error),
+    Core(tempering_core::Error),
 }
 
 impl fmt::Display for Error {
@@ -63,8 +63,8 @@ impl fmt::Display for Error {
 
 impl core::error::Error for Error {}
 
-impl From<temper_core::Error> for Error {
-    fn from(inner: temper_core::Error) -> Self {
+impl From<tempering_core::Error> for Error {
+    fn from(inner: tempering_core::Error) -> Self {
         Self::Core(inner)
     }
 }

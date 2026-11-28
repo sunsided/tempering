@@ -46,7 +46,7 @@
 //!   [`Constrained`](operator::Constrained) operator that applies a mask to any of them.
 //!
 //! The crate is `#![no_std]` and contains no `unsafe` code. Without optional features its
-//! only dependencies are `temper-core` and `libm`. Without the `alloc` feature it never
+//! only dependencies are `tempering-core` and `libm`. Without the `alloc` feature it never
 //! allocates; with it, [`mesh::owned`] adds versions of the mesh routines that return
 //! `Vec`s, and everything else still works in caller memory.
 //!
@@ -75,7 +75,7 @@
 //!   integrator state.
 //! - `simd`: lane-parallel reductions in the solvers. Deterministic on every target, but
 //!   rounded differently from the default sequential sums; see [`solve::vector`].
-//! - `gradient`: the [`temper_core::gradient`] contracts for elastic bodies, so they can be
+//! - `gradient`: the [`tempering_core::gradient`] contracts for elastic bodies, so they can be
 //!   checked against finite differences and minimized with L-BFGS.
 //! - `nalgebra`: element matrices, vertices and nodal vectors as nalgebra types.
 //! - `glam`: game vertex buffers as mesh nodes without copying, small tensors as glam matrices.

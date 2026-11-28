@@ -25,7 +25,7 @@ use femto::solve::preconditioner::Jacobi;
 use femto::solve::{
     ConjugateGradient, Criteria, CsrMut, CsrView, Diagonal, ResidualStats, Workspace, assembly,
 };
-use temper_core::StopReason;
+use tempering_core::StopReason;
 
 /// The result of a linear solve.
 #[derive(Debug, Clone, PartialEq)]

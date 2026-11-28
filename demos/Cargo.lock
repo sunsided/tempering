@@ -354,8 +354,8 @@ name = "atlas-session"
 version = "0.1.0"
 dependencies = [
  "rectangle-packing",
- "temper-core",
  "tempering",
+ "tempering-core",
 ]
 
 [[package]]
@@ -398,8 +398,8 @@ version = "0.1.0"
 dependencies = [
  "atlas-session",
  "bevy",
- "temper-bevy",
  "tempering",
+ "tempering-bevy",
 ]
 
 [[package]]
@@ -408,8 +408,8 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bridge-session",
- "temper-bevy",
  "tempering",
+ "tempering-bevy",
 ]
 
 [[package]]
@@ -1964,8 +1964,8 @@ dependencies = [
 name = "bridge-session"
 version = "0.1.0"
 dependencies = [
- "temper-core",
  "tempering",
+ "tempering-core",
  "truss-bridge",
 ]
 
@@ -2512,7 +2512,7 @@ name = "femto"
 version = "0.1.0"
 dependencies = [
  "libm",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -4674,7 +4674,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
-name = "temper-bevy"
+name = "tempering"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "rand_core",
+ "tempering-core",
+]
+
+[[package]]
+name = "tempering-bevy"
 version = "0.1.0"
 dependencies = [
  "atlas-session",
@@ -4685,19 +4694,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "temper-core"
+name = "tempering-core"
 version = "0.1.0"
 dependencies = [
  "libm",
-]
-
-[[package]]
-name = "tempering"
-version = "0.1.0"
-dependencies = [
- "libm",
- "rand_core",
- "temper-core",
 ]
 
 [[package]]
@@ -4916,8 +4916,8 @@ version = "0.1.0"
 dependencies = [
  "femto",
  "rand_core",
- "temper-core",
  "tempering",
+ "tempering-core",
 ]
 
 [[package]]

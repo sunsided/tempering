@@ -14,7 +14,7 @@ would also couple their release cycles and their compile times.
 
 The annealing family (`tempering`, `temper-factors`, `temper-qubo`) and the FEM family
 (`femto`, `femto-core`, `femto-solve`, `femto-dynamics`) are separate crates. Neither family
-depends on the other. Both depend only on the small shared `temper-core` (budgets, work
+depends on the other. Both depend only on the small shared `tempering-core` (budgets, work
 counters, errors, workspaces). Code that uses both, such as the SA-plus-FEM bridge demo,
 lives at application level, in an example.
 
@@ -22,7 +22,7 @@ lives at application level, in an example.
 
 - Each family can be used, versioned and eventually moved to its own repository alone
   ([0014](0014-one-workspace-until-core-is-published.md)).
-- Anything both families need has to earn its place in `temper-core`
+- Anything both families need has to earn its place in `tempering-core`
   ([0012](0012-shared-abstractions-need-two-implementations.md)).
 - Hybrid code cannot reach into either family's internals; it uses the public API only, which
   keeps that API honest.

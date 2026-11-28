@@ -5,12 +5,12 @@ use core::num::NonZeroU32;
 
 use proptest::prelude::{prop_assert, prop_assert_eq, proptest};
 use rand_core::Rng;
-use temper_core::{Budget, Error, StopReason};
 use tempering::rng::{Xoshiro128PlusPlus, Xoshiro256PlusPlus};
 use tempering::{
     Evaluation, FixedTemperature, ParallelTempering, Proposal, ReversibleProblem, Stats, SwapStats,
     Symmetric, fixed_geometric_ladder, geometric_ladder,
 };
+use tempering_core::{Budget, Error, StopReason};
 
 use crate::slotting::{MAX_WORK, SLOTS, Slotting, TASKS, UniformReassign, seeds};
 

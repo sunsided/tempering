@@ -4,7 +4,7 @@ use core::fmt::Write as _;
 
 use bevy::prelude::*;
 use bridge_session::Run;
-use temper_bevy::{Paused, Solver, SolverBudget, SolverStatus};
+use tempering_bevy::{Paused, Solver, SolverBudget, SolverStatus};
 
 use crate::{Bridge, Demo};
 

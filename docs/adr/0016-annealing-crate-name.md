@@ -1,6 +1,6 @@
 # 0016. The annealing crate is named `tempering`
 
-Status: Accepted
+Status: Accepted; the `temper-core` clause is superseded by [0017](0017-shared-crate-names.md)
 Date: 2026-11-28
 
 ## Context

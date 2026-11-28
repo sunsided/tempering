@@ -6,7 +6,7 @@ vars:
   # Targets without an operating system or allocator that every crate must build for.
   CROSS_TARGETS: thumbv6m-none-eabi thumbv7em-none-eabihf wasm32-unknown-unknown
   # Crates with Kani harnesses, in a `proofs` module compiled only under `cfg(kani)`.
-  KANI_CRATES: temper-core tempering femto
+  KANI_CRATES: tempering-core tempering femto
 
 tasks:
   default:
@@ -23,11 +23,11 @@ tasks:
     desc: Build the libraries for the bare-metal and WebAssembly targets
     cmds:
       - for: { var: CROSS_TARGETS }
-        cmd: cargo build --workspace --target {{.ITEM}} --exclude temper-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+        cmd: cargo build --workspace --target {{.ITEM}} --exclude tempering-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - for: { var: CROSS_TARGETS }
         cmd: cargo build --target {{.ITEM}} -p tempering -p femto --features tempering/nalgebra,tempering/qubo,femto/nalgebra,femto/glam,femto/gradient
       - for: { var: CROSS_TARGETS }
-        cmd: cargo build --target {{.ITEM}} -p temper-core -p tempering -p femto --features temper-core/serde,tempering/serde,femto/serde
+        cmd: cargo build --target {{.ITEM}} -p tempering-core -p tempering -p femto --features tempering-core/serde,tempering/serde,femto/serde
 
   check:embedded:
     desc: Check the thumbv6m firmware for allocator/fmt/panic symbols, then run it in QEMU
@@ -80,7 +80,7 @@ tasks:
       # proptest asks for the working directory to persist failures.
       MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-strict-provenance
     cmds:
-      - cargo +nightly miri test -p temper-core -p tempering -p femto --lib -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd:: {{.CLI_ARGS}}
+      - cargo +nightly miri test -p tempering-core -p tempering -p femto --lib -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd:: {{.CLI_ARGS}}
 
   test:mutants:
     desc: Mutation-test acceptance logic, delta energies and element matrices (see .cargo/mutants.toml)

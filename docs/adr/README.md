@@ -22,9 +22,10 @@ supersedes the old one, and the old one's status links to it.
 | [0011](0011-engine-integration-outside-core.md) | Bevy, WGPU and WASM integration never enter core crates | Accepted |
 | [0012](0012-shared-abstractions-need-two-implementations.md) | Shared abstractions need evidence from two implementations | Accepted |
 | [0013](0013-license.md) | License: MIT OR Apache-2.0 | Accepted |
-| [0014](0014-one-workspace-until-core-is-published.md) | One workspace until `temper-core` 0.1 is published | Proposed |
+| [0014](0014-one-workspace-until-core-is-published.md) | One workspace until `tempering-core` 0.1 is published | Proposed |
 | [0015](0015-modules-not-crates.md) | Three library crates; modules for subsystems, features for dependencies | Accepted |
-| [0016](0016-annealing-crate-name.md) | The annealing crate is named `tempering` | Accepted |
+| [0016](0016-annealing-crate-name.md) | The annealing crate is named `tempering` | Accepted, partly superseded by [0017](0017-shared-crate-names.md) |
+| [0017](0017-shared-crate-names.md) | The shared contracts crate is named `tempering-core` | Accepted |
 
 ## Template
 

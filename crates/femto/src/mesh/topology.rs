@@ -89,7 +89,7 @@ pub fn sorted_key<I: Index, const N: usize, const M: usize>(
 ///
 /// # Errors
 ///
-/// Returns [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if `keys`
+/// Returns [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if `keys`
 /// holds fewer than `cells.len() * table.len()` entries.
 pub fn unique_keys<I: Index, const N: usize, const M: usize>(
     cells: &[[I; N]],
@@ -97,7 +97,7 @@ pub fn unique_keys<I: Index, const N: usize, const M: usize>(
     keys: &mut [[I; M]],
 ) -> Result<usize, Error> {
     let total = cells.len() * table.len();
-    temper_core::ensure_capacity(total, keys.len())?;
+    tempering_core::ensure_capacity(total, keys.len())?;
 
     for (slot, (cell, local)) in keys.iter_mut().zip(
         cells

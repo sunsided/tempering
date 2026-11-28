@@ -5,7 +5,7 @@ extern crate std;
 
 use std::vec::Vec;
 
-use temper_core::gradient::{Differentiable, check};
+use tempering_core::gradient::{Differentiable, check};
 
 use super::{Attachment, Constraint, ConstraintSet, Distance, Group, Volume};
 use crate::xpbd::Vec3;

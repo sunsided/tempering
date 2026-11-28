@@ -36,7 +36,7 @@
 //!
 //! ```
 //! use femto::pd::{Constraints, Nodes, Pd, PdConfig, Pin, Spring, Workspace};
-//! use temper_core::Budget;
+//! use tempering_core::Budget;
 //!
 //! let mut positions = [[0.0, 0.0, 0.0], [0.0, -1.0, 0.0]];
 //! let mut velocities = [[0.0; 3]; 2];

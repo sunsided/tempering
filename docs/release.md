@@ -47,7 +47,7 @@ One-time setup, in this order:
 3. **Names**: check that every crate name to publish is still free on crates.io.
 4. **First publish by hand**: trusted publishing needs the crate to exist. Remove
    `publish = false`, publish once with a short-lived token scoped to `publish-new`
-   (`cargo publish -p temper-core -p tempering -p femto`; current cargo orders them itself,
+   (`cargo publish -p tempering-core -p tempering -p femto`; current cargo orders them itself,
    older cargo needs them one by one in that order), then revoke the token.
 5. **Trusted publishing**: for each crate, add a GitHub config on crates.io naming owner
    `sunsided`, repository `temper-spike`, workflow `publish-crates-io.yml` and environment

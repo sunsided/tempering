@@ -1,6 +1,6 @@
 //! [`Frame`]: what one budgeted call of a session did.
 
-use temper_core::{Budget, Error, Progress, StopReason, Work};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 
 use crate::live::{Session, Telemetry};
 

@@ -451,8 +451,8 @@ name = "facility-refinement"
 version = "0.1.0"
 dependencies = [
  "rand_core",
- "temper-core",
  "tempering",
+ "tempering-core",
 ]
 
 [[package]]
@@ -506,7 +506,7 @@ dependencies = [
  "criterion",
  "femto",
  "libm",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -521,7 +521,7 @@ dependencies = [
  "postcard",
  "proptest",
  "serde",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -1125,7 +1125,7 @@ name = "pd-cantilever"
 version = "0.1.0"
 dependencies = [
  "femto",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -1520,7 +1520,7 @@ name = "soft-body-tet"
 version = "0.1.0"
 dependencies = [
  "femto",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -1585,28 +1585,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "temper-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "postcard",
- "proptest",
- "search-core",
- "serde",
-]
-
-[[package]]
-name = "temper-qubo-arrayfire"
-version = "0.1.0"
-dependencies = [
- "arrayfire",
- "criterion",
- "planning-qubo",
- "rand_core",
- "tempering",
-]
-
-[[package]]
 name = "tempering"
 version = "0.1.0"
 dependencies = [
@@ -1619,7 +1597,29 @@ dependencies = [
  "proptest",
  "rand_core",
  "serde",
- "temper-core",
+ "tempering-core",
+]
+
+[[package]]
+name = "tempering-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "postcard",
+ "proptest",
+ "search-core",
+ "serde",
+]
+
+[[package]]
+name = "tempering-qubo-arrayfire"
+version = "0.1.0"
+dependencies = [
+ "arrayfire",
+ "criterion",
+ "planning-qubo",
+ "rand_core",
+ "tempering",
 ]
 
 [[package]]
@@ -1721,8 +1721,8 @@ version = "0.1.0"
 dependencies = [
  "femto",
  "rand_core",
- "temper-core",
  "tempering",
+ "tempering-core",
 ]
 
 [[package]]
@@ -1799,8 +1799,8 @@ name = "width-vs-annealing"
 version = "0.1.0"
 dependencies = [
  "rand_core",
- "temper-core",
  "tempering",
+ "tempering-core",
  "width-search",
 ]
 
@@ -1864,7 +1864,7 @@ name = "xpbd-scenes"
 version = "0.1.0"
 dependencies = [
  "femto",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]

@@ -278,7 +278,7 @@ mod tests {
         let operator = operator();
         let short_flags = [false; 3];
         let mut rhs = [1.0, 2.0, 3.0, 4.0];
-        let too_small = Err(Error::Core(temper_core::Error::WorkspaceTooSmall {
+        let too_small = Err(Error::Core(tempering_core::Error::WorkspaceTooSmall {
             required: 4,
             provided: 3,
         }));

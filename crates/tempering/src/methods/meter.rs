@@ -6,7 +6,7 @@
 //! for the next call. That keeps every run independent of how it is sliced into budgets.
 
 use crate::{Energy, Evaluation, TransactionalProblem};
-use temper_core::{Budget, Error, Work};
+use tempering_core::{Budget, Error, Work};
 
 /// Returns what one proposal costs if its evaluation reports `work_units`.
 pub(crate) const fn proposal_cost(work_units: u64) -> Work {

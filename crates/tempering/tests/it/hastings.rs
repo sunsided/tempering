@@ -5,11 +5,11 @@
 //! distribution the chain must converge to.
 
 use rand_core::Rng;
-use temper_core::Error;
 use tempering::{
     Annealer, Evaluation, FromFn, HastingsProposal, Proposal, Proposed, ReversibleProblem,
 };
 use tempering::{Real, Symmetric};
+use tempering_core::Error;
 
 use crate::rng::SplitMix64;
 

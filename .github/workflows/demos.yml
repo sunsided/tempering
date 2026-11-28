@@ -1,4 +1,4 @@
-# The demos workspace: temper-bevy, the Bevy demo and the browser demo. Kept out of ci.yml
+# The demos workspace: tempering-bevy, the Bevy demo and the browser demo. Kept out of ci.yml
 # because Bevy takes minutes to build and the main workspace must never depend on it.
 # Keep in sync with the `demos:*` tasks in Taskfile.dist.yaml.
 name: Demos
@@ -9,7 +9,7 @@ on:
   pull_request:
     paths:
       - "demos/**"
-      - "crates/temper-core/**"
+      - "crates/tempering-core/**"
       - "crates/tempering/**"
       - "examples/rectangle_packing/**"
       - "examples/truss_bridge/**"

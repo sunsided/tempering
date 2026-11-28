@@ -2,7 +2,7 @@
 
 use crate::Error;
 use crate::operator::LinearOperator;
-use temper_core::Scratch;
+use tempering_core::Scratch;
 
 use crate::solve::preconditioner::Preconditioner;
 
@@ -46,7 +46,7 @@ impl<'a, S> Workspace<'a, S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
+    /// Returns [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
     /// buffer is shorter than [`required_len`](Self::required_len).
     pub fn new(
         buffer: &'a mut [S],
@@ -55,7 +55,7 @@ impl<'a, S> Workspace<'a, S> {
         operator_scratch: usize,
     ) -> Result<Self, Error> {
         let required = Self::required_len(dim, preconditioned, operator_scratch);
-        temper_core::ensure_capacity(required, buffer.len())?;
+        tempering_core::ensure_capacity(required, buffer.len())?;
 
         let scratch = Scratch::new(buffer);
         let (residual, scratch) = scratch.take(dim)?;
@@ -78,7 +78,7 @@ impl<'a, S> Workspace<'a, S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
+    /// Returns [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
     /// buffer is too short.
     pub fn for_solve<A, M>(
         buffer: &'a mut [S],
@@ -112,7 +112,7 @@ impl<'a, S> Workspace<'a, S> {
     }
 }
 
-impl<S> temper_core::Workspace for Workspace<'_, S> {
+impl<S> tempering_core::Workspace for Workspace<'_, S> {
     fn capacity(&self) -> usize {
         self.residual.len()
             + self.direction.len()
@@ -125,7 +125,7 @@ impl<S> temper_core::Workspace for Workspace<'_, S> {
 #[cfg(test)]
 mod tests {
     use crate::Error;
-    use temper_core::Workspace as _;
+    use tempering_core::Workspace as _;
 
     use super::Workspace;
 
@@ -154,7 +154,7 @@ mod tests {
         assert_eq!(Workspace::<f64>::required_len(5, false, 2), 17);
         assert_eq!(
             Workspace::new(&mut buffer, 5, false, 2).err(),
-            Some(Error::Core(temper_core::Error::WorkspaceTooSmall {
+            Some(Error::Core(tempering_core::Error::WorkspaceTooSmall {
                 required: 17,
                 provided: 16
             }))

@@ -4,8 +4,8 @@ use core::fmt::Write as _;
 
 use atlas_session::Run;
 use bevy::prelude::*;
-use temper_bevy::{Paused, Solver, SolverBudget, SolverStatus};
 use tempering::live::Telemetry;
+use tempering_bevy::{Paused, Solver, SolverBudget, SolverStatus};
 
 use crate::Atlas;
 

@@ -12,7 +12,7 @@ use femto::dynamics::{
 };
 use femto::material::LinearIsotropic;
 use femto::mesh::MeshView;
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 use crate::mesh::Block;
 

@@ -1,7 +1,7 @@
 //! The state: which depot serves which customer, and where the depots stand.
 
-use temper_core::gradient::{Differentiable, HessianVector, Parameterized};
 use tempering::{Evaluation, ReversibleProblem, Snapshot};
+use tempering_core::gradient::{Differentiable, HessianVector, Parameterized};
 
 use crate::sites::Customer;
 use crate::{CUSTOMERS, DEPOTS, SMOOTHING};
@@ -70,9 +70,9 @@ fn distance(a: [f64; 2], b: [f64; 2]) -> f64 {
     let dx = a[0] - b[0];
     let dy = a[1] - b[1];
 
-    // `temper_core::gradient`'s float trait, so the example stays `no_std` without a `libm`
+    // `tempering_core::gradient`'s float trait, so the example stays `no_std` without a `libm`
     // dependency of its own.
-    temper_core::gradient::Float::sqrt(dx * dx + dy * dy + SMOOTHING * SMOOTHING)
+    tempering_core::gradient::Float::sqrt(dx * dx + dy * dy + SMOOTHING * SMOOTHING)
 }
 
 impl Placement {

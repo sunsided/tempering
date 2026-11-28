@@ -14,7 +14,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-temper-core = { path = "crates/temper-core", version = "0.1.0" }
+tempering-core = { path = "crates/tempering-core", version = "0.1.0" }
 tempering = { path = "crates/tempering", version = "0.1.0" }
 femto = { path = "crates/femto", version = "0.1.0" }
 search-core = { version = "0.3.2", default-features = false }

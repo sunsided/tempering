@@ -8,12 +8,12 @@
 use core::num::NonZeroU32;
 
 use rand_core::Rng;
-use temper_core::Error;
 use tempering::rng::Xoshiro128PlusPlus;
 use tempering::{
     Annealer, Evaluation, FixedLogProbability, FixedTemperature, FromFn, HastingsProposal,
     Proposal, Proposed, ReversibleProblem, Symmetric,
 };
+use tempering_core::Error;
 
 /// Energies of the three levels, in integer units.
 const ENERGY: [i32; 3] = [0, 2, 4];

@@ -20,7 +20,7 @@ bug, not an unlucky seed.
 
 | Crate | What is proven |
 |---|---|
-| `temper-core` | A charge deducts exactly the limited counter or changes nothing; a sequence of charges never adds up to more than the budget; the zero cost always fits; cost addition saturates; `Scratch::take` partitions its buffer. |
+| `tempering-core` | A charge deducts exactly the limited counter or changes nothing; a sequence of charges never adds up to more than the budget; the zero cost always fits; cost addition saturates; `Scratch::take` partitions its buffer. |
 | `tempering` | On a ring of three spins with any couplings and any work prices: apply then undo restores the state, the cached delta equals the full energy difference for every move, the maintained energy follows two moves, rollback restores the state. A hill climber and threshold accepting never spend more than a budget of any kind with up to two units, and the energy the annealer tracks matches the state; two budget slices of up to one unit each spend no more than the slices, and a proposal left pending by one is not lost. The threshold rule matches its definition for every delta and threshold. |
 | `tempering` (integer acceptance) | The fixed-point comparisons never overflow, for all inputs; they equal the 128-bit products (operands bounded, see below); the table logarithm stays in its table and is exact for powers of two; the `-ln u` sample stays within its bound; improving moves are accepted and frozen worsening moves rejected without a draw; worsening moves draw exactly once; the Hastings rule is total and never accepts an irreversible move. |
 | `tempering` (factor graphs) | On a graph with four two-valued variables and three factors with any weights, including a factor that repeats a variable, swaps whose ends share a factor, and a variable no factor mentions: the delta of every assignment and swap equals the full energy difference; apply then undo restores the values; work counts each affected factor once. |
@@ -91,7 +91,7 @@ layout of `QuboState::randomize`. The last run, which includes the isoparametric
 
 ## Miri
 
-`task verify:miri` runs the library unit tests of `temper-core`, `tempering` and `femto`
+`task verify:miri` runs the library unit tests of `tempering-core`, `tempering` and `femto`
 under Miri with strict provenance, skipping the `moves`, `methods` and `live` modules of
 `tempering` and the `dynamics`, `xpbd` and `pd` modules of `femto`: the run covers the
 annealing kernel, the factor graphs, the element kernels and the linear solvers. All

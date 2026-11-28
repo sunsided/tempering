@@ -6,7 +6,7 @@ use crate::solve::preconditioner::{Identity, Preconditioner};
 use crate::solve::vector::dot;
 use crate::solve::{ConjugateGradient, Criteria, LinearOperator, Workspace};
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, StopReason, Work};
+use tempering_core::{Budget, Progress, StopReason, Work};
 
 use crate::dynamics::Objective;
 use crate::dynamics::objective::Linearized;
@@ -254,11 +254,11 @@ impl<S: Scalar> Newton<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
     /// tolerance is negative or not finite, or the Armijo constant is not in `(0, 1)`.
     pub fn new(config: NewtonConfig<S>) -> Result<Self, Error> {
         if !config.is_valid() {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         let criteria = Criteria::relative(config.linear_tolerance)
@@ -323,7 +323,7 @@ impl<S: Scalar> Newton<S> {
     /// - An [`Error::Core`] workspace error if `workspace` is shorter than
     ///   [`workspace_len`](Self::workspace_len).
     /// - [`Error::LineSearchFailed`] if no step length reduces the objective.
-    /// - [`temper_core::Error::NonFiniteEnergy`], wrapped, if the gradient is not finite.
+    /// - [`tempering_core::Error::NonFiniteEnergy`], wrapped, if the gradient is not finite.
     /// - Any error of the objective at the current iterate.
     pub fn advance<P: Objective<S>>(
         &mut self,
@@ -395,7 +395,7 @@ impl<S: Scalar> Newton<S> {
         let norm = squared.sqrt();
 
         if !norm.is_finite() {
-            return Err(Error::Core(temper_core::Error::NonFiniteEnergy));
+            return Err(Error::Core(tempering_core::Error::NonFiniteEnergy));
         }
 
         if self.stats.iterations == 0 {

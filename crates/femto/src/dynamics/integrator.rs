@@ -3,7 +3,7 @@
 use crate::boundary::DofMask;
 use crate::operator::{JacobianAction, ResidualOperator, split_scratch};
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, StopReason};
+use tempering_core::{Budget, Progress, StopReason};
 
 use crate::dynamics::{Newton, NewtonConfig, NewtonStats, Objective};
 
@@ -212,7 +212,7 @@ impl<S: Scalar> Integrator<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `dt`
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `dt`
     /// is not positive and finite, `damping` is negative or not finite, or the scheme or
     /// Newton parameters are out of range.
     pub fn new(
@@ -228,7 +228,7 @@ impl<S: Scalar> Integrator<S> {
             && damping.is_finite();
 
         if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {

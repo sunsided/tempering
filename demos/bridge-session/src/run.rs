@@ -1,7 +1,7 @@
 //! [`Run`]: the bridge session as a [`tempering::live::Session`].
 
-use temper_core::{Budget, Error, Progress, StopReason, Work};
 use tempering::live::{Session, Telemetry};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 use truss_bridge::analysis::{Response, Solver};
 use truss_bridge::layout::{DOFS, MEMBERS};
 use truss_bridge::{Settings, Terms};

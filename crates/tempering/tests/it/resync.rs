@@ -4,8 +4,8 @@ use core::num::NonZeroU64;
 
 use proptest::prelude::{Strategy, prop_assert_eq, prop_oneof, proptest};
 use rand_core::Rng;
-use temper_core::{Budget, Error, Work};
 use tempering::{Annealer, Evaluation, FromFn, Proposal, ReversibleProblem, Symmetric};
+use tempering_core::{Budget, Error, Work};
 
 use crate::rng::SplitMix64;
 use crate::slotting::seeds;

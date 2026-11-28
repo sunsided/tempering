@@ -7,9 +7,9 @@
 //! constant time ([`ReversibleProblem::evaluate`]) instead of by re-pricing the whole route.
 
 use rand_core::Rng;
-use temper_core::Budget;
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
+use tempering_core::Budget;
 
 use crate::town::{Place, Town};
 

@@ -10,7 +10,7 @@ use crate::boundary::DofMask;
 use crate::mesh::MeshView;
 use crate::operator::{Constrained, LinearOperator};
 use proptest::prelude::*;
-use temper_core::{Budget, StopReason, Work};
+use tempering_core::{Budget, StopReason, Work};
 
 use super::{ConjugateGradient, Criteria};
 use crate::solve::matrix_free::Diffusion;
@@ -360,7 +360,7 @@ fn invalid_problems_are_reported() {
     assert_eq!(bad_jacobi.err(), Some(Error::NotPositiveDefinite));
     assert!(matches!(
         missing_vector,
-        Err(Error::Core(temper_core::Error::WorkspaceTooSmall { .. }))
+        Err(Error::Core(tempering_core::Error::WorkspaceTooSmall { .. }))
     ));
     assert!(ConjugateGradient::new(Criteria::relative(-1.0)).is_err());
     assert!(ConjugateGradient::new(Criteria::relative(f64::NAN)).is_err());

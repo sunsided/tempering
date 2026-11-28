@@ -1,7 +1,7 @@
 //! Tests for observers: they see every decided proposal and do not change the run.
 
-use temper_core::Budget;
 use tempering::{Annealer, Geometric, Recorder, StepReport, Symmetric};
+use tempering_core::Budget;
 
 use crate::rng::SplitMix64;
 use crate::slotting::{Slotting, UniformReassign};

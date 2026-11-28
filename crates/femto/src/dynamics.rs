@@ -24,11 +24,11 @@
 //! - [`Integrator`]: implicit Euler and Newmark time stepping, each step one minimization.
 //! - [`Explicit`]: symplectic Euler and velocity Verlet, one force evaluation per step.
 //! - `AsDifferentiable` (feature `gradient`): any [`Objective`] as a
-//!   `temper_core::gradient::Differentiable` function, for finite-difference checks and L-BFGS.
+//!   `tempering_core::gradient::Differentiable` function, for finite-difference checks and L-BFGS.
 //!
 //! Like its siblings the module builds for `#![no_std]`, never allocates and contains no `unsafe`
 //! code. All state lives in caller-provided slices, and every solver runs against a
-//! [`temper_core::Budget`] in units of sweeps over the elements.
+//! [`tempering_core::Budget`] in units of sweeps over the elements.
 //!
 //! # Checkpoints
 //!

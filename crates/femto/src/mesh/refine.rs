@@ -83,7 +83,7 @@ const HEXAHEDRON: Scheme<8, 8> = Scheme {
 ///
 /// # Errors
 ///
-/// - [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if a buffer of
+/// - [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if a buffer of
 ///   `storage` is too short.
 /// - [`Error::InvalidStructure`] if the new node count does not fit `I`.
 ///

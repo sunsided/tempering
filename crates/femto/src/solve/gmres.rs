@@ -2,7 +2,7 @@
 
 use crate::operator::LinearOperator;
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, Scratch, StopReason, Work};
+use tempering_core::{Budget, Progress, Scratch, StopReason, Work};
 
 use crate::solve::preconditioner::Preconditioner;
 use crate::solve::vector::{axpy, dot, norm};
@@ -53,8 +53,8 @@ impl<'a, S: Scalar> GmresWorkspace<'a, S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if
-    /// `restart` is zero, and [`temper_core::Error::WorkspaceTooSmall`] if the buffer is
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if
+    /// `restart` is zero, and [`tempering_core::Error::WorkspaceTooSmall`] if the buffer is
     /// shorter than [`required_len`](Self::required_len).
     pub fn for_operator<A: LinearOperator<S>>(
         buffer: &'a mut [S],
@@ -62,11 +62,11 @@ impl<'a, S: Scalar> GmresWorkspace<'a, S> {
         restart: usize,
     ) -> Result<Self, Error> {
         if restart == 0 {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         let (dim, extra) = (operator.dim(), operator.scratch_len());
-        temper_core::ensure_capacity(Self::required_len(dim, restart, extra), buffer.len())?;
+        tempering_core::ensure_capacity(Self::required_len(dim, restart, extra), buffer.len())?;
 
         let rest = Scratch::new(buffer);
         let (basis, rest) = rest.take((restart + 1) * dim)?;
@@ -178,11 +178,11 @@ impl<S: Scalar> Gmres<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
     /// tolerance is negative or not finite.
     pub fn new(criteria: Criteria<S>) -> Result<Self, Error> {
         if !criteria.is_valid() {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -559,7 +559,7 @@ fn check_shapes<S: Scalar, A: LinearOperator<S>>(
     ensure_len(dim, rhs.len())?;
     ensure_len(dim, x.len())?;
     ensure_len(dim, workspace.dim)?;
-    temper_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
+    tempering_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
 
     Ok(())
 }

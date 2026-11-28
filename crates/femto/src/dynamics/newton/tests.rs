@@ -10,7 +10,7 @@ use crate::boundary::DofMask;
 use crate::material::LinearIsotropic;
 use crate::mesh::MeshView;
 use crate::operator::{JacobianAction, ResidualOperator};
-use temper_core::{Budget, StopReason, Work};
+use tempering_core::{Budget, StopReason, Work};
 
 use super::{Newton, NewtonConfig, Preconditioning};
 use crate::dynamics::material::StableNeoHookean;
@@ -298,7 +298,7 @@ fn finished_solve_is_idle_until_reset() {
 /// Invalid parameters, short workspaces and mismatched slices are rejected.
 #[test]
 fn invalid_input_is_rejected() {
-    let invalid = Error::Core(temper_core::Error::InvalidParameter);
+    let invalid = Error::Core(tempering_core::Error::InvalidParameter);
     let mut config = NewtonConfig::new(-1.0);
     assert_eq!(Newton::new(config).err(), Some(invalid));
     config = NewtonConfig::new(1e-8);
@@ -312,7 +312,7 @@ fn invalid_input_is_rejected() {
 
     assert!(matches!(
         newton.advance(&problem, free, &mut [0.0; 2], &mut [0.0; 17], &mut budget),
-        Err(Error::Core(temper_core::Error::WorkspaceTooSmall { .. }))
+        Err(Error::Core(tempering_core::Error::WorkspaceTooSmall { .. }))
     ));
     assert!(matches!(
         newton.advance(&problem, free, &mut [0.0; 3], &mut [0.0; 18], &mut budget),

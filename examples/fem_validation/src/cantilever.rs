@@ -108,11 +108,11 @@ pub struct Row {
 /// # Errors
 ///
 /// Returns any error of assembly or of the linear solve, and
-/// [`temper_core::Error::InvalidParameter`] if `ny` is zero or odd (the tip deflection is
+/// [`tempering_core::Error::InvalidParameter`] if `ny` is zero or odd (the tip deflection is
 /// read at the mid-height node).
 pub fn solve(beam: &Beam, ny: usize, path: Path) -> Result<(Mesh<2, 3>, Solution), Error> {
     if ny == 0 || ny % 2 != 0 {
-        return Err(Error::Core(temper_core::Error::InvalidParameter));
+        return Err(Error::Core(tempering_core::Error::InvalidParameter));
     }
 
     let nx = cells_along(beam, ny);

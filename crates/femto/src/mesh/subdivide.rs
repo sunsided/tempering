@@ -81,7 +81,7 @@ impl<I: Index> Entities<'_, I> {
 ///
 /// # Errors
 ///
-/// - [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if a buffer of
+/// - [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if a buffer of
 ///   `storage` is too short.
 /// - [`Error::InvalidStructure`] if the new node count does not fit the index type.
 pub(super) fn subdivide<S: Scalar, I: Index, const D: usize, const N: usize, const M: usize>(
@@ -104,8 +104,8 @@ pub(super) fn subdivide<S: Scalar, I: Index, const D: usize, const N: usize, con
     };
 
     let sizes = sizes(mesh, scheme, &entities);
-    temper_core::ensure_capacity(sizes.nodes, nodes.len())?;
-    temper_core::ensure_capacity(sizes.cells, cells.len())?;
+    tempering_core::ensure_capacity(sizes.nodes, nodes.len())?;
+    tempering_core::ensure_capacity(sizes.cells, cells.len())?;
 
     if sizes.nodes > 0 {
         I::from_usize(sizes.nodes - 1).ok_or(Error::InvalidStructure)?;

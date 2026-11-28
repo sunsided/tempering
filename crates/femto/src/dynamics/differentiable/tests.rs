@@ -1,4 +1,4 @@
-//! Finite-difference checks of the elastic energies through `temper_core::gradient`.
+//! Finite-difference checks of the elastic energies through `tempering_core::gradient`.
 
 extern crate std;
 
@@ -7,8 +7,8 @@ use std::vec::Vec;
 
 use crate::material::LinearIsotropic;
 use crate::mesh::MeshView;
-use temper_core::gradient::{Differentiable, Lbfgs, LbfgsConfig, check};
-use temper_core::{Budget, StopReason};
+use tempering_core::gradient::{Differentiable, Lbfgs, LbfgsConfig, check};
+use tempering_core::{Budget, StopReason};
 
 use super::AsDifferentiable;
 use crate::dynamics::material::{Corotational, Hyperelastic, StableNeoHookean};

@@ -117,7 +117,7 @@
 //!
 //! ```
 //! use rand_core::Rng;
-//! use temper_core::{Budget, Error, StopReason};
+//! use tempering_core::{Budget, Error, StopReason};
 //! use tempering::{Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Symmetric};
 //!
 //! /// Eight values; the energy counts adjacent pairs that are out of order.
@@ -268,9 +268,9 @@ pub use schedule::{
     Constant, Decision, FixedGeometric, FromFn, Geometric, LamSwartz, Logarithmic, Schedule,
 };
 pub use stats::Stats;
-pub use temper_core::{Budget, Error, Progress, StopReason, Work};
 pub use tempering::{
     ParallelTempering, SwapStats, accept_swap_integer, fixed_geometric_ladder, geometric_ladder,
     log_swap_acceptance,
 };
+pub use tempering_core::{Budget, Error, Progress, StopReason, Work};
 pub use transactional::TransactionalProblem;

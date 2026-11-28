@@ -3,7 +3,7 @@
 use crate::boundary::DofMask;
 use crate::operator::{ResidualOperator, split_scratch};
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, StopReason, Work};
+use tempering_core::{Budget, Progress, StopReason, Work};
 
 use crate::dynamics::State;
 
@@ -59,7 +59,7 @@ pub enum ExplicitScheme {
 /// #         Ok(())
 /// #     }
 /// # }
-/// use temper_core::Budget;
+/// use tempering_core::Budget;
 ///
 /// // A unit mass on a spring of stiffness 4: period pi.
 /// let mut integrator = Explicit::new(ExplicitScheme::VelocityVerlet, 1e-3, 0.0)?;
@@ -112,13 +112,13 @@ impl<S: Scalar> Explicit<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `dt`
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `dt`
     /// is not positive and finite or `damping` is negative or not finite.
     pub fn new(scheme: ExplicitScheme, dt: S, damping: S) -> Result<Self, Error> {
         let valid = dt > S::ZERO && dt.is_finite() && damping >= S::ZERO && damping.is_finite();
 
         if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -157,7 +157,7 @@ impl<S: Scalar> Explicit<S> {
     ///
     /// Returns [`Error::DimensionMismatch`] if a slice does not match the potential, an
     /// [`Error::Core`] workspace error if `workspace` is shorter than
-    /// [`workspace_len`](Self::workspace_len), [`temper_core::Error::InvalidParameter`] if
+    /// [`workspace_len`](Self::workspace_len), [`tempering_core::Error::InvalidParameter`] if
     /// a mass is not positive and finite, and any error of the potential. After an error
     /// the state is that of the last complete step, apart from a step whose force
     /// evaluation failed half way, which may have moved the positions.
@@ -337,7 +337,7 @@ fn check_shapes<S: Scalar, P: ResidualOperator<S>>(
     }
 
     if !mass.iter().all(|&m| m > S::ZERO && m.is_finite()) {
-        return Err(Error::Core(temper_core::Error::InvalidParameter));
+        return Err(Error::Core(tempering_core::Error::InvalidParameter));
     }
 
     Ok(())

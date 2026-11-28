@@ -10,11 +10,11 @@ changing it is a coordinated breaking change.
 
 ## Decision
 
-A concept moves into `temper-core` only after at least two real implementations, ideally one
+A concept moves into `tempering-core` only after at least two real implementations, ideally one
 in each family, need it in the same shape. Until then each family keeps its own version, even
 at the cost of some duplication (`femto::Scalar` next to `tempering::Real`, for example).
 
 ## Consequences
 
-- `temper-core` stays small: budgets, work counters, progress, errors and workspaces.
+- `tempering-core` stays small: budgets, work counters, progress, errors and workspaces.
 - Duplicated concepts are noted and revisited when a second user appears.

@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use femto::Error;
 use femto::boundary::DofMask;
 use femto::dynamics::{Integrator, NewtonConfig, Objective, Preconditioning, Scheme, State};
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 use crate::scene::{Cantilever, FORCE_TOLERANCE, GRAVITY};
 
@@ -78,11 +78,11 @@ impl Cantilever {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped, for invalid settings or a
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped, for invalid settings or a
     /// zero `slice`, and any error of [`Integrator::advance`].
     pub fn simulate(&self, settings: &Settings) -> Result<Run, Error> {
         if settings.slice == 0 {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         let body = self.body();

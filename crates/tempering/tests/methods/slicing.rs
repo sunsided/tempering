@@ -1,12 +1,12 @@
 //! Every driver takes the same path whether it runs in one call or in many small slices.
 
-use temper_core::StopReason;
 use tempering::methods::basin::Settings;
 use tempering::methods::quantum::Replicas;
 use tempering::methods::{BasinHopping, QuantumAnnealer, TabuSearch};
 use tempering::moves::{Reversals, Swaps};
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{Budget, Symmetric};
+use tempering_core::StopReason;
 
 use crate::problems::{CITIES, Chain, Flip, Rastrigin, Ring, SPINS};
 

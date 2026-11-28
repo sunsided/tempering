@@ -2,7 +2,7 @@
 
 use crate::Scalar;
 use serde::Deserialize;
-use temper_core::Work;
+use tempering_core::Work;
 
 use super::{Gmres, Phase};
 use crate::solve::{Criteria, ResidualStats};

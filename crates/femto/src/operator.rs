@@ -127,14 +127,14 @@ impl<S, P: JacobianAction<S> + ?Sized> JacobianAction<S> for &P {
 ///
 /// # Errors
 ///
-/// Returns [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if
+/// Returns [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if
 /// `scratch` has fewer than `len` entries.
 pub fn split_scratch<S>(scratch: &mut [S], len: usize) -> Result<(&mut [S], &mut [S]), Error> {
     let provided = scratch.len();
 
     scratch
         .split_at_mut_checked(len)
-        .ok_or(Error::Core(temper_core::Error::WorkspaceTooSmall {
+        .ok_or(Error::Core(tempering_core::Error::WorkspaceTooSmall {
             required: len,
             provided,
         }))

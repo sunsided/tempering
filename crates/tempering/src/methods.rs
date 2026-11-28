@@ -4,7 +4,7 @@
 //! replay. This module adds the methods around it that the research report lists for
 //! later, each in its own module and each following the same rules: the problem stays with
 //! the caller and is never cloned, nothing is allocated, every run is resumable under any
-//! [`Budget`](temper_core::Budget) and independent of how it is sliced.
+//! [`Budget`](tempering_core::Budget) and independent of how it is sliced.
 //!
 //! | Method | Module | Kind | Plugs into |
 //! |---|---|---|---|
@@ -15,7 +15,7 @@
 //! | Population annealing | [`population`] | driver over `N` replicas | any problem with [`Snapshot`](crate::Snapshot), float energies |
 //! | Simulated quantum annealing | [`quantum`] | driver over Trotter slices | Ising and QUBO models |
 //!
-//! The drivers report a [`Progress`](temper_core::Progress) like the annealer, accept
+//! The drivers report a [`Progress`](tempering_core::Progress) like the annealer, accept
 //! any [`BestTracker`](crate::BestTracker), and charge one step, one evaluation and
 //! the reported work units per proposal.
 //!

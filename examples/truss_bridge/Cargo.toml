@@ -18,7 +18,7 @@ std = []
 tempering.workspace = true
 femto.workspace = true
 rand_core.workspace = true
-temper-core = { workspace = true, features = ["gradient"] }
+tempering-core = { workspace = true, features = ["gradient"] }
 
 [[bin]]
 name = "truss_bridge"

@@ -4,7 +4,7 @@
 mod tests;
 
 use crate::{Error, Scalar};
-use temper_core::{Budget, Work};
+use tempering_core::{Budget, Work};
 
 use crate::xpbd::collision::Plane;
 use crate::xpbd::vector::{add, scale, sub};
@@ -99,7 +99,7 @@ impl<S: Scalar> Xpbd<S> {
     ///
     /// # Errors
     ///
-    /// Returns a wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) if
+    /// Returns a wrapped [`InvalidParameter`](tempering_core::Error::InvalidParameter) if
     /// `substeps` or `iterations` is zero, or gravity or damping is not finite or damping
     /// is negative.
     pub fn new(config: XpbdConfig<S>) -> Result<Self, Error> {
@@ -110,7 +110,7 @@ impl<S: Scalar> Xpbd<S> {
             && config.damping >= S::ZERO;
 
         if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self { config })
@@ -138,7 +138,7 @@ impl<S: Scalar> Xpbd<S> {
     ///
     /// # Errors
     ///
-    /// - A wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) if `dt` is
+    /// - A wrapped [`InvalidParameter`](tempering_core::Error::InvalidParameter) if `dt` is
     ///   not positive and finite, a plane has a normal that is not of unit length, or a
     ///   compliance is invalid.
     /// - [`Error::InvalidStructure`] if a constraint refers to a particle that does not
@@ -243,7 +243,7 @@ fn check_step<S: Scalar>(planes: &[Plane<S>], dt: S) -> Result<(), Error> {
     let valid = dt.is_finite() && dt > S::ZERO && planes.iter().all(Plane::is_valid);
 
     if !valid {
-        return Err(Error::Core(temper_core::Error::InvalidParameter));
+        return Err(Error::Core(tempering_core::Error::InvalidParameter));
     }
 
     Ok(())

@@ -82,7 +82,7 @@ impl<'a, S: Scalar, I: Index> IncompleteCholesky<'a, S, I> {
     /// - [`Error::InvalidStructure`] if a row has no diagonal entry.
     /// - [`Error::NotPositiveDefinite`] if a pivot is not positive and finite; retry with a
     ///   larger `shift`.
-    /// - [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `shift`
+    /// - [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if `shift`
     ///   is negative or not finite.
     pub fn with_options(
         matrix: &CsrView<'a, S, I>,
@@ -93,7 +93,7 @@ impl<'a, S: Scalar, I: Index> IncompleteCholesky<'a, S, I> {
         ensure_len(matrix.nnz(), storage.len())?;
 
         if !(shift.is_finite() && shift >= S::ZERO) {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         if let Some(mask) = mask {

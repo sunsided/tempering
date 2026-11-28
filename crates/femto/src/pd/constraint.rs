@@ -167,7 +167,7 @@ impl<S: Scalar> Constraints<'_, S> {
     /// # Errors
     ///
     /// Returns [`Error::InvalidStructure`] for a node index of `nodes` or more and a
-    /// wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) for a weight
+    /// wrapped [`InvalidParameter`](tempering_core::Error::InvalidParameter) for a weight
     /// that is not positive and finite.
     pub fn validate(&self, nodes: usize) -> Result<(), Error> {
         let in_range = self
@@ -190,7 +190,7 @@ impl<S: Scalar> Constraints<'_, S> {
             && self.pins.iter().all(|p| positive(p.weight));
 
         if !weights {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(())

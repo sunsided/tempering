@@ -1,8 +1,8 @@
 //! Tests for exact, never-overdrawn budget consumption.
 
 use proptest::prelude::{prop_assert, prop_assert_eq, proptest};
-use temper_core::{Budget, StopReason};
 use tempering::{Annealer, Geometric, Symmetric};
+use tempering_core::{Budget, StopReason};
 
 use crate::rng::SplitMix64;
 use crate::slotting::{MAX_WORK, Slotting, UniformReassign, seeds, slottings};

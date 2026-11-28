@@ -12,7 +12,7 @@
 //! Keys: Space pauses and resumes, R restarts with the next seed, Up and Down double or
 //! halve the solver's time per frame.
 //!
-//! The annealer runs inside the frame, in the system of `temper-bevy`, with a budget that a
+//! The annealer runs inside the frame, in the system of `tempering-bevy`, with a budget that a
 //! pacer adapts to the target time. Pausing, restarting and changing the target never change
 //! the path of a run, only how many frames it takes.
 
@@ -22,7 +22,7 @@ mod input;
 
 use atlas_session::Run;
 use bevy::prelude::*;
-use temper_bevy::{PacerSettings, Solver, SolverBudget, TemperPlugin, TemperSystems};
+use tempering_bevy::{PacerSettings, Solver, SolverBudget, TemperPlugin, TemperSystems};
 
 /// Seed used when none is given on the command line.
 const DEFAULT_SEED: u64 = 2026;

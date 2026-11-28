@@ -3,7 +3,7 @@
 use crate::{Annealer, Symmetric, Work};
 use planning_qubo::{Budget, Qubo, Run, Sample, Sampler};
 use rand_core::Rng;
-use temper_core::search::advance_under;
+use tempering_core::search::advance_under;
 
 use crate::qubo::best::Best;
 use crate::qubo::{Groups, Model, Moves, QuboState, SampleError, Settings, Tempered};

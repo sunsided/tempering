@@ -10,7 +10,7 @@ crate that depends on one inherits its MSRV, its compile time and its release ca
 
 ## Decision
 
-Engine and platform integration lives in separate crates (`temper-bevy`, a future WGPU
+Engine and platform integration lives in separate crates (`tempering-bevy`, a future WGPU
 backend) or in examples and demos (WASM browser demos). Core crates have no feature that
 pulls in an engine.
 

@@ -11,7 +11,7 @@ use femto::dynamics::{
 use femto::material::LinearIsotropic;
 use femto::mesh::MeshView;
 use femto::pd::{Constraints, Error, Nodes, Pd, PdConfig, Pin, Strain, Vec3, Workspace};
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 /// Gravitational acceleration, in metres per second squared, along negative y.
 const GRAVITY: f64 = 9.81;

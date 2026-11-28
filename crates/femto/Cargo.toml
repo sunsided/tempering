@@ -17,15 +17,15 @@ default = []
 # nalgebra copies of CSR matrices.
 alloc = ["nalgebra?/alloc"]
 # Standard-library integration; implies `alloc`.
-std = ["alloc", "temper-core/std"]
+std = ["alloc", "tempering-core/std"]
 # `Serialize` and `Deserialize` for errors and for checkpoints of solver and integrator state.
-serde = ["dep:serde", "temper-core/serde"]
+serde = ["dep:serde", "tempering-core/serde"]
 # Lane-parallel reductions in `solve::vector::dot` and `solve::vector::norm`, which the
 # compiler maps onto vector registers. Deterministic, but rounded differently from the
 # sequential reference.
 simd = []
-# The `temper_core::gradient` contracts for elastic bodies (`dynamics::AsDifferentiable`).
-gradient = ["temper-core/gradient"]
+# The `tempering_core::gradient` contracts for elastic bodies (`dynamics::AsDifferentiable`).
+gradient = ["tempering-core/gradient"]
 # Adapter to nalgebra: element matrices, vertices and nodal vectors as nalgebra types.
 nalgebra = ["dep:nalgebra"]
 # Adapter to glam: vertex buffers as mesh nodes without copying, tensors as glam matrices.
@@ -34,7 +34,7 @@ glam = ["dep:glam", "dep:bytemuck"]
 faer = ["std", "dep:faer"]
 
 [dependencies]
-temper-core.workspace = true
+tempering-core.workspace = true
 libm.workspace = true
 serde = { workspace = true, optional = true }
 # The range covers 0.33.2 (Rust 1.85, the MSRV) up to 0.35; Cargo.lock keeps 0.33.3.
@@ -44,7 +44,7 @@ bytemuck = { version = "1.25.0", default-features = false, optional = true }
 faer = { version = "0.24.4", default-features = false, features = ["std", "sparse-linalg"], optional = true }
 
 [dev-dependencies]
-temper-core = { workspace = true, features = ["gradient"] }
+tempering-core = { workspace = true, features = ["gradient"] }
 postcard.workspace = true
 proptest.workspace = true
 

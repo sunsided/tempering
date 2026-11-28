@@ -28,7 +28,7 @@ impl<'a, S: Scalar> Particles<'a, S> {
     /// # Errors
     ///
     /// Returns [`Error::DimensionMismatch`] if the slices differ in length and a wrapped
-    /// [`InvalidParameter`](temper_core::Error::InvalidParameter) if an inverse mass is
+    /// [`InvalidParameter`](tempering_core::Error::InvalidParameter) if an inverse mass is
     /// negative or not finite.
     pub fn new(
         positions: &'a mut [Vec3<S>],
@@ -46,7 +46,7 @@ impl<'a, S: Scalar> Particles<'a, S> {
             .all(|w| w.is_finite() && *w >= S::ZERO);
 
         if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -138,7 +138,7 @@ mod tests {
         ));
         assert!(matches!(
             Particles::new(&mut positions, &mut previous, &mut velocities, &[1.0, -1.0]),
-            Err(Error::Core(temper_core::Error::InvalidParameter))
+            Err(Error::Core(tempering_core::Error::InvalidParameter))
         ));
     }
 

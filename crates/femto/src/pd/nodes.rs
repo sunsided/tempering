@@ -22,7 +22,7 @@ impl<'a, S: Scalar> Nodes<'a, S> {
     /// # Errors
     ///
     /// Returns [`Error::DimensionMismatch`] if the slices differ in length and a wrapped
-    /// [`InvalidParameter`](temper_core::Error::InvalidParameter) if a mass is not
+    /// [`InvalidParameter`](tempering_core::Error::InvalidParameter) if a mass is not
     /// positive and finite.
     pub fn new(
         positions: &'a mut [Vec3<S>],
@@ -33,7 +33,7 @@ impl<'a, S: Scalar> Nodes<'a, S> {
         ensure_len(positions.len(), masses.len())?;
 
         if !masses.iter().all(|m| m.is_finite() && *m > S::ZERO) {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -121,15 +121,15 @@ impl<'a, S> Workspace<'a, S> {
     ///
     /// # Errors
     ///
-    /// Returns a wrapped [`WorkspaceTooSmall`](temper_core::Error::WorkspaceTooSmall) if a
+    /// Returns a wrapped [`WorkspaceTooSmall`](tempering_core::Error::WorkspaceTooSmall) if a
     /// buffer is too short.
     pub fn new(
         vectors: &'a mut [Vec3<S>],
         scalars: &'a mut [S],
         nodes: usize,
     ) -> Result<Self, Error> {
-        temper_core::ensure_capacity(Self::vectors_len(nodes), vectors.len())?;
-        temper_core::ensure_capacity(Self::scalars_len(nodes), scalars.len())?;
+        tempering_core::ensure_capacity(Self::vectors_len(nodes), vectors.len())?;
+        tempering_core::ensure_capacity(Self::scalars_len(nodes), scalars.len())?;
 
         let (inertial, rest) = vectors.split_at_mut(nodes);
         let (start, rest) = rest.split_at_mut(nodes);

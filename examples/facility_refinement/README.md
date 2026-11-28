@@ -2,17 +2,17 @@
 
 Places four depots for 60 customers on a 100 km × 100 km map, minimizing the
 demand-weighted distance from every customer to the depot that serves it. The example shows
-the hybrid of annealing and gradient refinement from `temper_core::gradient`:
+the hybrid of annealing and gradient refinement from `tempering_core::gradient`:
 
 1. `tempering` anneals both halves of the problem with two moves: reassign a customer to
    another depot, or shift a depot by a step that shrinks with the temperature.
-2. The best layout is restored, and `temper_core::gradient::Refinement` runs L-BFGS on the eight
+2. The best layout is restored, and `tempering_core::gradient::Refinement` runs L-BFGS on the eight
    depot coordinates with the assignment frozen, inside the map (box bounds).
 3. Customers are moved to their nearest depot, and if any moved, the positions are refined
    again, up to ten rounds.
 
 The placement implements `tempering::ReversibleProblem` for the moves and
-`temper_core::gradient::Parameterized` (value, analytic gradient, analytic Hessian-vector
+`tempering_core::gradient::Parameterized` (value, analytic gradient, analytic Hessian-vector
 product) for the positions; the tests check both against finite differences and the
 annealing contract.
 

@@ -27,7 +27,7 @@ use crate::moves::Float;
 use crate::moves::index::below;
 use crate::{Schedule, decide};
 use rand_core::Rng;
-use temper_core::{Budget, Error, Progress, StopReason, Work};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 
 /// A classical Ising model over spins `sᵢ ∈ {−1, +1}`.
 ///

@@ -4,7 +4,7 @@ use core::borrow::BorrowMut;
 use core::num::NonZeroU64;
 
 use rand_core::Rng;
-use temper_core::{Budget, Error, Progress, StopReason, Work};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 
 use crate::proposal::{LogProbabilityOf, TemperatureOf};
 use crate::{

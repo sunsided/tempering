@@ -2,12 +2,12 @@
 
 use proptest::prelude::{Strategy, prop_assert, prop_assert_eq, prop_oneof, proptest};
 use rand_core::Rng;
-use temper_core::Budget;
 use tempering::contract::{delta_residual, undo_restores};
 use tempering::{
     Annealer, Evaluation, FixedGeometric, FixedTemperature, FromFn, Proposal, ReversibleProblem,
     Symmetric,
 };
+use tempering_core::Budget;
 
 use crate::rng::SplitMix64;
 use crate::slotting::{

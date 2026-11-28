@@ -3,11 +3,11 @@
 
 use proptest::prelude::{prop_assert, prop_assert_eq, proptest};
 use rand_core::Rng;
-use temper_core::{Budget, StopReason};
 use tempering::{
     Annealer, Descent, Geometric, HillClimber, LamSwartz, ReversibleProblem, Schedule,
     StrictDescent, Symmetric, Threshold, ThresholdAccepting,
 };
+use tempering_core::{Budget, StopReason};
 
 use crate::rng::SplitMix64;
 use crate::slotting::{Slotting, UniformReassign, seeds, slottings};

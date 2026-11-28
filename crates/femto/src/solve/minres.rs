@@ -2,7 +2,7 @@
 
 use crate::operator::LinearOperator;
 use crate::{Error, Scalar, ensure_len};
-use temper_core::{Budget, Progress, Scratch, StopReason, Work};
+use tempering_core::{Budget, Progress, Scratch, StopReason, Work};
 
 use crate::solve::preconditioner::Preconditioner;
 use crate::solve::vector::{axpy, dot};
@@ -49,14 +49,14 @@ impl<'a, S: Scalar> MinresWorkspace<'a, S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
+    /// Returns [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if the
     /// buffer is shorter than [`required_len`](Self::required_len).
     pub fn for_operator<A: LinearOperator<S>>(
         buffer: &'a mut [S],
         operator: &A,
     ) -> Result<Self, Error> {
         let (dim, extra) = (operator.dim(), operator.scratch_len());
-        temper_core::ensure_capacity(Self::required_len(dim, extra), buffer.len())?;
+        tempering_core::ensure_capacity(Self::required_len(dim, extra), buffer.len())?;
 
         let rest = Scratch::new(buffer);
         let (previous, rest) = rest.take(dim)?;
@@ -181,11 +181,11 @@ impl<S: Scalar> Minres<S> {
     ///
     /// # Errors
     ///
-    /// Returns [`temper_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
+    /// Returns [`tempering_core::Error::InvalidParameter`], wrapped in [`Error::Core`], if a
     /// tolerance is negative or not finite.
     pub fn new(criteria: Criteria<S>) -> Result<Self, Error> {
         if !criteria.is_valid() {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self {
@@ -562,7 +562,7 @@ where
     ensure_len(dim, rhs.len())?;
     ensure_len(dim, x.len())?;
     ensure_len(dim, workspace.dim())?;
-    temper_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
+    tempering_core::ensure_capacity(operator.scratch_len(), workspace.scratch.len())?;
 
     Ok(())
 }

@@ -11,7 +11,7 @@ publish.workspace = true
 
 [dependencies]
 truss-bridge.workspace = true
-temper-core.workspace = true
+tempering-core.workspace = true
 tempering.workspace = true
 
 [[test]]

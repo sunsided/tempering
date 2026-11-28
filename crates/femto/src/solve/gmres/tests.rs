@@ -5,7 +5,7 @@ extern crate std;
 use std::vec;
 use std::vec::Vec;
 
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 use super::{Gmres, GmresWorkspace};
 use crate::solve::Criteria;

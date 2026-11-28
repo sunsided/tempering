@@ -2,7 +2,7 @@
 
 use atlas_session::Run;
 use bevy::prelude::*;
-use temper_bevy::{Paused, Solver, SolverBudget, SolverStatus};
+use tempering_bevy::{Paused, Solver, SolverBudget, SolverStatus};
 
 use crate::{Atlas, Demo, run_bundle};
 

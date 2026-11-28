@@ -26,7 +26,7 @@ use crate::{
     TransactionalProblem,
 };
 use rand_core::Rng;
-use temper_core::{Budget, Error, Progress, StopReason, Work};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 
 /// Draws of the generating distribution before a parameter that keeps leaving the box
 /// stays where it is.

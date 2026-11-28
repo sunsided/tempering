@@ -1,7 +1,7 @@
 //! The sparsity pattern of a finite element matrix, built in caller-provided buffers.
 
 use crate::{Error, Index, ensure_len};
-use temper_core::ensure_capacity;
+use tempering_core::ensure_capacity;
 
 /// Returns how many column indices [`build_pattern`] needs as working storage for `cells`
 /// cells with `N` nodes and `components` degrees of freedom per node:
@@ -239,7 +239,7 @@ mod tests {
         ));
         assert!(matches!(
             build_pattern(&CELLS, 4, 1, &mut offsets, &mut columns[..17]),
-            Err(Error::Core(temper_core::Error::WorkspaceTooSmall {
+            Err(Error::Core(tempering_core::Error::WorkspaceTooSmall {
                 required: 18,
                 provided: 17
             }))

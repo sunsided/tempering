@@ -85,7 +85,7 @@ jobs:
       - name: FEM solvers with the sequential reference reductions
         run: cargo test -p femto --all-targets
 
-  # The `test` job builds temper-qubo-arrayfire without libaf, so its device tests skip.
+  # The `test` job builds tempering-qubo-arrayfire without libaf, so its device tests skip.
   # This job installs ArrayFire's CPU backend from Ubuntu and runs them. No GPU involved.
   arrayfire:
     name: test (ArrayFire CPU backend)
@@ -105,8 +105,8 @@ jobs:
           ln -s /usr/lib/x86_64-linux-gnu/libaf* "$RUNNER_TEMP/arrayfire/lib/"
           echo "AF_PATH=$RUNNER_TEMP/arrayfire" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arrayfire/lib" >> "$GITHUB_ENV"
-      - run: cargo test -p temper-qubo-arrayfire --features arrayfire --all-targets
-      - run: cargo run --release -p temper-qubo-arrayfire --features arrayfire --example break_even
+      - run: cargo test -p tempering-qubo-arrayfire --features arrayfire --all-targets
+      - run: cargo run --release -p tempering-qubo-arrayfire --features arrayfire --example break_even
 
   cross:
     name: build (${{ matrix.target }})
@@ -124,13 +124,13 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup target add "$TARGET"
-      # The integration examples and temper-qubo-arrayfire run on a host only: they need std. The
+      # The integration examples and tempering-qubo-arrayfire run on a host only: they need std. The
       # std-only `faer` feature of femto is off by default, so femto builds as no_std.
-      - run: cargo build --workspace --target "$TARGET" --exclude temper-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
+      - run: cargo build --workspace --target "$TARGET" --exclude tempering-qubo-arrayfire --exclude kalman-stiffness --exclude uncertain-loads --exclude width-vs-annealing
       - name: The no_std adapter and QUBO features
         run: cargo build --target "$TARGET" -p tempering -p femto --features tempering/nalgebra,tempering/qubo,femto/nalgebra,femto/glam,femto/gradient
       - name: Checkpoints (serde) without an allocator
-        run: cargo build --target "$TARGET" -p temper-core -p tempering -p femto --features temper-core/serde,tempering/serde,femto/serde
+        run: cargo build --target "$TARGET" -p tempering-core -p tempering -p femto --features tempering-core/serde,tempering/serde,femto/serde
 
   embedded:
     name: embedded (thumbv6m firmware)

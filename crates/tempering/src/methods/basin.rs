@@ -26,7 +26,7 @@ use crate::{
     TransactionalProblem,
 };
 use rand_core::Rng;
-use temper_core::{Budget, Error, Progress, StopReason, Work};
+use tempering_core::{Budget, Error, Progress, StopReason, Work};
 
 use crate::methods::meter::{self, Begun, CHEAPEST};
 

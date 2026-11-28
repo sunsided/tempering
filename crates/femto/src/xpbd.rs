@@ -33,7 +33,7 @@
 //!
 //! ```
 //! use femto::xpbd::{ConstraintSet, Distance, Group, Particles, Xpbd, XpbdConfig};
-//! use temper_core::Budget;
+//! use tempering_core::Budget;
 //!
 //! let mut positions = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]];
 //! let mut previous = [[0.0; 3]; 2];

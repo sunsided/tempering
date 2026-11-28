@@ -1,8 +1,8 @@
 //! Tests for reproducibility: golden traces, slicing invariance and decision rules.
 
 use proptest::prelude::{Strategy, prop_assert, prop_assert_eq, prop_oneof, proptest};
-use temper_core::{Budget, Error};
 use tempering::{Annealer, FromFn, Geometric, ReversibleProblem, StepReport, Symmetric};
+use tempering_core::{Budget, Error};
 
 use crate::rng::SplitMix64;
 use crate::slotting::{Slotting, TASKS, UniformReassign, seeds, slottings};

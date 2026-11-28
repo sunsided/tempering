@@ -7,8 +7,8 @@ use std::vec;
 use std::vec::Vec;
 
 use crate::solve::Diagonal;
-use temper_core::Budget;
-use temper_core::gradient::{Differentiable, check};
+use tempering_core::Budget;
+use tempering_core::gradient::{Differentiable, check};
 
 use super::{Pd, PdConfig};
 use crate::pd::system::SystemMatrix;

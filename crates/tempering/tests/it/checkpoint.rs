@@ -9,12 +9,12 @@ use core::num::NonZeroU32;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use temper_core::Budget;
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{
     Annealer, FixedGeometric, Geometric, LamSwartz, Logarithmic, ParallelTempering, Symmetric,
     geometric_ladder,
 };
+use tempering_core::Budget;
 
 use crate::slotting::{Slotting, UniformReassign};
 

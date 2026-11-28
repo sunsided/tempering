@@ -1,6 +1,6 @@
 [package]
 name = "bevy-bridge"
-description = "Bevy demo: a truss bridge annealed live and scored by FEM, with a stress overlay, through temper-bevy."
+description = "Bevy demo: a truss bridge annealed live and scored by FEM, with a stress overlay, through tempering-bevy."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ publish.workspace = true
 
 [dependencies]
 bridge-session.workspace = true
-temper-bevy.workspace = true
+tempering-bevy.workspace = true
 tempering.workspace = true
 # Rendering, windowing, gizmos and UI text only: no audio, gamepads, 3D or asset formats,
 # so the demo needs no system libraries to build. X11 only; Wayland sessions run it

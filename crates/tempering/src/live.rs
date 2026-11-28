@@ -3,7 +3,7 @@
 //! A game loop, a browser `requestAnimationFrame` callback and a Bevy system all want the
 //! same thing from a solver: spend a bounded amount of work per frame, then show what
 //! happened. This module is that shared layer. It knows nothing about any engine, does not
-//! allocate and builds for `no_std` targets, so the Bevy plugin `temper-bevy` and the
+//! allocate and builds for `no_std` targets, so the Bevy plugin `tempering-bevy` and the
 //! browser demos are thin wrappers around it.
 //!
 //! - [`Session`]: something that can be advanced by a [`Budget`] and reports
@@ -102,4 +102,4 @@ pub use frame::{Frame, run_frame};
 pub use pacer::{Pacer, PacerSettings};
 pub use reading::Reading;
 pub use session::{Session, Telemetry};
-pub use temper_core::{Budget, Error, Progress, StopReason, Work};
+pub use tempering_core::{Budget, Error, Progress, StopReason, Work};

@@ -6,7 +6,7 @@ mod tests;
 use crate::solve::preconditioner::Jacobi;
 use crate::solve::{ConjugateGradient, Criteria};
 use crate::{Error, Scalar};
-use temper_core::{Budget, Work};
+use tempering_core::{Budget, Work};
 
 use crate::pd::constraint::{add, scale, sub};
 use crate::pd::nodes::Buffers;
@@ -137,11 +137,11 @@ impl<S: Scalar> Pd<S> {
     ///
     /// # Errors
     ///
-    /// Returns a wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) if a
+    /// Returns a wrapped [`InvalidParameter`](tempering_core::Error::InvalidParameter) if a
     /// count is zero or a parameter is not finite or out of range.
     pub fn new(config: PdConfig<S>) -> Result<Self, Error> {
         if !config.is_valid() {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(Self { config })
@@ -165,7 +165,7 @@ impl<S: Scalar> Pd<S> {
     ///
     /// # Errors
     ///
-    /// - A wrapped [`InvalidParameter`](temper_core::Error::InvalidParameter) if `dt` is not
+    /// - A wrapped [`InvalidParameter`](tempering_core::Error::InvalidParameter) if `dt` is not
     ///   positive and finite or `damping * dt` exceeds one, or a weight is invalid.
     /// - [`Error::InvalidStructure`] if a constraint refers to a node that does not exist.
     /// - A wrapped workspace error if `workspace` was split for another node count.
@@ -233,7 +233,7 @@ impl<S: Scalar> Pd<S> {
         let valid = dt.is_finite() && dt > S::ZERO && self.config.damping * dt <= S::ONE;
 
         if !valid {
-            return Err(Error::Core(temper_core::Error::InvalidParameter));
+            return Err(Error::Core(tempering_core::Error::InvalidParameter));
         }
 
         Ok(())

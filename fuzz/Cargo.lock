@@ -45,7 +45,7 @@ name = "femto"
 version = "0.1.0"
 dependencies = [
  "libm",
- "temper-core",
+ "tempering-core",
 ]
 
 [[package]]
@@ -145,10 +145,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "temper-core"
-version = "0.1.0"
-
-[[package]]
 name = "temper-fuzz"
 version = "0.0.0"
 dependencies = [
@@ -165,8 +161,12 @@ version = "0.1.0"
 dependencies = [
  "libm",
  "rand_core",
- "temper-core",
+ "tempering-core",
 ]
+
+[[package]]
+name = "tempering-core"
+version = "0.1.0"
 
 [[package]]
 name = "unicode-ident"

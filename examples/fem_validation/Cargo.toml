@@ -15,7 +15,7 @@ default = []
 std = []
 
 [dependencies]
-temper-core.workspace = true
+tempering-core.workspace = true
 libm.workspace = true
 femto.workspace = true
 

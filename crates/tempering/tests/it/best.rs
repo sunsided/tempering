@@ -1,8 +1,8 @@
 //! Tests for energy tracking and best-state checkpoints.
 
 use proptest::prelude::{prop_assert, prop_assert_eq, proptest};
-use temper_core::Budget;
 use tempering::{Annealer, Geometric, ReversibleProblem, Symmetric};
+use tempering_core::Budget;
 
 use crate::rng::SplitMix64;
 use crate::slotting::{Slotting, TASKS, UniformReassign, seeds, slottings};

@@ -1,11 +1,11 @@
 //! Tests that a proposal is told the temperature its move will be decided at.
 
 use rand_core::Rng;
-use temper_core::Budget;
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{
     Annealer, Evaluation, Geometric, Proposal, ReversibleProblem, Schedule, Symmetric,
 };
+use tempering_core::Budget;
 
 /// Number of proposals in the test runs.
 const STEPS: u32 = 400;

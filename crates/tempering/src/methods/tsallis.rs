@@ -20,7 +20,7 @@ mod visit;
 use crate::moves::Float;
 use crate::{Acceptance, Energy, Real, Schedule, decide};
 use rand_core::Rng;
-use temper_core::Error;
+use tempering_core::Error;
 
 pub use visit::TsallisVisit;
 

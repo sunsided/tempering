@@ -1,6 +1,6 @@
 //! The [`Session`] trait and the [`Telemetry`] it reports.
 
-use temper_core::{Budget, Error, Progress};
+use tempering_core::{Budget, Error, Progress};
 
 /// A solver run that can be advanced frame by frame.
 ///

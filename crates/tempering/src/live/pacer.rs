@@ -1,6 +1,6 @@
 //! [`Pacer`]: a work-unit budget per frame that follows a target frame time.
 
-use temper_core::{Budget, Error, StopReason};
+use tempering_core::{Budget, Error, StopReason};
 
 use crate::live::Frame;
 

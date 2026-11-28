@@ -7,7 +7,7 @@ use femto::operator::{Constrained, LinearOperator};
 use femto::solve::csr::{build_pattern, pattern_capacity};
 use femto::solve::preconditioner::Preconditioner;
 use femto::solve::{ConjugateGradient, Criteria, CsrMut, CsrView, Workspace, assembly};
-use temper_core::StopReason;
+use tempering_core::StopReason;
 
 /// Asserts that two equally long sequences agree entry by entry within `tolerance`.
 ///

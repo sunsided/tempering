@@ -1,12 +1,12 @@
-//! The bridge from an [`Objective`] to the contracts of `temper_core::gradient`.
+//! The bridge from an [`Objective`] to the contracts of `tempering_core::gradient`.
 //!
 //! With the `gradient` feature, any objective of this crate, an [`ElasticBody`](crate::dynamics::ElasticBody),
 //! a [`StaticProblem`](crate::dynamics::StaticProblem) or a problem of the caller's own, can be
-//! checked against finite differences with `temper_core::gradient::check` and minimized with
-//! `temper_core::gradient::Lbfgs`, which needs gradients only.
+//! checked against finite differences with `tempering_core::gradient::check` and minimized with
+//! `tempering_core::gradient::Lbfgs`, which needs gradients only.
 
 use crate::Scalar;
-use temper_core::gradient::{Differentiable, Float, HessianVector};
+use tempering_core::gradient::{Differentiable, Float, HessianVector};
 
 use crate::dynamics::Objective;
 
@@ -15,7 +15,7 @@ use crate::dynamics::Objective;
 /// The gradient is the objective's [`residual`](crate::operator::ResidualOperator::residual) and the
 /// Hessian action its [`apply_jacobian`](crate::operator::JacobianAction::apply_jacobian). Where the
 /// objective reports an error, typically an inverted element, the value is NaN, which
-/// `temper_core::gradient` treats as a point where the function is undefined; the gradient and
+/// `tempering_core::gradient` treats as a point where the function is undefined; the gradient and
 /// the product are NaN as well.
 ///
 /// # Examples
@@ -25,7 +25,7 @@ use crate::dynamics::Objective;
 /// use femto::mesh::MeshView;
 /// use femto::dynamics::material::StableNeoHookean;
 /// use femto::dynamics::{AsDifferentiable, ElasticBody};
-/// use temper_core::gradient::check;
+/// use tempering_core::gradient::check;
 ///
 /// let nodes = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
 /// let cells = [[0_u32, 1, 2, 3]];

@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 
 use femto::Scalar;
 use femto::xpbd::{ConstraintSet, Error, Particles, Plane, Vec3, Xpbd};
-use temper_core::Budget;
+use tempering_core::Budget;
 
 use crate::FRAME;
 

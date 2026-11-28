@@ -13,21 +13,21 @@ compile-time isolation and cost a long dependency list in every example, a relea
 
 ## Decision
 
-- Keep three library crates: `temper-core` (shared contracts), `tempering` (annealing) and
-  `femto` (finite elements). `tempering` and `femto` depend on `temper-core`, never on
+- Keep three library crates: `tempering-core` (shared contracts), `tempering` (annealing) and
+  `femto` (finite elements). `tempering` and `femto` depend on `tempering-core`, never on
   each other ([0001](0001-separate-annealing-and-fem-crates.md)).
 - A subsystem without dependencies of its own is a module, always compiled:
   `tempering::{moves, factors, methods, live}`, `femto::{solve, dynamics, xpbd, pd}`.
 - A cargo feature exists only where it pulls in another crate or `std`: `nalgebra` and `qubo`
   in `tempering`; `nalgebra`, `glam` and `faer` (implies `std`) in `femto`; `gradient` and
-  `search-core` in `temper-core`. The external math crates stay adapters
+  `search-core` in `tempering-core`. The external math crates stay adapters
   ([0009](0009-internal-dense-kernels-external-adapters.md)); they are optional features
   now instead of crates.
-- The gradient contracts and L-BFGS live in `temper-core` behind `gradient`, because both
+- The gradient contracts and L-BFGS live in `tempering-core` behind `gradient`, because both
   families use them ([0012](0012-shared-abstractions-need-two-implementations.md)) and
   putting them in `tempering` would make `femto` depend on the annealer.
-- A crate stays separate only for a hard reason: a native library (`temper-qubo-arrayfire`)
-  or an engine (`temper-bevy` in `demos/`, [0011](0011-engine-integration-outside-core.md)).
+- A crate stays separate only for a hard reason: a native library (`tempering-qubo-arrayfire`)
+  or an engine (`tempering-bevy` in `demos/`, [0011](0011-engine-integration-outside-core.md)).
 
 ## Consequences
 

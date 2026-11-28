@@ -9,7 +9,7 @@ use crate::Error;
 use crate::boundary::DofMask;
 use crate::material::LinearIsotropic;
 use crate::mesh::MeshView;
-use temper_core::{Budget, StopReason};
+use tempering_core::{Budget, StopReason};
 
 use super::{Integrator, Scheme, State};
 use crate::dynamics::material::StableNeoHookean;
@@ -400,7 +400,7 @@ fn a_checkpoint_with_an_invalid_time_step_is_refused() {
 /// Invalid parameters and mismatched slices are rejected.
 #[test]
 fn invalid_input_is_rejected() {
-    let invalid = Some(Error::Core(temper_core::Error::InvalidParameter));
+    let invalid = Some(Error::Core(tempering_core::Error::InvalidParameter));
     let config = NewtonConfig::new(1e-8);
     let negative_beta = Scheme::Newmark {
         beta: -0.25,

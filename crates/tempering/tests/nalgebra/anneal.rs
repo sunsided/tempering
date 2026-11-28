@@ -1,10 +1,10 @@
 //! End-to-end runs through the annealer of `tempering`.
 
 use nalgebra::{SVector, Vector2};
-use temper_core::{Budget, StopReason};
 use tempering::nalgebra::{AxisStep, BoxStep, Continuous};
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{Annealer, Geometric, ReversibleProblem, Symmetric};
+use tempering_core::{Budget, StopReason};
 
 /// The Himmelblau function: four global minima of value zero.
 fn himmelblau(p: &Vector2<f64>) -> f64 {

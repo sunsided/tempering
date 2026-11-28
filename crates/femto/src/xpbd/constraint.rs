@@ -121,7 +121,7 @@ pub trait ConstraintSet<S> {
     /// # Errors
     ///
     /// Returns [`Error::InvalidStructure`] for an index out of range and a wrapped
-    /// [`InvalidParameter`](temper_core::Error::InvalidParameter) for a negative or
+    /// [`InvalidParameter`](tempering_core::Error::InvalidParameter) for a negative or
     /// non-finite compliance.
     fn validate(&self, particles: usize) -> Result<(), Error>;
 
@@ -157,7 +157,7 @@ impl<S: Scalar, C: Constraint<S, N>, const N: usize> ConstraintSet<S> for Group<
             let compliance = constraint.compliance();
 
             if !(compliance.is_finite() && compliance >= S::ZERO) {
-                return Err(Error::Core(temper_core::Error::InvalidParameter));
+                return Err(Error::Core(tempering_core::Error::InvalidParameter));
             }
         }
 

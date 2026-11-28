@@ -2,13 +2,13 @@
 
 use proptest::prelude::{prop_assert, prop_assert_eq, proptest};
 use rand_core::Rng;
-use temper_core::Budget;
 use tempering::contract::{delta_residual, undo_restores};
 use tempering::rng::Xoshiro256PlusPlus;
 use tempering::{
     Annealer, Energy, Evaluation, FixedGeometric, FixedTemperature, FromFn, Lexicographic,
     Proposal, ReversibleProblem, Schedule, StepReport, Symmetric,
 };
+use tempering_core::Budget;
 
 use crate::slotting::{Reassign, Restore, SLOTS, Slotting, TASKS, reassigns, seeds, slottings};
 

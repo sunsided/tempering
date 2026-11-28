@@ -64,7 +64,7 @@ impl<I: Index, const M: usize> Default for BoundaryFacet<I, M> {
 ///
 /// # Errors
 ///
-/// - [`temper_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if `records`
+/// - [`tempering_core::Error::WorkspaceTooSmall`], wrapped in [`Error::Core`], if `records`
 ///   or `output` is too short.
 /// - [`Error::InvalidStructure`] if a facet belongs to more than two cells, which no
 ///   conforming mesh of a manifold has.
@@ -94,14 +94,14 @@ pub fn facets<I: Index, const N: usize, const M: usize>(
     output: &mut [BoundaryFacet<I, M>],
 ) -> Result<usize, Error> {
     let total = cells.len() * table.len();
-    temper_core::ensure_capacity(total, records.len())?;
+    tempering_core::ensure_capacity(total, records.len())?;
 
     let records = &mut records[..total];
     collect_records(cells, table, records);
     records.sort_unstable();
 
     let count = count_boundary(records)?;
-    temper_core::ensure_capacity(count, output.len())?;
+    tempering_core::ensure_capacity(count, output.len())?;
 
     let singles = records
         .chunk_by(|a, b| a.key == b.key)

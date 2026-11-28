@@ -3,7 +3,7 @@
 use crate::moves::{Float, Point, Shift, Temperature, reflect};
 use crate::{Proposal, TemperatureOf, TransactionalProblem};
 use rand_core::Rng;
-use temper_core::Error;
+use tempering_core::Error;
 
 /// Largest step in units of the coordinate range, as in `scipy`: a draw from the far tail
 /// is clipped to it before the reflection into the bounds.

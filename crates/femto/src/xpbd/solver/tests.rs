@@ -5,7 +5,7 @@ extern crate std;
 use std::vec;
 use std::vec::Vec;
 
-use temper_core::Budget;
+use tempering_core::Budget;
 
 use super::{Xpbd, XpbdConfig};
 use crate::xpbd::{ConstraintSet, Distance, Group, Particles, Plane, Vec3, Volume};

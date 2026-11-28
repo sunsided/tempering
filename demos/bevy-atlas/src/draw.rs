@@ -2,7 +2,7 @@
 
 use atlas_session::{ATLAS, Layout, Rect, Run};
 use bevy::prelude::*;
-use temper_bevy::Solver;
+use tempering_bevy::Solver;
 
 use crate::Atlas;
 
