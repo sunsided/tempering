@@ -567,7 +567,7 @@ version = "0.1.0"
 dependencies = [
  "femto-core",
  "femto-solve",
- "nalgebra",
+ "nalgebra 0.33.3",
 ]
 
 [[package]]
@@ -942,6 +942,20 @@ dependencies = [
 
 [[package]]
 name = "nalgebra"
+version = "0.33.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d43ddcacf343185dfd6de2ee786d9e8b1c2301622afab66b6c73baf9882abfd"
+dependencies = [
+ "approx",
+ "num-complex 0.4.6",
+ "num-rational 0.4.2",
+ "num-traits",
+ "simba 0.9.1",
+ "typenum",
+]
+
+[[package]]
+name = "nalgebra"
 version = "0.35.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adc43a60c217b0c6ff46e47f26911015ad8d2e5a8be1af668c67e370d99a4346"
@@ -956,7 +970,7 @@ dependencies = [
  "num-complex 0.4.6",
  "num-rational 0.4.2",
  "num-traits",
- "simba",
+ "simba 0.10.2",
  "typenum",
 ]
 
@@ -1213,7 +1227,7 @@ version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2bd3f145f954eddc0bb987703a423e3a8db75d0aa02dbf8e097b8687964e08cf"
 dependencies = [
- "nalgebra",
+ "nalgebra 0.35.0",
  "portable-atomic",
 ]
 
@@ -1561,6 +1575,18 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "simba"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c99284beb21666094ba2b75bbceda012e610f5479dfcc2d6e2426f53197ffd95"
+dependencies = [
+ "approx",
+ "num-complex 0.4.6",
+ "num-traits",
+ "paste",
+]
+
+[[package]]
+name = "simba"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1a7200d82ff1c7b4235efd12f11e2537a402c91cf83a5cb97ce80eef787fde7"
@@ -1704,7 +1730,7 @@ dependencies = [
 name = "temper-nalgebra"
 version = "0.1.0"
 dependencies = [
- "nalgebra",
+ "nalgebra 0.33.3",
  "rand_core",
  "temper-core",
  "temper-san",
@@ -1869,7 +1895,7 @@ dependencies = [
  "fem-validation",
  "femto-core",
  "femto-solve",
- "nalgebra",
+ "nalgebra 0.35.0",
  "polyzonotope",
 ]
 
