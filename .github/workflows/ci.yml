@@ -247,7 +247,7 @@ jobs:
         with:
           tool: cargo-hack
       # Each published crate on its own rust-version; unpublished examples are skipped.
-      - run: cargo hack check --rust-version --workspace --all-targets --ignore-private
+      - run: cargo hack check --rust-version --workspace --all-features --ignore-private
 
   deny:
     name: deny
