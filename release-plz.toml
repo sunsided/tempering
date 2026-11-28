@@ -61,6 +61,14 @@ name = "temper-factors"
 release = true
 
 [[package]]
+name = "temper-moves"
+release = true
+
+[[package]]
+name = "temper-methods"
+release = true
+
+[[package]]
 name = "temper-qubo"
 release = true
 

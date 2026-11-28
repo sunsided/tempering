@@ -23,6 +23,8 @@
 //! - [`Newton`]: a resumable Newton-Krylov solver with a backtracking line search.
 //! - [`Integrator`]: implicit Euler and Newmark time stepping, each step one minimization.
 //! - [`Explicit`]: symplectic Euler and velocity Verlet, one force evaluation per step.
+//! - `AsDifferentiable` (feature `gradient`): any [`Objective`] as a
+//!   `temper_gradient::Differentiable` function, for finite-difference checks and L-BFGS.
 //!
 //! Like its siblings the crate is `#![no_std]`, never allocates and contains no `unsafe`
 //! code. All state lives in caller-provided slices, and every solver runs against a
@@ -40,6 +42,8 @@
 
 mod body;
 mod explicit;
+#[cfg(feature = "gradient")]
+mod differentiable;
 mod integrator;
 pub mod material;
 mod newton;
@@ -50,6 +54,8 @@ mod testing;
 
 pub use body::{ElasticBody, gravity_load, lumped_mass};
 pub use explicit::{Explicit, ExplicitScheme};
+#[cfg(feature = "gradient")]
+pub use differentiable::AsDifferentiable;
 pub use femto_core::Error;
 pub use integrator::{Integrator, Scheme, State};
 pub use newton::{Newton, NewtonConfig, NewtonStats, Preconditioning};

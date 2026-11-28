@@ -43,7 +43,12 @@ pub struct Checkpoint<T> {
 
 impl<T> Checkpoint<T> {
     /// Wraps caller-provided storage. Its previous contents are overwritten.
-    pub(crate) const fn new(storage: T) -> Self {
+    ///
+    /// The annealer builds its checkpoint itself, see
+    /// [`Annealer::with_checkpoint`](crate::Annealer::with_checkpoint). Build one directly
+    /// for a driver that takes any [`BestTracker`], such as those of `temper-methods`.
+    #[must_use]
+    pub const fn new(storage: T) -> Self {
         Self { snapshot: storage }
     }
 
