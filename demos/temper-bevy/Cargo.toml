@@ -12,14 +12,13 @@ keywords = ["bevy", "simulated-annealing", "gamedev", "frame-budget"]
 categories = ["game-development", "algorithms"]
 
 [dependencies]
-temper-live.workspace = true
 bevy_app.workspace = true
 bevy_ecs.workspace = true
 bevy_platform.workspace = true
+temper-san.workspace = true
 
 [dev-dependencies]
 atlas-session.workspace = true
-temper-san.workspace = true
 
 [[test]]
 name = "it"

@@ -1,6 +1,6 @@
 # xpbd_scenes
 
-Three scenes for `femto-xpbd`, the extended position-based dynamics backend of the `femto`
+Three scenes for `femto::xpbd`, the extended position-based dynamics backend of the `femto`
 family:
 
 - **Rope**: 40 rigid links pinned at one end, released horizontally.

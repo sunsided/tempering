@@ -1,11 +1,11 @@
 # pd_cantilever
 
 A soft cantilever of 30 tetrahedra (1.0 m × 0.2 m × 0.2 m, E = 2 MPa, ρ = 1000 kg/m³),
-clamped at one end and released under gravity, simulated with `femto-pd` (projective
-dynamics) and checked against `femto-dynamics`.
+clamped at one end and released under gravity, simulated with `femto::pd` (projective
+dynamics) and checked against `femto::dynamics`.
 
-The as-rigid-as-possible energy `k/2 |F − R|²` of a `femto_pd::Strain` is exactly the
-corotational energy `μ |S − I|²` of `femto-dynamics` with `μ = k/2` and Poisson's ratio
+The as-rigid-as-possible energy `k/2 |F − R|²` of a `femto::pd::Strain` is exactly the
+corotational energy `μ |S − I|²` of `femto::dynamics` with `μ = k/2` and Poisson's ratio
 zero. So the static equilibrium that Newton's method finds is also the rest state that
 projective dynamics must settle into. The clamp is a Dirichlet mask for Newton and stiff
 pins (10⁹ N/m) for projective dynamics.

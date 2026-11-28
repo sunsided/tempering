@@ -26,7 +26,7 @@ same path however it is sliced, and resuming a finished run does no work.
 `search_core::Cost` is a **path cost**: a non-negative, totally ordered scalar that searches add
 up along a path and compare (`u32`, `Decimal`, `Lexicographic`, `NonNegF64`).
 `temper_core::Work` is **work done**: three counters that a budget limits. It was called `Cost`
-until the two families met in `temper-qubo`, and was renamed so that a crate using both does not
+until the two families met in `temper_san::qubo`, and was renamed so that a crate using both does not
 have two unrelated types of one name. The counterpart of `search_core::Cost` on the annealing
 side is `temper_san::Energy`.
 
@@ -62,7 +62,7 @@ Nothing in `temper-core` changed shape. The optional feature `search-core` (off 
 costs no work and tells a finished run from a paused one, so resuming a finished run reports
 `Finished` whatever the budget says, as the `search-core` conventions ask.
 
-`temper-qubo` is the first user: its samplers implement `planning_qubo::Sampler` with
+`temper_san::qubo` is the first user: its samplers implement `planning_qubo::Sampler` with
 `Stats = temper_core::Work`, so the same sampler call takes a closure, `Unlimited`, or
 `Budget::Steps(500)`.
 

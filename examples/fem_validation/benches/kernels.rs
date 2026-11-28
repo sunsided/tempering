@@ -21,11 +21,11 @@ use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_m
 use fem_validation::grid::{rectangle, unit_cube};
 use fem_validation::solve::Assembled;
 use fem_validation::{Path, heat};
-use femto_core::element::{Tet4, Tri3};
-use femto_core::kernel::{diffusion, elasticity};
-use femto_core::material::LinearIsotropic;
-use femto_core::operator::LinearOperator;
-use femto_solve::matrix_free::Diffusion;
+use femto::element::{Tet4, Tri3};
+use femto::kernel::{diffusion, elasticity};
+use femto::material::LinearIsotropic;
+use femto::operator::LinearOperator;
+use femto::solve::matrix_free::Diffusion;
 
 /// Intervals per side of the Poisson meshes: 2 * 64^2 triangles, 4 225 nodes.
 const INTERVALS: usize = 64;

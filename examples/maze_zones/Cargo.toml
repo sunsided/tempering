@@ -12,12 +12,10 @@ publish.workspace = true
 [features]
 default = []
 # Builds mazes with `amaze` and the command-line demo. The library itself is `no_std`.
-std = ["dep:amaze", "dep:temper-methods"]
+std = ["dep:amaze"]
 
 [dependencies]
 temper-san.workspace = true
-temper-moves.workspace = true
-temper-methods = { workspace = true, optional = true }
 rand_core.workspace = true
 amaze = { version = "0.4.1", default-features = false, optional = true }
 

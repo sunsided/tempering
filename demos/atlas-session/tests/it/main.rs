@@ -2,7 +2,7 @@
 
 use atlas_session::Run;
 use temper_core::Error;
-use temper_live::{Budget, Session, run_frame};
+use temper_san::live::{Budget, Session, run_frame};
 
 /// Number of proposals after which the documented instance of seed 2026 is valid.
 const STEPS: u64 = 300_000;

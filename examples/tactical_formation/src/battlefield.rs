@@ -1,6 +1,6 @@
 //! The tile map, the enemy positions and the fields precomputed from them.
 
-use temper_moves::Float;
+use temper_san::moves::Float;
 
 /// Columns of the map.
 pub const WIDTH: usize = 24;

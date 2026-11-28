@@ -13,12 +13,10 @@ publish.workspace = true
 default = []
 # Builds the command-line demo and its basin-hopping comparison. The library itself never
 # needs the standard library.
-std = ["dep:temper-methods"]
+std = []
 
 [dependencies]
 temper-san.workspace = true
-temper-moves.workspace = true
-temper-methods = { workspace = true, optional = true }
 rand_core.workspace = true
 
 [[bin]]

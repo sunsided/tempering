@@ -5,7 +5,7 @@
 //! makes the design worse. With the topology and the sections frozen, though, the energy is
 //! a smooth function of the joint positions almost everywhere, and its gradient costs one
 //! stiffness solve, plus a second one while a member is overstressed. Budgeted L-BFGS from
-//! `temper-gradient` then settles the joints between the steps of the grid:
+//! `temper_core::gradient` then settles the joints between the steps of the grid:
 //!
 //! ```mermaid
 //! flowchart LR
@@ -40,7 +40,7 @@
 use core::cell::Cell;
 
 use femto::Scalar;
-use temper_gradient::{Bounds, Differentiable, LbfgsConfig, Parameterized, Refinement};
+use temper_core::gradient::{Bounds, Differentiable, LbfgsConfig, Parameterized, Refinement};
 use temper_san::{Budget, StopReason};
 
 use crate::Error;
@@ -501,7 +501,7 @@ impl Parameterized<f64> for Geometry {
 
 #[cfg(test)]
 mod tests {
-    use temper_gradient::check;
+    use temper_core::gradient::check;
 
     use super::*;
     use crate::catalog::Section;

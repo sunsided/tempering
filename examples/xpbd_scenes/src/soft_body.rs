@@ -4,7 +4,7 @@ use alloc::collections::BTreeSet;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_xpbd::{Constraint, Distance, Error, Group, Plane, Vec3, Volume, Xpbd, XpbdConfig};
+use femto::xpbd::{Constraint, Distance, Error, Group, Plane, Vec3, Volume, Xpbd, XpbdConfig};
 
 use crate::rope::count;
 use crate::{Body, FrameStats};

@@ -8,9 +8,9 @@
 #![no_main]
 
 use arbitrary::Arbitrary;
-use femto_core::operator::LinearOperator;
-use femto_solve::preconditioner::{Identity, Jacobi};
-use femto_solve::{ConjugateGradient, Criteria, CsrMut, CsrView, Diagonal, Workspace};
+use femto::operator::LinearOperator;
+use femto::solve::preconditioner::{Identity, Jacobi};
+use femto::solve::{ConjugateGradient, Criteria, CsrMut, CsrView, Diagonal, Workspace};
 use libfuzzer_sys::fuzz_target;
 use temper_fuzz::capped;
 use temper_san::Budget;

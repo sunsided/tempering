@@ -13,19 +13,60 @@ categories = ["no-std::no-alloc", "mathematics", "science", "embedded", "game-de
 
 [features]
 default = []
-# Owned meshes and `Vec`-returning mesh routines in `femto_core::mesh::owned`.
-alloc = ["femto-core/alloc"]
-# Standard-library integration; for now it only enables `alloc` in femto-core.
-std = ["femto-core/std", "femto-solve/std", "femto-dynamics/std"]
-# Checkpoints of solver and integrator state, see the member crates.
-serde = ["femto-core/serde", "femto-solve/serde", "femto-dynamics/serde"]
-# Lane-parallel reductions in the solvers, see `femto_solve::vector`.
-simd = ["femto-solve/simd", "femto-dynamics/simd"]
+# Owned meshes and `Vec`-returning mesh routines in `mesh::owned`; with `nalgebra`, dense
+# nalgebra copies of CSR matrices.
+alloc = ["nalgebra?/alloc"]
+# Standard-library integration; implies `alloc`.
+std = ["alloc", "temper-core/std"]
+# `Serialize` and `Deserialize` for errors and for checkpoints of solver and integrator state.
+serde = ["dep:serde", "temper-core/serde"]
+# Lane-parallel reductions in `solve::vector::dot` and `solve::vector::norm`, which the
+# compiler maps onto vector registers. Deterministic, but rounded differently from the
+# sequential reference.
+simd = []
+# The `temper_core::gradient` contracts for elastic bodies (`dynamics::AsDifferentiable`).
+gradient = ["temper-core/gradient"]
+# Adapter to nalgebra: element matrices, vertices and nodal vectors as nalgebra types.
+nalgebra = ["dep:nalgebra"]
+# Adapter to glam: vertex buffers as mesh nodes without copying, tensors as glam matrices.
+glam = ["dep:glam", "dep:bytemuck"]
+# Adapter to faer: sparse Cholesky and LU on assembled CSR matrices. Needs the standard library.
+faer = ["std", "dep:faer"]
 
 [dependencies]
-femto-core.workspace = true
-femto-solve.workspace = true
-femto-dynamics.workspace = true
+temper-core.workspace = true
+libm.workspace = true
+serde = { workspace = true, optional = true }
+# The range covers 0.33.2 (Rust 1.85, the MSRV) up to 0.35; Cargo.lock keeps 0.33.3.
+nalgebra = { version = ">=0.33.2, <0.36", default-features = false, features = ["libm"], optional = true }
+glam = { version = "0.34.0", default-features = false, features = ["libm", "bytemuck", "f64"], optional = true }
+bytemuck = { version = "1.25.0", default-features = false, optional = true }
+faer = { version = "0.24.4", default-features = false, features = ["std", "sparse-linalg"], optional = true }
+
+[dev-dependencies]
+temper-core = { workspace = true, features = ["gradient"] }
+postcard.workspace = true
+proptest.workspace = true
+
+[[test]]
+name = "nalgebra"
+path = "tests/nalgebra/main.rs"
+required-features = ["nalgebra"]
+
+[[test]]
+name = "glam"
+path = "tests/glam/main.rs"
+required-features = ["glam"]
+
+[[test]]
+name = "faer"
+path = "tests/faer/main.rs"
+required-features = ["faer"]
+
+[[bench]]
+name = "reductions"
+harness = false
+required-features = ["simd"]
 
 [lints]
 workspace = true

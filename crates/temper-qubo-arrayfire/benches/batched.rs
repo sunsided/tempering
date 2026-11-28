@@ -15,8 +15,8 @@ use std::time::Duration;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use planning_qubo::assignment;
 use rand_core::Rng;
-use temper_qubo::Model;
 use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
+use temper_san::qubo::Model;
 use temper_san::rng::SplitMix64;
 
 /// Seed of every model and batch.

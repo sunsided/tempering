@@ -23,9 +23,9 @@ bug, not an unlucky seed.
 | `temper-core` | A charge deducts exactly the limited counter or changes nothing; a sequence of charges never adds up to more than the budget; the zero cost always fits; cost addition saturates; `Scratch::take` partitions its buffer. |
 | `temper-san` | On a ring of three spins with any couplings and any work prices: apply then undo restores the state, the cached delta equals the full energy difference for every move, the maintained energy follows two moves, rollback restores the state. A hill climber and threshold accepting never spend more than a budget of any kind with up to two units, and the energy the annealer tracks matches the state; two budget slices of up to one unit each spend no more than the slices, and a proposal left pending by one is not lost. The threshold rule matches its definition for every delta and threshold. |
 | `temper-san` (integer acceptance) | The fixed-point comparisons never overflow, for all inputs; they equal the 128-bit products (operands bounded, see below); the table logarithm stays in its table and is exact for powers of two; the `-ln u` sample stays within its bound; improving moves are accepted and frozen worsening moves rejected without a draw; worsening moves draw exactly once; the Hastings rule is total and never accepts an irreversible move. |
-| `temper-factors` | On a graph with four two-valued variables and three factors with any weights, including a factor that repeats a variable, swaps whose ends share a factor, and a variable no factor mentions: the delta of every assignment and swap equals the full energy difference; apply then undo restores the values; work counts each affected factor once. |
-| `femto-core` | A mesh view accepts exactly the in-range connectivities; vertex lookup, gather and scatter stay in bounds for every accepted mesh and every vector length; boundary masks touch only matching vectors; index conversions are checked. |
-| `femto-solve` | For three rows and up to four entries: CSR validation never indexes out of bounds; every accepted matrix is read, multiplied and written in bounds, with ascending in-range columns. |
+| `temper-san` (factor graphs) | On a graph with four two-valued variables and three factors with any weights, including a factor that repeats a variable, swaps whose ends share a factor, and a variable no factor mentions: the delta of every assignment and swap equals the full energy difference; apply then undo restores the values; work counts each affected factor once. |
+| `femto` (mesh, boundary, index) | A mesh view accepts exactly the in-range connectivities; vertex lookup, gather and scatter stay in bounds for every accepted mesh and every vector length; boundary masks touch only matching vectors; index conversions are checked. |
+| `femto` (CSR) | For three rows and up to four entries: CSR validation never indexes out of bounds; every accepted matrix is read, multiplied and written in bounds, with ascending in-range columns. |
 
 Three limits of the solver shaped the harnesses:
 
@@ -91,8 +91,10 @@ layout of `QuboState::randomize`. The last run, which includes the isoparametric
 
 ## Miri
 
-`task verify:miri` runs the library unit tests of `temper-core`, `temper-san`,
-`temper-factors`, `femto-core` and `femto-solve` under Miri with strict provenance. All
+`task verify:miri` runs the library unit tests of `temper-core`, `temper-san` and `femto`
+under Miri with strict provenance, skipping the `moves`, `methods` and `live` modules of
+`temper-san` and the `dynamics`, `xpbd` and `pd` modules of `femto`: the run covers the
+annealing kernel, the factor graphs, the element kernels and the linear solvers. All
 crates forbid `unsafe`, so this checks the dependencies and the standard library paths the
 crates use, plus arithmetic overflow in debug builds. Property tests run with four cases,
 because Miri is about a thousand times slower than native code. It takes about twenty
@@ -108,5 +110,5 @@ nightly job compares with the last commit older than 24 hours. Benchmarks the ba
 have yet are measured but not compared.
 
 The benchmarks: `dungeon_incremental` and `rectangle_packing` (proposal evaluation and
-annealing), `temper-qubo` (sampler throughput) and `fem_validation` (element matrices,
+annealing), `temper_san::qubo` (sampler throughput) and `fem_validation` (element matrices,
 assembly, operator products and complete solves).

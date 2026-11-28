@@ -10,7 +10,7 @@ use fem_validation::grid::{
     quadrilaterals, rectangle, serendipity_quadrilaterals, unit_cube,
 };
 use fem_validation::heat::{ErrorRule, Row, observed_rate, study_on};
-use femto_core::element::ElementNodes;
+use femto::element::ElementNodes;
 
 /// Runs the study and returns the observed L2 and gradient rates between the two finest
 /// meshes.

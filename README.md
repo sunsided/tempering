@@ -41,27 +41,38 @@ scratch. Here the caller owns one state and the problem describes small reversib
 
 ## Crates
 
+Three library crates, each `no_std` by default. A subsystem without dependencies of its own
+is a module; a cargo feature is used only where it pulls in another crate or `std`.
+
 | Crate | Contents |
 |---|---|
 | [`temper-core`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-core) | `Budget`, `Work`, `Progress`, `StopReason`, the static `Error` enum, scratch-memory contracts |
 | [`temper-san`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-san) | `ReversibleProblem`, `TransactionalProblem`, `Energy` (`f32`, `f64`, `i32`, `i64`), `Proposal`, `HastingsProposal`, cooling schedules, the resumable `Annealer`, best-state tracking |
-| [`temper-factors`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-factors) | Factor-graph energies for `temper-san`: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
-| [`temper-moves`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-moves) | Reusable neighbourhood operators with exact undo: swap, relocate, 2-opt, or-opt, insert/remove, split/merge, rewiring, double-edge swap, Gaussian/Cauchy/uniform nudges; fixed-weight `Mix`; `path_delta` for tours |
-| [`temper-methods`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-methods) | Further methods on the kernel: generalized (Tsallis) annealing, Ingber's ASA, basin hopping, tabu search, population annealing, simulated quantum annealing |
-| [`temper-qubo`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo) | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; optional, nothing else depends on it |
-| [`temper-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo-arrayfire) | Spike: energies and local fields of many `temper-qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path |
-| [`temper-gradient`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-gradient) | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
-| [`temper-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-nalgebra) | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals; `no_std`, optional adapter |
-| [`temper-live`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-live) | Engine-neutral frame driver: a `Session` advanced by a budget per frame, HUD `Telemetry`, and a `Pacer` that sizes the work-unit budget to a target frame time |
-| [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Front door of the finite element crates: re-exports `femto-core` and, as `femto::solve` and `femto::dynamics`, the layers above it |
-| [`femto-core`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-core) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
-| [`femto-solve`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-solve) | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
-| [`femto-xpbd`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-xpbd) | Extended position-based dynamics: compliant `Distance`, `Volume` and `Attachment` constraints, tuples of constraint groups, ground planes with friction, substeps that degrade under a frame budget |
-| [`femto-pd`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-pd) | Projective dynamics on `Tet4` meshes: ARAP strain, spring and pin constraints, one constant SPD system per step solved with Jacobi-PCG, iterations that degrade under a frame budget |
-| [`femto-dynamics`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-dynamics) | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable; with `gradient`, any objective as a `temper-gradient` function |
-| [`femto-nalgebra`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-nalgebra) | Element matrices, nodal vectors and vertices as statically sized `nalgebra` types; `no_std`, optional `DMatrix` copies |
-| [`femto-glam`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-glam) | `Vec2`/`Vec3` vertex buffers as mesh nodes without copying, tensors as `glam` matrices; `no_std` |
-| [`femto-faer`](https://github.com/sunsided/temper-spike/tree/main/crates/femto-faer) | Desktop only: assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG |
+| [`femto`](https://github.com/sunsided/temper-spike/tree/main/crates/femto) | Finite element kernels: `Scalar` (`f32`, `f64`), quadrature, `Tri3`, `Tet4`, `Line2`, `Quad4`, `Hex8`, `Tri6`, `Quad8`, `Tet10` and their boundary cells, linear isotropic elasticity, Dirichlet masks, `MeshView`, operator contracts |
+
+### Modules and features
+
+| Path | Feature | Contents |
+|---|---|---|
+| `temper_core::gradient` | `gradient` | `Differentiable` and `HessianVector`, finite-difference checks, a budgeted resumable L-BFGS with box bounds, and `Refinement` of the continuous parameters of an annealed state |
+| `temper_core::search` | `search-core` | interoperability with the budgets of the planning-and-search crates |
+| `temper_san::moves` | | Reusable neighbourhood operators with exact undo: swap, relocate, 2-opt, or-opt, insert/remove, split/merge, rewiring, double-edge swap, Gaussian/Cauchy/uniform nudges; fixed-weight `Mix`; `path_delta` for tours |
+| `temper_san::factors` | | Factor-graph energies: `Factor`, `Incidence`, `FactorGraph` with delta evaluation derived from the graph, `AssignFrom` and `SwapTwo` proposals |
+| `temper_san::methods` | | Further methods on the kernel: generalized (Tsallis) annealing, Ingber's ASA, basin hopping, tabu search, population annealing, simulated quantum annealing |
+| `temper_san::live` | | Engine-neutral frame driver: a `Session` advanced by a budget per frame, HUD `Telemetry`, and a `Pacer` that sizes the work-unit budget to a target frame time |
+| `temper_san::nalgebra` | `nalgebra` | Anneal a function of an `SVector`: `Continuous` problem, `BoxStep` and `AxisStep` proposals |
+| `temper_san::qubo` | `qubo` | The annealing engine as a sampler for [`planning-qubo`](https://crates.io/crates/planning-qubo) models: `Annealing`, `Tempering`, `QuboState` with constant-time rejections, group moves for one-hot constraints; needs `alloc` |
+| `femto::solve` | | `CsrView`, sparsity patterns and assembly, matrix-free diffusion and elasticity operators, budgeted resumable CG, MINRES and GMRES, Jacobi and IC(0) preconditioners |
+| `femto::dynamics` | | Large-deformation solids on `Tet4` meshes: corotational, Stable Neo-Hookean and St. Venant–Kirchhoff materials, matrix-free Newton-CG with line search, implicit Euler and Newmark, symplectic Euler and velocity Verlet, all budgeted and resumable; with `gradient`, any objective as a `temper_core::gradient` function |
+| `femto::xpbd` | | Extended position-based dynamics: compliant `Distance`, `Volume` and `Attachment` constraints, tuples of constraint groups, ground planes with friction, substeps that degrade under a frame budget |
+| `femto::pd` | | Projective dynamics on `Tet4` meshes: ARAP strain, spring and pin constraints, one constant SPD system per step solved with Jacobi-PCG, iterations that degrade under a frame budget |
+| `femto::nalgebra` | `nalgebra` | Element matrices, nodal vectors and vertices as statically sized `nalgebra` types; `DMatrix` copies with `alloc` |
+| `femto::glam` | `glam` | `Vec2`/`Vec3` vertex buffers as mesh nodes without copying, tensors as `glam` matrices |
+| `femto::faer` | `faer` | assembled matrices as `faer` sparse matrices, sparse Cholesky and LU as direct alternatives to CG; needs `std` |
+
+`temper-san` and `femto` depend on `temper-core` and not on each other.
+[`temper-qubo-arrayfire`](https://github.com/sunsided/temper-spike/tree/main/crates/temper-qubo-arrayfire) is a fourth, separate crate because it
+links the native ArrayFire library: a spike that computes energies and local fields of many `temper_san::qubo` replicas as one batched dense matrix product on ArrayFire, against the sparse CPU path; optional, needs `libaf` for the device path.
 
 ## Examples
 
@@ -72,11 +83,11 @@ scratch. Here the caller owns one state and the problem describes small reversib
 | [`maze_zones`](https://github.com/sunsided/temper-spike/tree/main/examples/maze_zones) | placing entrance, exit, key, door, treasures and spawners on an [`amaze`](https://crates.io/crates/amaze) maze; tabu search as a second solver |
 | [`tactical_formation`](https://github.com/sunsided/temper-spike/tree/main/examples/tactical_formation) | a twelve-unit squad against threat, cover, line of sight, spacing and cohesion, annealed in frame budgets; basin hopping as a second solver |
 | [`embedded_fixed`](https://github.com/sunsided/temper-spike/tree/main/examples/embedded_fixed) | integer annealing on a Cortex-M0 without an allocator |
-| [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests and convergence orders for every element, a manufactured heat problem and a cantilever for `femto-core` and `femto-solve` |
+| [`fem_validation`](https://github.com/sunsided/temper-spike/tree/main/examples/fem_validation) | patch tests and convergence orders for every element, a manufactured heat problem and a cantilever for `femto` and `femto::solve` |
 | [`facility_refinement`](https://github.com/sunsided/temper-spike/tree/main/examples/facility_refinement) | annealing a facility layout, then refining the depot positions with L-BFGS |
-| [`xpbd_scenes`](https://github.com/sunsided/temper-spike/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto-xpbd`, with and without a frame budget |
-| [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto-dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
-| [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto-pd`, checked against Newton on the corotational material |
+| [`xpbd_scenes`](https://github.com/sunsided/temper-spike/tree/main/examples/xpbd_scenes) | a rope, a cloth and a soft body with `femto::xpbd`, with and without a frame budget |
+| [`soft_body_tet`](https://github.com/sunsided/temper-spike/tree/main/examples/soft_body_tet) | a soft cantilever with `femto::dynamics`: Stable Neo-Hookean, implicit time stepping, frame budgets |
+| [`pd_cantilever`](https://github.com/sunsided/temper-spike/tree/main/examples/pd_cantilever) | a soft cantilever with `femto::pd`, checked against Newton on the corotational material |
 | [`truss_bridge`](https://github.com/sunsided/temper-spike/tree/main/examples/truss_bridge) | both halves together: `temper-san` anneals a bridge's topology, joints and sections, `femto` scores each design with a static solve |
 
 ## Demos
@@ -97,13 +108,13 @@ crates are optional. No core crate depends on them in its default build.
   under any `search-core` budget.
   [docs/search-core-alignment.md](https://github.com/sunsided/temper-spike/blob/main/docs/search-core-alignment.md)
   compares the two budget models.
-- **QUBO sampling.** `temper-qubo` implements the `Sampler` interface of `planning-qubo` with
+- **QUBO sampling.** `temper_san::qubo` implements the `Sampler` interface of `planning-qubo` with
   simulated annealing and parallel tempering. Given the exactly-one groups of an encoded
   problem (`Groups`), both also propose moves that reassign or exchange choices without
   breaking a constraint, so a large penalty weight no longer walls the optimum off.
-  `cargo run --release -p temper-qubo --example assignment` encodes an assignment problem,
+  `cargo run --release -p temper-san --features qubo --example qubo_assignment` encodes an assignment problem,
   samples it with and without group moves and decodes the plans;
-  `cargo bench -p temper-qubo --features factors --bench samplers` measures the proposal
+  `cargo bench -p temper-san --features qubo --bench samplers` measures the proposal
   throughput.
 
 ## A frame-budgeted run

@@ -11,14 +11,14 @@ examine_globs = [
     "crates/temper-san/src/energy.rs",
     "crates/temper-san/src/integer.rs",
     "crates/temper-san/src/integer/hastings.rs",
-    "crates/temper-factors/src/graph.rs",
-    "crates/temper-factors/src/incidence.rs",
-    "crates/temper-qubo/src/state.rs",
-    "crates/femto-core/src/element.rs",
-    "crates/femto-core/src/element/*.rs",
-    "crates/femto-core/src/kernel/*.rs",
-    "crates/femto-core/src/material.rs",
-    "crates/femto-core/src/material/*.rs",
+    "crates/temper-san/src/factors/graph.rs",
+    "crates/temper-san/src/factors/incidence.rs",
+    "crates/temper-san/src/qubo/state.rs",
+    "crates/femto/src/element.rs",
+    "crates/femto/src/element/*.rs",
+    "crates/femto/src/kernel/*.rs",
+    "crates/femto/src/material.rs",
+    "crates/femto/src/material/*.rs",
 ]
 
 # Mutants that cannot change behavior, each checked by hand. Anything else that survives is a
@@ -36,6 +36,10 @@ exclude_re = [
 
 # The tests of the mutated crate decide; other crates only add build time.
 test_workspace = false
+
+# `qubo/state.rs` is behind the `qubo` feature of temper-san; without it the mutants would
+# not be compiled and would all survive.
+all_features = true
 
 # A mutant that turns a loop infinite is caught by this limit, not by waiting.
 timeout_multiplier = 3.0

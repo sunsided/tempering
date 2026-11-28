@@ -1,6 +1,6 @@
 [package]
 name = "xpbd-scenes"
-description = "Example: a rope, a cloth and a soft body simulated with femto-xpbd under frame budgets."
+description = "Example: a rope, a cloth and a soft body simulated with femto::xpbd under frame budgets."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,8 +16,7 @@ std = []
 
 [dependencies]
 temper-core.workspace = true
-femto-xpbd.workspace = true
-femto-core.workspace = true
+femto.workspace = true
 
 [[bin]]
 name = "xpbd_scenes"

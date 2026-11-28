@@ -14,8 +14,7 @@ arbitrary = { version = "1.4.2", features = ["derive"] }
 libfuzzer-sys = "0.4.12"
 rand_core = { version = "0.10.1", default-features = false }
 temper-san = { path = "../crates/temper-san" }
-femto-core = { path = "../crates/femto-core" }
-femto-solve = { path = "../crates/femto-solve" }
+femto = { path = "../crates/femto" }
 
 # The fuzz crate needs a nightly compiler and a sanitizer runtime, so it is a workspace of
 # its own and `cargo build --workspace` at the repository root never sees it.

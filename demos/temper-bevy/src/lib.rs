@@ -4,15 +4,15 @@
 //! resumes exactly where it stopped. That fits a game loop, where each frame can afford a
 //! few milliseconds of optimization. This crate is the Bevy side of that, and the only
 //! place in the repository that depends on Bevy. Everything engine-neutral (sessions,
-//! telemetry, pacing) lives in `temper-live`; this crate maps it onto entities.
+//! telemetry, pacing) lives in `temper_san::live`; this crate maps it onto entities.
 //!
 //! - [`Solver<S>`]: a component holding a [`Session`]: an annealing run
-//!   ([`AnnealSession`](temper_live::AnnealSession)), a FEM solve, or anything else that
+//!   ([`AnnealSession`](temper_san::live::AnnealSession)), a FEM solve, or anything else that
 //!   implements the trait.
 //! - [`SolverBudget`]: how much the solver may spend per frame, either a fixed
-//!   [`Budget`](temper_live::Budget) or a [`Pacer`] that follows a target frame time.
+//!   [`Budget`](temper_san::live::Budget) or a [`Pacer`] that follows a target frame time.
 //! - [`SolverStatus`]: the HUD figures, updated every frame: [`Telemetry`], the last
-//!   [`Frame`](temper_live::Frame), the time it took and the work spent in total.
+//!   [`Frame`](temper_san::live::Frame), the time it took and the work spent in total.
 //! - [`Paused`]: a marker that skips the solver until it is removed.
 //! - [`SolverFinished`] and [`SolverFailed`]: messages written once when a run completes or
 //!   reports an error.
@@ -38,7 +38,7 @@
 //! ```
 //! use bevy_app::App;
 //! use temper_bevy::{Solver, SolverBudget, SolverStatus, TemperPlugin};
-//! use temper_live::{Budget, Error, Progress, Session, StopReason, Telemetry, Work};
+//! use temper_san::live::{Budget, Error, Progress, Session, StopReason, Telemetry, Work};
 //!
 //! /// A countdown that finishes after ten steps.
 //! struct Countdown(u64);
@@ -90,4 +90,4 @@ pub use plugin::{TemperPlugin, TemperSystems};
 pub use solver::{Paused, Solver};
 pub use status::SolverStatus;
 pub use system::advance_solvers;
-pub use temper_live::{Pacer, PacerSettings, Session, Telemetry};
+pub use temper_san::live::{Pacer, PacerSettings, Session, Telemetry};

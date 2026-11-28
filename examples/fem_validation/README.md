@@ -1,6 +1,6 @@
 # fem-validation
 
-The validation suite of `femto-core` and `femto-solve`: problems with known
+The validation suite of `femto` and `femto::solve`: problems with known
 answers, solved through both the assembled and the matrix-free operator path.
 
 ```sh

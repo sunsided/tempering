@@ -3,8 +3,8 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_core::Scalar;
-use femto_xpbd::{ConstraintSet, Error, Particles, Plane, Vec3, Xpbd};
+use femto::Scalar;
+use femto::xpbd::{ConstraintSet, Error, Particles, Plane, Vec3, Xpbd};
 use temper_core::Budget;
 
 use crate::FRAME;
@@ -122,7 +122,7 @@ impl Body {
     }
 }
 
-/// The Euclidean length of a vector, with the `libm` square root of `femto-core`.
+/// The Euclidean length of a vector, with the `libm` square root of `femto`.
 pub(crate) fn length(v: Vec3<f64>) -> f64 {
     Scalar::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
 }

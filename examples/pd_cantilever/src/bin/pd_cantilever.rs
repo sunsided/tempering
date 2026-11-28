@@ -14,7 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         beam.tetrahedra()
     );
     println!(
-        "Newton reference (femto-dynamics, corotational, nu = 0): tip deflection {reference:.6} m"
+        "Newton reference (`femto::dynamics`, corotational, nu = 0): tip deflection {reference:.6} m"
     );
     println!();
     println!("iterations  at 0.25 s     after 5 s     error vs Newton  top speed  us/frame");

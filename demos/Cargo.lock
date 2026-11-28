@@ -355,7 +355,6 @@ version = "0.1.0"
 dependencies = [
  "rectangle-packing",
  "temper-core",
- "temper-live",
  "temper-san",
 ]
 
@@ -400,7 +399,7 @@ dependencies = [
  "atlas-session",
  "bevy",
  "temper-bevy",
- "temper-live",
+ "temper-san",
 ]
 
 [[package]]
@@ -410,7 +409,7 @@ dependencies = [
  "bevy",
  "bridge-session",
  "temper-bevy",
- "temper-live",
+ "temper-san",
 ]
 
 [[package]]
@@ -1966,7 +1965,7 @@ name = "bridge-session"
 version = "0.1.0"
 dependencies = [
  "temper-core",
- "temper-live",
+ "temper-san",
  "truss-bridge",
 ]
 
@@ -2512,33 +2511,7 @@ dependencies = [
 name = "femto"
 version = "0.1.0"
 dependencies = [
- "femto-core",
- "femto-dynamics",
- "femto-solve",
-]
-
-[[package]]
-name = "femto-core"
-version = "0.1.0"
-dependencies = [
  "libm",
- "temper-core",
-]
-
-[[package]]
-name = "femto-dynamics"
-version = "0.1.0"
-dependencies = [
- "femto-core",
- "femto-solve",
- "temper-core",
-]
-
-[[package]]
-name = "femto-solve"
-version = "0.1.0"
-dependencies = [
- "femto-core",
  "temper-core",
 ]
 
@@ -4708,29 +4681,14 @@ dependencies = [
  "bevy_app",
  "bevy_ecs",
  "bevy_platform",
- "temper-live",
  "temper-san",
 ]
 
 [[package]]
 name = "temper-core"
 version = "0.1.0"
-
-[[package]]
-name = "temper-gradient"
-version = "0.1.0"
 dependencies = [
  "libm",
- "temper-core",
-]
-
-[[package]]
-name = "temper-live"
-version = "0.1.0"
-dependencies = [
- "rand_core",
- "temper-core",
- "temper-san",
 ]
 
 [[package]]
@@ -4958,7 +4916,7 @@ version = "0.1.0"
 dependencies = [
  "femto",
  "rand_core",
- "temper-gradient",
+ "temper-core",
  "temper-san",
 ]
 
@@ -5156,7 +5114,7 @@ name = "web-atlas"
 version = "0.1.0"
 dependencies = [
  "atlas-session",
- "temper-live",
+ "temper-san",
  "wasm-bindgen",
 ]
 
@@ -5165,7 +5123,7 @@ name = "web-bridge"
 version = "0.1.0"
 dependencies = [
  "bridge-session",
- "temper-live",
+ "temper-san",
  "wasm-bindgen",
 ]
 

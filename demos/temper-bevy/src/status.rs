@@ -1,7 +1,7 @@
 //! The [`SolverStatus`] component.
 
 use bevy_ecs::component::Component;
-use temper_live::{Error, Frame, Telemetry, Work};
+use temper_san::live::{Error, Frame, Telemetry, Work};
 
 /// What a [`Solver`](crate::Solver) did so far; the source of a HUD.
 ///

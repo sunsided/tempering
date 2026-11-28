@@ -1,7 +1,7 @@
 //! The CPU path against the energies of `planning-qubo`.
 
-use temper_qubo::Model;
 use temper_qubo_arrayfire::{BatchEnergy, Cpu, Replicas};
+use temper_san::qubo::Model;
 
 use crate::support::{batch, exact_field, random_assignments, random_qubo, small};
 

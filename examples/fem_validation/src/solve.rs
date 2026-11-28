@@ -14,15 +14,15 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_core::Error;
-use femto_core::boundary::DofMask;
-use femto_core::element::ElementNodes;
-use femto_core::material::LinearIsotropic;
-use femto_core::mesh::MeshView;
-use femto_core::operator::Constrained;
-use femto_solve::csr::{build_pattern, pattern_capacity};
-use femto_solve::preconditioner::Jacobi;
-use femto_solve::{
+use femto::Error;
+use femto::boundary::DofMask;
+use femto::element::ElementNodes;
+use femto::material::LinearIsotropic;
+use femto::mesh::MeshView;
+use femto::operator::Constrained;
+use femto::solve::csr::{build_pattern, pattern_capacity};
+use femto::solve::preconditioner::Jacobi;
+use femto::solve::{
     ConjugateGradient, Criteria, CsrMut, CsrView, Diagonal, ResidualStats, Workspace, assembly,
 };
 use temper_core::StopReason;

@@ -26,11 +26,11 @@ cargo run --release -p maze-zones --features std -- 1
 
 ## What it shows
 
-- **Library moves on a custom problem.** The zones are a `temper_moves::Sequence` of cells,
-  so `temper_moves::Swaps` exchanges two zones without any glue. A problem-specific
-  `Places` move relocates one zone; `temper_moves::Mix` combines both with fixed weights.
+- **Library moves on a custom problem.** The zones are a `temper_san::moves::Sequence` of cells,
+  so `temper_san::moves::Swaps` exchanges two zones without any glue. A problem-specific
+  `Places` move relocates one zone; `temper_san::moves::Mix` combines both with fixed weights.
 - **Two solvers, one problem.** The same moves drive the `temper-san` annealer and
-  `temper_methods::TabuSearch`, whose tabu key is the pair of zones a move touches.
+  `temper_san::methods::TabuSearch`, whose tabu key is the pair of zones a move touches.
 - **Hard rules as penalties on a tree.** In a perfect maze the path between two cells is
   unique, so "the door is on the way to the exit" and "the key is not behind the door" are
   two distance identities each.

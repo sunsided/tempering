@@ -17,15 +17,28 @@ default = []
 std = []
 # Interoperability with the budgets of the planning-and-search crates, see `temper_core::search`.
 search-core = ["dep:search-core"]
+# Differentiation contracts, finite-difference checks and a budgeted L-BFGS in `gradient`.
+gradient = ["dep:libm"]
 # `Serialize` and `Deserialize` for budgets, work counters, progress reports and errors.
 serde = ["dep:serde"]
 
 [dependencies]
 search-core = { workspace = true, optional = true }
+libm = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 postcard.workspace = true
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "gradient"
+path = "tests/gradient/main.rs"
+required-features = ["gradient"]
 
 [lints]
 workspace = true

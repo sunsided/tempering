@@ -57,51 +57,7 @@ name = "temper-san"
 release = true
 
 [[package]]
-name = "temper-factors"
-release = true
-
-[[package]]
-name = "temper-moves"
-release = true
-
-[[package]]
-name = "temper-methods"
-release = true
-
-[[package]]
-name = "temper-qubo"
-release = true
-
-[[package]]
-name = "femto-core"
-release = true
-
-[[package]]
-name = "femto-solve"
-release = true
-
-[[package]]
-name = "femto-dynamics"
-release = true
-
-[[package]]
 name = "femto"
-release = true
-
-[[package]]
-name = "temper-nalgebra"
-release = true
-
-[[package]]
-name = "femto-nalgebra"
-release = true
-
-[[package]]
-name = "femto-glam"
-release = true
-
-[[package]]
-name = "femto-faer"
 release = true
 
 # A spike: an optional ArrayFire backend for batched QUBO evaluation. Not released until it

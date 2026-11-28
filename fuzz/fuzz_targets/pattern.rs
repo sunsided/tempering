@@ -8,9 +8,9 @@
 #![no_main]
 
 use arbitrary::Arbitrary;
-use femto_core::mesh::MeshView;
-use femto_solve::csr::{build_pattern, pattern_capacity};
-use femto_solve::{CsrMut, CsrView, assembly};
+use femto::mesh::MeshView;
+use femto::solve::csr::{build_pattern, pattern_capacity};
+use femto::solve::{CsrMut, CsrView, assembly};
 use libfuzzer_sys::fuzz_target;
 use temper_fuzz::capped;
 
@@ -61,7 +61,7 @@ fn assemble(input: &Input, cells: &[[u16; 3]], offsets: &[u16], columns: &[u16])
 
     assert!(matches!(
         assembled,
-        Ok(()) | Err(femto_solve::Error::DegenerateElement)
+        Ok(()) | Err(femto::solve::Error::DegenerateElement)
     ));
 }
 

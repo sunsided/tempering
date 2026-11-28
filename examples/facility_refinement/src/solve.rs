@@ -3,8 +3,8 @@
 use core::fmt;
 
 use rand_core::Rng;
+use temper_core::gradient::{Bounds, Differentiable, LbfgsConfig, Refinement};
 use temper_core::{Budget, StopReason};
-use temper_gradient::{Bounds, Differentiable, LbfgsConfig, Refinement};
 use temper_san::{Annealer, Checkpoint, Geometric, ReversibleProblem, Symmetric};
 
 use crate::moves::Moves;
@@ -75,7 +75,7 @@ pub enum Failure {
     /// The annealer rejected its settings or met a non-finite cost.
     Annealing(temper_core::Error),
     /// The refinement failed.
-    Refinement(temper_gradient::Error),
+    Refinement(temper_core::gradient::Error),
 }
 
 impl fmt::Display for Failure {
@@ -177,7 +177,7 @@ pub fn anneal<R: Rng + ?Sized>(
 pub fn refine(
     placement: &mut Placement,
     settings: &Settings,
-) -> Result<Outcome, temper_gradient::Error> {
+) -> Result<Outcome, temper_core::gradient::Error> {
     let before = ReversibleProblem::energy(placement);
     let lower = [0.0; 2 * DEPOTS];
     let upper = [MAP; 2 * DEPOTS];
@@ -214,7 +214,7 @@ pub fn refine(
 /// The depot positions of `placement` as a flat vector.
 fn parameters(placement: &Placement) -> [f64; 2 * DEPOTS] {
     let mut x = [0.0; 2 * DEPOTS];
-    temper_gradient::Parameterized::read_parameters(placement, &mut x);
+    temper_core::gradient::Parameterized::read_parameters(placement, &mut x);
 
     x
 }

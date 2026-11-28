@@ -3,12 +3,14 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_core::boundary::DofMask;
-use femto_core::material::LinearIsotropic;
-use femto_core::mesh::MeshView;
-use femto_dynamics::material::Corotational;
-use femto_dynamics::{ElasticBody, Newton, NewtonConfig, StaticProblem, gravity_load, lumped_mass};
-use femto_pd::{Constraints, Error, Nodes, Pd, PdConfig, Pin, Strain, Vec3, Workspace};
+use femto::boundary::DofMask;
+use femto::dynamics::material::Corotational;
+use femto::dynamics::{
+    ElasticBody, Newton, NewtonConfig, StaticProblem, gravity_load, lumped_mass,
+};
+use femto::material::LinearIsotropic;
+use femto::mesh::MeshView;
+use femto::pd::{Constraints, Error, Nodes, Pd, PdConfig, Pin, Strain, Vec3, Workspace};
 use temper_core::{Budget, StopReason};
 
 /// Gravitational acceleration, in metres per second squared, along negative y.
@@ -136,7 +138,7 @@ impl Beam {
         self.cells.len()
     }
 
-    /// The static tip deflection from `femto-dynamics`: Newton on the corotational energy
+    /// The static tip deflection from `femto::dynamics`: Newton on the corotational energy
     /// with Poisson's ratio zero, minus the work of gravity, with the clamped face fixed.
     ///
     /// # Errors
@@ -259,7 +261,7 @@ impl Beam {
         summary.top_speed = nodes
             .velocities()
             .iter()
-            .map(|v| femto_core::Scalar::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]))
+            .map(|v| femto::Scalar::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]))
             .fold(0.0, f64::max);
 
         Ok(summary)

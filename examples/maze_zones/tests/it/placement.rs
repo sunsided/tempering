@@ -1,9 +1,9 @@
 //! Annealed placements keep every hard rule, the move contract holds, and runs replay.
 
 use maze_zones::{Places, Report, ZONES, ZoneMove, Zones};
-use temper_methods::TabuSearch;
-use temper_moves::{Mix, Swaps};
 use temper_san::contract::{delta_residual, undo_restores};
+use temper_san::methods::TabuSearch;
+use temper_san::moves::{Mix, Swaps};
 use temper_san::rng::Xoshiro256PlusPlus;
 use temper_san::{Annealer, Budget, Geometric, Proposal, Symmetric};
 

@@ -2,7 +2,7 @@
 //!
 //! The stiffness of a cantilever and the two loads on it are only known to lie in
 //! intervals. The question is how far the tip can deflect relative to mid-span. Two
-//! [`femto_solve`] solves give the unit responses ([`Cantilever`]); [`polyzonotope`] then
+//! [`femto::solve`] solves give the unit responses ([`Cantilever`]); [`polyzonotope`] then
 //! represents the set of both sensor readings exactly, because the response is a
 //! polynomial in the uncertain factors ([`enclosure::sparse_polynomial`]). Plain interval
 //! arithmetic loses the correlation between the readings and bounds the relative

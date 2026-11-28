@@ -3,7 +3,7 @@
 use facility_refinement::solve::{self, Settings};
 use facility_refinement::{DEPOTS, MAP, Placement, sites};
 use temper_core::StopReason;
-use temper_gradient::{Differentiable, Parameterized};
+use temper_core::gradient::{Differentiable, Parameterized};
 use temper_san::ReversibleProblem;
 use temper_san::rng::Xoshiro256PlusPlus;
 

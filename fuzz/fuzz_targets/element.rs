@@ -5,15 +5,15 @@
 //! positive measure and finite gradients, because every kernel divides and multiplies by
 //! them without looking again.
 //!
-//! [`Error::DegenerateElement`]: femto_core::Error::DegenerateElement
+//! [`Error::DegenerateElement`]: femto::Error::DegenerateElement
 
 #![no_main]
 
 use arbitrary::Arbitrary;
-use femto_core::Scalar;
-use femto_core::element::{LinearSimplex, Orientation, Tet4, Tri3};
-use femto_core::kernel::{diffusion, elasticity, mass};
-use femto_core::material::LinearIsotropic;
+use femto::Scalar;
+use femto::element::{LinearSimplex, Orientation, Tet4, Tri3};
+use femto::kernel::{diffusion, elasticity, mass};
+use femto::material::LinearIsotropic;
 use libfuzzer_sys::fuzz_target;
 
 /// One fuzz case: a triangle and a tetrahedron in both precisions, and a material.

@@ -3,9 +3,9 @@
 use std::sync::Once;
 
 use planning_qubo::assignment;
-use temper_qubo::Model;
 use temper_qubo_arrayfire::arrayfire::{self, Backend};
 use temper_qubo_arrayfire::{ArrayFire, BatchEnergy, Cpu, Replicas};
+use temper_san::qubo::Model;
 
 use crate::support::{batch, random_assignments, random_qubo};
 

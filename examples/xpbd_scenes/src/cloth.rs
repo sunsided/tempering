@@ -3,7 +3,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use femto_xpbd::{Distance, Error, Group, Plane, Vec3, Xpbd, XpbdConfig};
+use femto::xpbd::{Distance, Error, Group, Plane, Vec3, Xpbd, XpbdConfig};
 
 use crate::body::distance;
 use crate::rope::count;

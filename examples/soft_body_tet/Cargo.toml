@@ -1,6 +1,6 @@
 [package]
 name = "soft-body-tet"
-description = "A soft cantilever of tetrahedra under gravity, simulated with femto-dynamics: Stable Neo-Hookean or corotational material, implicit time stepping, frame budgets."
+description = "A soft cantilever of tetrahedra under gravity, simulated with femto::dynamics: Stable Neo-Hookean or corotational material, implicit time stepping, frame budgets."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

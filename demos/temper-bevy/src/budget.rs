@@ -1,7 +1,7 @@
 //! The [`SolverBudget`] component.
 
 use bevy_ecs::component::Component;
-use temper_live::{Budget, Pacer, PacerSettings};
+use temper_san::live::{Budget, Pacer, PacerSettings};
 
 /// How much a [`Solver`](crate::Solver) may spend per frame.
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
@@ -19,9 +19,9 @@ impl SolverBudget {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::InvalidParameter`](temper_live::Error::InvalidParameter) for
+    /// Returns [`Error::InvalidParameter`](temper_san::live::Error::InvalidParameter) for
     /// settings [`Pacer::new`] refuses.
-    pub fn paced(settings: PacerSettings) -> Result<Self, temper_live::Error> {
+    pub fn paced(settings: PacerSettings) -> Result<Self, temper_san::live::Error> {
         Pacer::new(settings).map(Self::Paced)
     }
 

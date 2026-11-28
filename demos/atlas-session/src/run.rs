@@ -2,7 +2,7 @@
 
 use rectangle_packing::{ATLAS, Atlas, Mover, Placement, RECTS, SplitMix64, Terms, cooling};
 use temper_core::{Budget, Error, Progress};
-use temper_live::{AnnealSession, Session, Telemetry};
+use temper_san::live::{AnnealSession, Session, Telemetry};
 use temper_san::{Annealer, Checkpoint, Geometric, Metropolis, Symmetric};
 
 use crate::Layout;

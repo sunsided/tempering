@@ -2,7 +2,7 @@
 
 use kalman_stiffness::{Cantilever, Experiment, run};
 
-fn main() -> Result<(), femto_core::Error> {
+fn main() -> Result<(), femto::Error> {
     let model = Cantilever::new()?;
     let experiment = Experiment::DEGRADING_TIP;
     let samples = run(&model, &experiment)?;
