@@ -3,6 +3,8 @@
 //!
 //! Usage: `maze_zones [seed]`.
 
+#![forbid(unsafe_code)]
+
 use amaze::generators::RecursiveBacktracker4;
 use maze_zones::{Direction, Maze, Places, Report, Role, ZONES, ZoneMove, Zones, from_amaze};
 use tempering::methods::TabuSearch;

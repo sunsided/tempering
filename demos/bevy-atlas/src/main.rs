@@ -16,6 +16,8 @@
 //! pacer adapts to the target time. Pausing, restarting and changing the target never change
 //! the path of a run, only how many frames it takes.
 
+#![forbid(unsafe_code)]
+
 mod draw;
 mod hud;
 mod input;

@@ -4,6 +4,8 @@
 //! cargo run --release -p dungeon-incremental --features std [-- SEED [STEPS]]
 //! ```
 
+#![forbid(unsafe_code)]
+
 use std::env;
 use std::process::ExitCode;
 use std::time::Instant;

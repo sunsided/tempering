@@ -15,6 +15,8 @@
 //! Keys: Space pauses and resumes, B switches between the current and the best design,
 //! R restarts with the next seed, Up and Down double or halve the solver's time per frame.
 
+#![forbid(unsafe_code)]
+
 mod draw;
 mod hud;
 mod input;

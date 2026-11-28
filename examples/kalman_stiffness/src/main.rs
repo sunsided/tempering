@@ -1,5 +1,7 @@
 //! Prints how the filter follows the degrading tip region, every 20 load cycles.
 
+#![forbid(unsafe_code)]
+
 use kalman_stiffness::{Cantilever, Experiment, run};
 
 fn main() -> Result<(), femto::Error> {

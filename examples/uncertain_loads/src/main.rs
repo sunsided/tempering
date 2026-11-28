@@ -1,6 +1,8 @@
 //! Prints the bounds on the relative tip deflection from interval arithmetic, from the
 //! polynomial zonotope and from sampled full solves.
 
+#![forbid(unsafe_code)]
+
 use uncertain_loads::enclosure::{
     bound_linear, bound_linear_from_box, bound_linear_split, interval_box, sparse_polynomial,
 };

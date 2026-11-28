@@ -1,5 +1,7 @@
 //! Solves the example town both ways and prints plan costs and work.
 
+#![forbid(unsafe_code)]
+
 use width_vs_annealing::width::{Search, solve};
 use width_vs_annealing::{Town, annealing};
 

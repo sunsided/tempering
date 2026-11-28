@@ -15,6 +15,8 @@
 //! As ADR 0001 asks, neither crate knows the other; this example joins them. Run it with
 //! `cargo run -p uncertain-loads`.
 
+#![forbid(unsafe_code)]
+
 pub mod enclosure;
 pub mod response;
 

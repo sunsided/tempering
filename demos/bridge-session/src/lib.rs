@@ -24,6 +24,8 @@
 //!     R --> D[Drawing: structure + stress overlay]
 //! ```
 
+#![forbid(unsafe_code)]
+
 mod drawing;
 mod run;
 

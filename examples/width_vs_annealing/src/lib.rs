@@ -14,6 +14,8 @@
 //! As ADR 0001 asks, neither crate knows the other. Run it with
 //! `cargo run --release -p width-vs-annealing`.
 
+#![forbid(unsafe_code)]
+
 pub mod annealing;
 pub mod town;
 pub mod width;

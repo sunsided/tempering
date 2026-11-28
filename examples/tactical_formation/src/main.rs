@@ -3,6 +3,8 @@
 //!
 //! Usage: `tactical_formation [seed]`.
 
+#![forbid(unsafe_code)]
+
 use tactical_formation::{Battlefield, Formation, HEIGHT, LAYOUT, Report, UNITS, Unit, WIDTH};
 use tempering::methods::BasinHopping;
 use tempering::methods::basin::Settings;
