@@ -66,10 +66,9 @@ impl<S: Scalar> LinearIsotropic<S> {
     /// `-1 < poisson < 0.5`. A ratio close to 0.5 is accepted but makes linear elements
     /// lock.
     pub fn from_young_poisson(young: S, poisson: S) -> Result<Self, Error> {
-        let half = S::from_f64(0.5);
         let two = S::from_f64(2.0);
 
-        if !(young.is_finite() && young > S::ZERO && poisson > -S::ONE && poisson < half) {
+        if !is_stable(young, poisson, S::from_f64(0.5)) {
             return Err(Error::InvalidMaterial);
         }
 
@@ -92,7 +91,7 @@ impl<S: Scalar> LinearIsotropic<S> {
     pub fn plane_stress(young: S, poisson: S) -> Result<Self, Error> {
         let two = S::from_f64(2.0);
 
-        if !(young.is_finite() && young > S::ZERO && poisson > -S::ONE && poisson < S::ONE) {
+        if !is_stable(young, poisson, S::ONE) {
             return Err(Error::InvalidMaterial);
         }
 
@@ -139,9 +138,19 @@ impl<S: Scalar> LinearIsotropic<S> {
     }
 }
 
+/// Returns `true` if the engineering constants describe a stable material.
+///
+/// `young` must be positive and finite and `poisson` must lie strictly between `-1` and
+/// `poisson_limit`, which is `0.5` for a solid and `1` for a plate in plane stress. Outside
+/// that range the conversion to Lamé parameters divides by zero or changes sign, and with
+/// two wrong signs it can even produce parameters that look valid.
+fn is_stable<S: Scalar>(young: S, poisson: S, poisson_limit: S) -> bool {
+    young.is_finite() && young > S::ZERO && poisson > -S::ONE && poisson < poisson_limit
+}
+
 #[cfg(test)]
 mod tests {
-    use super::LinearIsotropic;
+    use super::{LinearIsotropic, is_stable};
     use crate::Error;
     use crate::material::double_dot;
     use crate::testing::assert_close;
@@ -219,5 +228,56 @@ mod tests {
         assert_eq!(LinearIsotropic::from_lame(-2.0, 1.0), invalid);
         assert_eq!(LinearIsotropic::from_lame(f64::INFINITY, 1.0), invalid);
         assert!(LinearIsotropic::plane_stress(1.0, 0.6).is_ok());
+    }
+
+    /// The Lamé check is about the sum of the parameters, with zero excluded.
+    #[test]
+    fn lame_parameters_are_checked_by_their_sum() {
+        let invalid = Err(Error::InvalidMaterial);
+
+        assert!(LinearIsotropic::from_lame(-0.5, 1.0).is_ok());
+        assert_eq!(LinearIsotropic::from_lame(-1.0, 1.0), invalid);
+        assert_eq!(LinearIsotropic::from_lame(-3.0, -1.0), invalid);
+    }
+
+    /// Two wrong signs must not cancel: a negative modulus with a ratio below `-1` converts
+    /// to Lamé parameters that pass their own check.
+    #[test]
+    fn wrong_signs_do_not_cancel() {
+        let invalid = Err(Error::InvalidMaterial);
+
+        assert!(LinearIsotropic::from_lame(-0.4, 0.5).is_ok());
+        assert_eq!(LinearIsotropic::from_young_poisson(-1.0, -2.0), invalid);
+        assert_eq!(LinearIsotropic::plane_stress(-1.0, -2.0), invalid);
+    }
+
+    /// Every bound of the stable range is exclusive, and every condition is necessary.
+    #[test]
+    fn stable_range_is_open() {
+        let cases = [
+            ((1.0, 0.0, 0.5), true),
+            ((f64::MIN_POSITIVE, -0.999, 0.5), true),
+            ((1.0, 0.499, 0.5), true),
+            ((1.0, 0.75, 1.0), true),
+            ((0.0, 0.0, 0.5), false),
+            ((-1.0, 0.0, 0.5), false),
+            ((f64::INFINITY, 0.0, 0.5), false),
+            ((f64::NAN, 0.0, 0.5), false),
+            ((1.0, -1.0, 0.5), false),
+            ((1.0, -2.0, 0.5), false),
+            ((1.0, 0.5, 0.5), false),
+            ((1.0, 0.75, 0.5), false),
+            ((1.0, f64::NAN, 0.5), false),
+            ((-1.0, -2.0, 0.5), false),
+            ((-1.0, 0.75, 0.5), false),
+        ];
+
+        for ((young, poisson, limit), stable) in cases {
+            assert_eq!(
+                is_stable(young, poisson, limit),
+                stable,
+                "E = {young}, nu = {poisson}, limit {limit}"
+            );
+        }
     }
 }

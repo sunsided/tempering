@@ -84,6 +84,8 @@ mod change;
 mod factor;
 mod graph;
 mod incidence;
+#[cfg(kani)]
+mod proofs;
 mod proposals;
 mod view;
 

@@ -22,6 +22,8 @@
 //! [`accept_integer_hastings`] adds the correction for asymmetric ones.
 
 mod hastings;
+#[cfg(kani)]
+mod proofs;
 
 pub use hastings::accept_integer_hastings;
 

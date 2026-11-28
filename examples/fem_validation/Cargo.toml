@@ -30,9 +30,16 @@ name = "cantilever"
 path = "src/bin/cantilever.rs"
 required-features = ["std"]
 
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+
 [[test]]
 name = "it"
 path = "tests/it/main.rs"
+
+[[bench]]
+name = "kernels"
+harness = false
 
 [lints]
 workspace = true

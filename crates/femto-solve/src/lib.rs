@@ -104,6 +104,8 @@ pub mod matrix_free;
 mod minres;
 mod operator;
 pub mod preconditioner;
+#[cfg(kani)]
+mod proofs;
 #[cfg(test)]
 mod testing;
 pub mod vector;

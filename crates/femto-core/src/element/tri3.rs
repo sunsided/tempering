@@ -184,6 +184,35 @@ mod tests {
         assert_all_close(&cell.map([0.0, 1.0]), &VERTICES[2], 0.0);
     }
 
+    /// A well-shaped triangle so small that the reciprocal of its determinant overflows is
+    /// rejected instead of producing infinite gradients. Found by the `element` fuzz target:
+    /// the area of this `f32` triangle is subnormal, and `1 / det` is infinite.
+    #[test]
+    fn triangles_with_an_overflowing_inverse_are_rejected() {
+        let side = 8.370_678_4e-21_f32;
+        let tiny = [[0.0, 0.0], [0.0, side], [side, side]];
+        let scaled_up = tiny.map(|vertex| vertex.map(|coordinate| coordinate * 1.0e10));
+
+        assert_eq!(Tri3::new(tiny), Err(Error::DegenerateElement));
+        assert!(Tri3::new(scaled_up).is_ok());
+    }
+
+    /// The degeneracy bound is exclusive: a triangle whose doubled area is exactly
+    /// `16 * EPSILON * h^2` is rejected, and the next representable height is accepted.
+    #[test]
+    fn degeneracy_bound_is_exclusive() {
+        let bound = 16.0 * f64::EPSILON;
+        let at_bound = [[0.0, 0.0], [1.0, 0.0], [0.5, bound]];
+        let above = [
+            [0.0, 0.0],
+            [1.0, 0.0],
+            [0.5, f64::from_bits(bound.to_bits() + 1)],
+        ];
+
+        assert_eq!(Tri3::new(at_bound), Err(Error::DegenerateElement));
+        assert!(Tri3::new(above).is_ok());
+    }
+
     /// Collinear, coincident and non-finite vertices are rejected.
     #[test]
     fn degenerate_triangles_are_rejected() {

@@ -488,6 +488,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 name = "fem-validation"
 version = "0.1.0"
 dependencies = [
+ "criterion",
  "femto-core",
  "femto-solve",
  "libm",
@@ -1583,6 +1584,15 @@ dependencies = [
  "libm",
  "proptest",
  "temper-core",
+]
+
+[[package]]
+name = "temper-live"
+version = "0.1.0"
+dependencies = [
+ "rand_core",
+ "temper-core",
+ "temper-san",
 ]
 
 [[package]]
