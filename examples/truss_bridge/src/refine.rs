@@ -545,6 +545,28 @@ mod tests {
         assert!(discrepancy.is_within(1.0e-5), "{discrepancy:?}");
     }
 
+    /// The stress gradient also matches on a light design with absent members: their
+    /// residual stiffness is part of `K`, so the adjoint term `-lambda^T dK u` runs over them
+    /// although the penalty itself has no term for them.
+    #[test]
+    fn stress_gradient_matches_differences_with_absent_members() {
+        let mut design = Design::uniform(Section::from_code(1).unwrap());
+
+        for member in (0..crate::layout::MEMBERS).step_by(5) {
+            design = design.with_section(member, Section::ABSENT);
+        }
+
+        let (terms, ..) = Geometry::new(design, Weights::default())
+            .evaluate(&design.positions())
+            .unwrap();
+
+        assert!(terms.overstress > 0.1, "{terms:?}");
+
+        let discrepancy = check_gradient(design);
+
+        assert!(discrepancy.is_within(1.0e-5), "{discrepancy:?}");
+    }
+
     /// The energy at the design's own positions is the energy the annealer sees, bit for
     /// bit.
     #[test]
