@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 401b90462ff43bc833f84e6346bce5dcd0277f1189405c5a3307fbd9013da52e # shrinks to (function, point) = (Quadratic { matrix: [1.0, 0.0, 0.0, 1.0], rhs: [0.0, 0.0] }, [0.0, 0.0])
