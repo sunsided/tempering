@@ -2,11 +2,28 @@
 # Keep `ci` in sync with .github/workflows/ci.yml: same checks, same flags.
 version: '3'
 
+includes:
+  fuzz:
+    taskfile: fuzz/Taskfile.dist.yaml
+    dir: fuzz
+    optional: true
+
 vars:
+  # Prefer cargo-nextest when installed; fall back to cargo test.
+  NEXTEST:
+    sh: cargo nextest --version >/dev/null 2>&1 && echo yes || echo no
+  # Test binaries with `harness = false` cannot be listed by nextest; cargo test runs them.
+  NEXTEST_FILTER: not binary(no_alloc)
+  # Branching model checked by lint:branch: github (main + feature/) or gitflow.
+  BRANCH_FLOW: github
   # Targets without an operating system or allocator that every crate must build for.
   CROSS_TARGETS: thumbv6m-none-eabi thumbv7em-none-eabihf wasm32-unknown-unknown
   # Crates with Kani harnesses, in a `proofs` module compiled only under `cfg(kani)`.
   KANI_CRATES: tempering-core tempering femto
+
+env:
+  # Newer nextest fails when a crate has no tests; warn instead (ignored by older versions).
+  NEXTEST_NO_TESTS: warn
 
 tasks:
   default:
@@ -15,9 +32,10 @@ tasks:
     silent: true
 
   build:
-    desc: Build all targets in the workspace
+    desc: Build all targets in the workspace (benches included), then the fuzz targets
     cmds:
       - cargo build --workspace --all-targets --all-features {{.CLI_ARGS}}
+      - task: fuzz:build
 
   build:cross:
     desc: Build the libraries for the bare-metal and WebAssembly targets
@@ -36,12 +54,23 @@ tasks:
       - examples/embedded_fixed/check-firmware.sh qemu
 
   test:
-    desc: Run tests, then doctests
+    desc: Run tests (nextest if installed, cargo test otherwise), then doctests
     cmds:
-      - cargo test --workspace --all-targets --all-features {{.CLI_ARGS}}
-      - cargo test --workspace --all-features --doc
+      - cmd: cargo nextest run --workspace --all-features -E '{{.NEXTEST_FILTER}}' {{.CLI_ARGS}}
+        if: '[ "{{.NEXTEST}}" = "yes" ]'
+      - cmd: cargo test -p rectangle-packing --test no_alloc
+        if: '[ "{{.NEXTEST}}" = "yes" ]'
+      - cmd: cargo test --workspace --all-targets --all-features {{.CLI_ARGS}}
+        if: '[ "{{.NEXTEST}}" = "no" ]'
+      - task: test:doc
       # --all-features turns on `simd`; the sequential reference sums need their own run.
       - cargo test -p femto --all-targets
+
+  test:doc:
+    desc: Run doctests (nextest does not run them)
+    aliases: [test:docs]
+    cmds:
+      - cargo test --workspace --all-features --doc
 
   test:prop:
     desc: Run property tests with a high case count (PROPTEST_CASES, default 10000)
@@ -80,7 +109,7 @@ tasks:
       # proptest asks for the working directory to persist failures.
       MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-strict-provenance
     cmds:
-      - cargo +nightly miri test -p tempering-core -p tempering -p femto --lib -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd:: {{.CLI_ARGS}}
+      - 'cargo +nightly miri test -p tempering-core -p tempering -p femto --lib -- --skip moves:: --skip methods:: --skip live:: --skip dynamics:: --skip xpbd:: --skip pd:: {{.CLI_ARGS}}'
 
   test:mutants:
     desc: Mutation-test acceptance logic, delta energies and element matrices (see .cargo/mutants.toml)
@@ -103,6 +132,12 @@ tasks:
       - for: { var: TARGETS }
         cmd: cargo +nightly fuzz run -O {{.ITEM}} -- -max_total_time={{.FUZZ_TIME}}
 
+  bench:
+    desc: "Run benchmarks (criterion flags after --: task bench -- --quick)"
+    cmds:
+      # --bench '*': only [[bench]] targets (--benches would include lib harnesses that reject criterion flags).
+      - cargo bench --workspace --bench '*' -- {{.CLI_ARGS}}
+
   bench:regression:
     desc: Compare all Criterion benchmarks with a base commit (default 24 hours old)
     cmds:
@@ -112,6 +147,7 @@ tasks:
     desc: Format all Rust sources
     cmds:
       - cargo fmt --all
+      - task: fuzz:fmt
 
   fmt:check:
     desc: Check formatting without modifying files
@@ -123,6 +159,7 @@ tasks:
     cmds:
       - task: lint:clippy
       - task: lint:separators
+      - task: lint:readme
       - task: lint:license
       - task: lint:typos
       - task: lint:actions
@@ -132,10 +169,34 @@ tasks:
     cmds:
       - cargo clippy --workspace --all-targets --all-features -- -D warnings
 
+  lint:fix:
+    desc: Auto-fix clippy findings and typos, then format (review the diff)
+    cmds:
+      - cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
+      - typos --write-changes
+      - task: fmt
+
   lint:separators:
     desc: Fail on `// ----` style separator comments (split the file into modules instead)
     cmds:
       - "! grep -rnE --include='*.rs' --exclude-dir=target --exclude-dir=.git '^[[:space:]]*//+[[:space:]]*[-=*#~_/]{4,}' ."
+
+  lint:readme:
+    desc: Fail on relative links or images in the READMEs crates.io renders (root and crates/)
+    cmds:
+      # `if` instead of `! a | b`: Task's shell does not negate pipelines like bash does.
+      # docs/, demos/ and examples/ READMEs are GitHub-only and keep their relative links.
+      - |
+        if git ls-files 'README.md' 'crates/*/README.md' | xargs grep -noE '(\]\(|src=")[^)"]*' \
+          | grep -vE ':(\]\(|src=")(https?://|#|mailto:)'; then
+          echo "use absolute URLs for these links (crates.io renders these READMEs)"
+          exit 1
+        fi
+
+  lint:branch:
+    desc: Check the branch name against the branching model (BRANCH=..., default current)
+    cmds:
+      - sh scripts/check-branch.sh "{{.BRANCH}}" "{{.BRANCH_FLOW}}"
 
   lint:license:
     desc: Fail when a crate does not inherit the workspace license (`license.workspace = true`)
@@ -153,13 +214,12 @@ tasks:
   lint:actions:
     desc: Lint GitHub Actions workflows (actionlint + zizmor)
     preconditions:
-      - sh: command -v actionlint
-        msg: "actionlint not found - https://github.com/rhysd/actionlint/blob/main/docs/install.md"
-      - sh: command -v zizmor
-        msg: "zizmor not found - https://docs.zizmor.sh/installation/"
+      - sh: command -v uvx
+        msg: "uvx not found - https://docs.astral.sh/uv/getting-started/installation/"
     cmds:
-      - actionlint
-      - zizmor .github/
+      # Run through uvx, not a local install: the snap build cannot read repos outside $HOME.
+      - uvx --from actionlint-py actionlint
+      - uvx zizmor .github/
 
   doc:
     desc: Build docs including private items, warnings as errors
@@ -178,18 +238,25 @@ tasks:
       - cargo deny --all-features check
 
   msrv:
-    desc: Check the libraries on the declared rust-version
-    vars:
-      MSRV:
-        sh: sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml
+    desc: Check every published crate on its declared rust-version
+    preconditions:
+      - sh: cargo hack --version
+        msg: "cargo-hack not found - cargo install --locked cargo-hack"
     cmds:
-      # Library targets only: dev-dependencies are free to need a newer compiler. Examples
-      # whose dependencies need a newer compiler set their own rust-version and are left out.
-      - cargo +{{.MSRV}} check --workspace --all-features --exclude uncertain-loads --exclude width-vs-annealing
+      - cargo hack check --rust-version --workspace --all-targets --ignore-private
+
+  semver:
+    desc: Check published library crates for semver violations
+    preconditions:
+      - sh: cargo semver-checks --version
+        msg: "cargo-semver-checks not found - cargo install --locked cargo-semver-checks"
+    cmds:
+      - cargo semver-checks --workspace
 
   ci:
     desc: Run the CI checks locally (mirrors .github/workflows/ci.yml)
     cmds:
+      - task: lint:branch
       - task: fmt:check
       - task: lint
       - task: doc
@@ -198,6 +265,8 @@ tasks:
       - task: check:embedded
       - task: msrv
       - task: deny
+      - task: fuzz:build
+      - task: fuzz:lint
 
   demos:check:
     desc: Format check, clippy, docs and tests of the demos workspace (mirrors .github/workflows/demos.yml)
@@ -243,6 +312,7 @@ tasks:
       - python3 -m http.server 8000 --directory demos/web-{{.DEMO | default "atlas"}}/www
 
   clean:
-    desc: Remove build output
+    desc: Remove build output, including fuzz builds (keeps fuzz corpora and crash artifacts)
     cmds:
       - cargo clean
+      - task: fuzz:clean
