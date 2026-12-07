@@ -1130,9 +1130,9 @@ dependencies = [
 
 [[package]]
 name = "planning-qubo"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a72f7d4943c2e44711177f563b7d0606fd4381b782b3c3b29d418b76b57811e"
+checksum = "eca802cd0326ce2961ac2367a636aa2ea1dfc458a439f424c62b6ba569cb6e72"
 dependencies = [
  "libm",
  "rand_core",
