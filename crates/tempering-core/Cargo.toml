@@ -2,7 +2,7 @@
 name = "tempering-core"
 readme = "README.md"
 description = "Allocation-free budget, progress, error and scratch-memory contracts shared by the tempering and femto solvers."
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
