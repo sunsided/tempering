@@ -38,6 +38,12 @@ fn rhs(n: usize) -> Vec<f64> {
         .collect()
 }
 
+/// Returns a relative tolerance with an iteration limit far above what the SPD systems of
+/// these tests need, so a broken operator fails the test instead of iterating forever.
+fn criteria(tolerance: f64) -> Criteria<f64> {
+    Criteria::relative(tolerance).with_max_iterations(10_000)
+}
+
 /// Solves to convergence and returns the solution and the solver.
 fn solve<A, M>(
     operator: &A,
@@ -55,7 +61,7 @@ where
             Workspace::<f64>::required_len(operator.dim(), true, operator.scratch_len())
         ];
     let mut workspace = Workspace::for_solve(&mut buffer, operator, preconditioner).unwrap();
-    let mut solver = ConjugateGradient::new(Criteria::relative(tolerance)).unwrap();
+    let mut solver = ConjugateGradient::new(criteria(tolerance)).unwrap();
     let mut x = vec![0.0; operator.dim()];
 
     let stop = solver
@@ -187,7 +193,7 @@ fn a_checkpointed_solve_continues_bit_identically() {
 
     let mut buffer = vec![0.0; 120];
     let mut workspace = Workspace::for_solve(&mut buffer, &matrix, &jacobi).unwrap();
-    let mut solver = ConjugateGradient::new(Criteria::relative(1e-12)).unwrap();
+    let mut solver = ConjugateGradient::new(criteria(1e-12)).unwrap();
     let mut x = vec![0.0; 30];
 
     loop {
