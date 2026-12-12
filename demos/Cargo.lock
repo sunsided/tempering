@@ -2694,7 +2694,7 @@ dependencies = [
 
 [[package]]
 name = "femto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "tempering-core",
@@ -2895,9 +2895,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d612806026cf40b082ed311bdfa1615bbe1b7e0f695c91223e651247672ce53a"
+checksum = "38de05c7f3aff891ff60251ab115b9c67b6325fac963230e1ae50f531532a109"
 dependencies = [
  "anyhow",
  "game-toolkit-assets",
@@ -2910,9 +2910,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-assets"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f146e5e070448be0aca934d8dd8d2a54d2f15dbedfb99a850ba20fc01d443170"
+checksum = "4020551280f02ea6206fa503ecda4ba7a9b30d49179df17ea3fededadd5edc08"
 dependencies = [
  "anyhow",
  "js-sys",
@@ -2925,9 +2925,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-audio"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02031ba2ef948b1f223e058e05938cb5c619bcb71cd9ec032080b2c4465ebd85"
+checksum = "2a81abd676ca1310b8c8d652f6e5f99e2882b586d433f29aea68a744a401526a"
 dependencies = [
  "anyhow",
  "kira",
@@ -2936,9 +2936,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-core"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1dc41c8a26085cb94e8a663cdd9af558a19902c29c2b06ff9e28bf9818d175f8"
+checksum = "fe5cbe92beb9c6d8db43f5bde42c27b820601bd1b36c810921b9812444df090d"
 dependencies = [
  "anyhow",
  "game-toolkit-assets",
@@ -2958,9 +2958,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-gfx"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f7cacec30fe59503e1f8495b3a578614f1b12a9bf389a19fe1866232c9437aa"
+checksum = "e977981891b133f10cfeaf8201717a7d64913a27b6ea16b2e28d7a180b87f4d1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2975,9 +2975,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-input"
-version = "0.11.5"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61e5e7c86d86942f5bd4028d396755ae30cc5c1dfc312042903888cb05acc8d8"
+checksum = "294929bee9a55fefb4a1d19676e5af9eeaf9f6254690c014bc1f31d268c14f04"
 dependencies = [
  "gilrs",
  "log",
@@ -4039,9 +4039,9 @@ checksum = "610a5acd306ec67f907abe5567859a3c693fb9886eb1f012ab8f2a47bef3db51"
 
 [[package]]
 name = "notify"
-version = "8.2.2"
+version = "9.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c41a04a5f59df9322cc657286dd2d79f90816119b22c5f847607c850110205ab"
+checksum = "5482d5bd11b91a337521980e5d52fe115bdccfb4c217099daaf0abd69159dc4e"
 dependencies = [
  "bitflags 2.13.2",
  "inotify",
@@ -4054,6 +4054,7 @@ dependencies = [
  "objc2-core-services",
  "walkdir",
  "windows-sys 0.61.2",
+ "xxhash-rust",
 ]
 
 [[package]]
@@ -5519,7 +5520,7 @@ checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
 name = "tempering"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "rand_core",
@@ -5539,7 +5540,7 @@ dependencies = [
 
 [[package]]
 name = "tempering-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
@@ -6867,6 +6868,12 @@ name = "xml-rs"
 version = "0.8.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+
+[[package]]
+name = "xxhash-rust"
+version = "0.8.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
 
 [[package]]
 name = "yazi"
