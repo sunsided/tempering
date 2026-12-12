@@ -1141,9 +1141,9 @@ dependencies = [
 
 [[package]]
 name = "polyzonotope"
-version = "0.4.2"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bd3f145f954eddc0bb987703a423e3a8db75d0aa02dbf8e097b8687964e08cf"
+checksum = "66254a29e192a0b9038fa3b81ba70f833e68297f9dacb372de18881c68d45d9b"
 dependencies = [
  "nalgebra 0.35.0",
  "portable-atomic",
