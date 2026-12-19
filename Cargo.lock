@@ -28,9 +28,9 @@ checksum = "beb9e990c0a33699f1984d85a6abead615ccc72dd8130bf3e15dcabe2ca149c9"
 
 [[package]]
 name = "amaze"
-version = "0.4.1"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "daca7bb06b4e767c9933a10875226ff3147610af2d903df92a7f7a0f3b66502f"
+checksum = "f1cc65df3e28ca1a8da5af4818cb2324dcd7f4993a7112e969e44aa3083d6a36"
 dependencies = [
  "rand",
 ]
