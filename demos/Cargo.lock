@@ -2895,9 +2895,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38de05c7f3aff891ff60251ab115b9c67b6325fac963230e1ae50f531532a109"
+checksum = "84060a2173c07bc888996d0a544a89a52cd32309eb6b2771a84ff6b1a92d8f62"
 dependencies = [
  "anyhow",
  "game-toolkit-assets",
@@ -2910,9 +2910,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-assets"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4020551280f02ea6206fa503ecda4ba7a9b30d49179df17ea3fededadd5edc08"
+checksum = "f9cf34998f3428a9091c3242c371a539ea40d99148924b4f37d97e77acca226f"
 dependencies = [
  "anyhow",
  "js-sys",
@@ -2925,9 +2925,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-audio"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a81abd676ca1310b8c8d652f6e5f99e2882b586d433f29aea68a744a401526a"
+checksum = "54b822ab85344d361926ca164ef545a31c942ac1cee65f501308a48b637d64ce"
 dependencies = [
  "anyhow",
  "kira",
@@ -2936,9 +2936,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-core"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5cbe92beb9c6d8db43f5bde42c27b820601bd1b36c810921b9812444df090d"
+checksum = "07e6ef66c4cb2a82c98d2395c384bc3e65c0ff2a52ef3897d71d55d8da692e5c"
 dependencies = [
  "anyhow",
  "game-toolkit-assets",
@@ -2958,9 +2958,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-gfx"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e977981891b133f10cfeaf8201717a7d64913a27b6ea16b2e28d7a180b87f4d1"
+checksum = "90f89cb85983140d60789cc796045833b1ccca3309bdffaedd361137ab8535f5"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2975,9 +2975,9 @@ dependencies = [
 
 [[package]]
 name = "game-toolkit-input"
-version = "0.14.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "294929bee9a55fefb4a1d19676e5af9eeaf9f6254690c014bc1f31d268c14f04"
+checksum = "4ba8393c0de32f155c984620ed4a4eb57a48f955590ded59c07e8dc0c52cb397"
 dependencies = [
  "gilrs",
  "log",
